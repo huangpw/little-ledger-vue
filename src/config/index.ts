@@ -22,8 +22,8 @@ export const config = {
 
 		// 路由
 		router: {
-			// 模式
-			mode: import.meta.env.MODE == 'static' ? 'hash' : 'history',
+			// 模式（桌面端与静态部署使用 hash，避免 history 模式在 tauri:// 协议下 404）
+			mode: ['static', 'tauri'].includes(import.meta.env.MODE) ? 'hash' : 'history',
 			// 转场动画
 			transition: 'slide'
 		}

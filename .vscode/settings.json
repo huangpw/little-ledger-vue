@@ -14,7 +14,18 @@
 	"[scss]": {
 		"editor.defaultFormatter": "esbenp.prettier-vscode"
 	},
-	"cSpell.words": ["comd", "Hpwtop", "topbar", "VITE", "vueuse"],
+	"cSpell.words": [
+		"chardet",
+		"comd",
+		"Hpwtop",
+		"intlify",
+		"rushstack",
+		"topbar",
+		"VITE",
+		"vuedraggable",
+		"vueuse",
+		"wangeditor"
+	],
 	"i18n-ally.localesPaths": [
 		"src/plugins/i18n",
 		"src/modules/base/locales",
