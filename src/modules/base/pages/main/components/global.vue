@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { isFunction, orderBy } from "lodash-es";
 import { markRaw, onMounted, shallowRef } from "vue";
-import { module } from "/@/cool";
+import { module } from "/@/hpwtop";
 
 const list = shallowRef<any[]>([]);
 

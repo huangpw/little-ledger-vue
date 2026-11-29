@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { renderNode } from '@cool-vue/crud';
 import { cloneDeep } from 'lodash-es';
 import { reactive } from 'vue';
-import { useRefs } from '/@/cool';
+import { useRefs } from '/@/hpwtop';
 
 /**
  * 行编辑

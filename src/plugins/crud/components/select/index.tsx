@@ -11,9 +11,9 @@ import {
 	toValue,
 	useModel
 } from 'vue';
-import { deepTree, parsePx } from '/@/cool/utils';
+import { deepTree, parsePx } from '/@/hpwtop/utils';
 import { useI18n } from 'vue-i18n';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { CrudProps } from '../../comm';
 
 export default defineComponent({
@@ -68,7 +68,7 @@ export default defineComponent({
 	emits: ['update:modelValue', 'change'],
 
 	setup(props, { emit, expose }) {
-		const { refs, setRefs, route } = useCool();
+		const { refs, setRefs, route } = useHpwtop();
 		const { t } = useI18n();
 
 		// cl-crud

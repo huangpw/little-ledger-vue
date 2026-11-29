@@ -135,7 +135,7 @@ import { ElMessage } from 'element-plus';
 import { reactive, type PropType, computed } from 'vue';
 import * as XLSX from 'xlsx';
 import chardet from 'chardet';
-import { extname } from '/@/cool/utils';
+import { extname } from '/@/hpwtop/utils';
 import { has } from 'lodash-es';
 import { useI18n } from 'vue-i18n';
 

@@ -1,5 +1,5 @@
 import { usePlugin } from './hooks';
-import { type ModuleConfig } from '/@/cool';
+import { type ModuleConfig } from '/@/hpwtop';
 
 export default (): ModuleConfig => {
 	return {

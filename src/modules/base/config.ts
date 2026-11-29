@@ -1,4 +1,4 @@
-import { type ModuleConfig } from '/@/cool';
+import { type ModuleConfig } from '/@/hpwtop';
 import { useStore } from './store';
 import { config } from '/@/config';
 import { t } from '/@/plugins/i18n';

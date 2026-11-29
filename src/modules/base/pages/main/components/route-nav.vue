@@ -1,13 +1,17 @@
 <template>
 	<div class="route-nav">
-		<el-text class="font-bold" v-if="browser.isMini">
-			{{ lastName }}
+		<el-text class="route-nav__mobile font-bold" v-if="browser.isMini">
+			<cl-svg v-if="lastItem?.icon" :name="lastItem.icon" :size="16" />
+			{{ lastItem?.meta?.label || lastItem?.name }}
 		</el-text>
 
 		<template v-else>
 			<el-breadcrumb :separator-icon="ArrowRightBold">
 				<el-breadcrumb-item v-for="(item, index) in list" :key="index">
-					<span class="text-[14px]">{{ item.meta?.label || item.name }}</span>
+					<span class="route-nav__label text-[14px]">
+						<cl-svg v-if="item.icon" :name="item.icon" :size="16" />
+						{{ item.meta?.label || item.name }}
+					</span>
 				</el-breadcrumb-item>
 			</el-breadcrumb>
 		</template>
@@ -22,10 +26,10 @@ defineOptions({
 import { computed } from 'vue';
 import { flattenDeep, last } from 'lodash-es';
 import { ArrowRightBold } from '@element-plus/icons-vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useBase } from '/$/base';
 
-const { route, browser } = useCool();
+const { route, browser } = useHpwtop();
 const { menu } = useBase();
 
 // 数据列表
@@ -55,8 +59,8 @@ const list = computed(() => {
 	return flattenDeep(menu.group.map(deep).filter(Boolean));
 });
 
-// 最后一个节点名称
-const lastName = computed(() => last(list.value)?.meta?.label);
+// 最后一个节点
+const lastItem = computed(() => last(list.value));
 </script>
 
 <style lang="scss" scoped>
@@ -64,6 +68,13 @@ const lastName = computed(() => last(list.value)?.meta?.label);
 	white-space: nowrap;
 	user-select: none;
 	margin-right: 10px;
+
+	&__mobile,
+	&__label {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+	}
 
 	:deep(.el-breadcrumb) {
 		.el-breadcrumb__separator {

@@ -1,5 +1,5 @@
 import { provide, ref } from 'vue';
-import { useParent } from '/@/cool';
+import { useParent } from '/@/hpwtop';
 
 export function useViewGroup<T = ClViewGroup.Item>(options?: DeepPartial<ClViewGroup.Options<T>>) {
 	const ViewGroup = ref<ClViewGroup.Ref<T>>();

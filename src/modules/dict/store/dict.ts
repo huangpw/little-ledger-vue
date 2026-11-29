@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, reactive, toRaw } from 'vue';
-import { service } from '/@/cool';
-import { deepTree } from '/@/cool/utils';
+import { service } from '/@/hpwtop';
+import { deepTree } from '/@/hpwtop/utils';
 import { isDev } from '/@/config';
 import { assign, isArray, orderBy } from 'lodash-es';
 import { deepFind, isEmpty } from '../utils';

@@ -31,7 +31,7 @@ demo
 1. 页面参与权限控制，所以不主动注册目录下的路由，通过 `菜单列表` 中配置注册。或者在 `config.ts` 中手动配置：
 
 ```js
-import { type ModuleConfig } from "/@/cool";
+import { type ModuleConfig } from "/@/hpwtop";
 
 export default (): ModuleConfig => {
   return {
@@ -93,7 +93,7 @@ export default (): ModuleConfig => {
 目录下的组件，全局注册配置方法如下：
 
 ```js
-import { ModuleConfig } from "/@/cool";
+import { ModuleConfig } from "/@/hpwtop";
 
 export default (): ModuleConfig => {
   return {
@@ -173,7 +173,7 @@ console.log(test.count); // 1
 输入 `module-config` 关键字，`vscode` 中会自动生成：
 
 ```ts
-import { ModuleConfig } from "/@/cool";
+import { ModuleConfig } from "/@/hpwtop";
 import { Vue } from "vue";
 
 export default (): ModuleConfig => {
@@ -260,7 +260,7 @@ export default (): ModuleConfig => {
 - options 提供给外部使用的参数配置：
 
 ```ts
-import { ModuleConfig } from "/@/cool";
+import { ModuleConfig } from "/@/hpwtop";
 
 export default (): ModuleConfig => {
   return {
@@ -286,7 +286,7 @@ export default (): ModuleConfig => {
 获取方式：
 
 ```ts
-import { module } from "/@/cool";
+import { module } from "/@/hpwtop";
 
 const config = module.config("模块名");
 ```
@@ -294,7 +294,7 @@ const config = module.config("模块名");
 - components 提供全局的组件：
 
 ```ts
-import type { ModuleConfig } from "/@/cool";
+import type { ModuleConfig } from "/@/hpwtop";
 
 export default (): ModuleConfig => {
   return {
@@ -306,7 +306,7 @@ export default (): ModuleConfig => {
 批量导入可以使用 [import.meta.glob](mdc:https:/vitejs.dev/guide/features.html#glob-import) 方法：
 
 ```ts
-import { ModuleConfig } from "/@/cool";
+import { ModuleConfig } from "/@/hpwtop";
 
 export default (): ModuleConfig => {
   return {
@@ -318,7 +318,7 @@ export default (): ModuleConfig => {
 - views 全局注册的视图路由，存放在 `/` 中的子路由 `children`：
 
 ```ts
-import { ModuleConfig } from "/@/cool";
+import { ModuleConfig } from "/@/hpwtop";
 
 export default (): ModuleConfig => {
   return {
@@ -338,7 +338,7 @@ export default (): ModuleConfig => {
 - pages 全局注册的页面路由：
 
 ```ts
-import { ModuleConfig } from "/@/cool";
+import { ModuleConfig } from "/@/hpwtop";
 
 export default (): ModuleConfig => {
   return {
@@ -358,7 +358,7 @@ export default (): ModuleConfig => {
 - install 模块安装时触发。用于预先处理：
 
 ```ts
-import { ModuleConfig } from "/@/cool";
+import { ModuleConfig } from "/@/hpwtop";
 import { Vue } from "vue";
 
 export default (): ModuleConfig => {
@@ -383,7 +383,7 @@ export default (): ModuleConfig => {
   2.  可往下模块导出某个方法和变量，如 `hasToken` 验证是否有登陆
 
 ```ts
-import { ModuleConfig } from "/@/cool";
+import { ModuleConfig } from "/@/hpwtop";
 import { Vue } from "vue";
 
 export default (): ModuleConfig => {
@@ -413,7 +413,7 @@ export default (): ModuleConfig => {
 其他模块中接收 `hasToken` 方法：
 
 ```ts
-import { ModuleConfig } from "/@/cool";
+import { ModuleConfig } from "/@/hpwtop";
 import { useDict } from "./index";
 
 export default (): ModuleConfig => {

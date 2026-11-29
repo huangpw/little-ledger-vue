@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
-import { storage } from '/@/cool';
+import { storage } from '/@/hpwtop';
 import { ElMessageBox } from 'element-plus';
 import { useI18n } from 'vue-i18n';
 import { useBase } from '/$/base';

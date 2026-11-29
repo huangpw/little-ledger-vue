@@ -13,5 +13,6 @@
 	"editor.defaultFormatter": "esbenp.prettier-vscode",
 	"[scss]": {
 		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	}
+	},
+	"cSpell.words": ["comd", "topbar", "vueuse"]
 }

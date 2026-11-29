@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia';
 import { reactive, ref } from 'vue';
 import { merge } from 'lodash-es';
-import { useBrowser } from '/@/cool';
-import { storage } from '/@/cool/utils';
+import { useBrowser } from '/@/hpwtop';
+import { storage } from '/@/hpwtop/utils';
 import { config } from '/@/config';
 
 export const useAppStore = defineStore('app', function () {

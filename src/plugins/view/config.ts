@@ -1,4 +1,4 @@
-import { type ModuleConfig } from '/@/cool';
+import { type ModuleConfig } from '/@/hpwtop';
 
 export default (): ModuleConfig => {
 	return {
@@ -7,7 +7,7 @@ export default (): ModuleConfig => {
 
 		label: '视图组件',
 		description: '左右侧布局、顶部详情等',
-		author: 'COOL',
+		author: 'HPWTOP',
 		version: '1.0.4',
 		updateTime: '2024-03-25',
 		demo: [

@@ -86,7 +86,7 @@ defineOptions({
 });
 
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useStore } from '/$/base/store';
 import { reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -96,7 +96,7 @@ import MenuExp from './components/exp.vue';
 import AutoMenu from '/$/helper/components/auto-menu.vue';
 import AutoPerms from '/$/helper/components/auto-perms.vue';
 
-const { service, mitt } = useCool();
+const { service, mitt } = useHpwtop();
 const { menu } = useStore();
 const { t } = useI18n();
 

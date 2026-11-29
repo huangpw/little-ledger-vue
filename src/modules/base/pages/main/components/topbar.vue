@@ -65,13 +65,13 @@ defineOptions({
 import { computed, markRaw, onMounted, reactive } from 'vue';
 import { isFunction, orderBy } from 'lodash-es';
 import { useBase } from '/$/base';
-import { module, useCool } from '/@/cool';
+import { module, useHpwtop } from '/@/hpwtop';
 import { ElMessageBox } from 'element-plus';
 import { useI18n } from 'vue-i18n';
 import RouteNav from './route-nav.vue';
 import AMenu from './amenu.vue';
 
-const { router, service, browser } = useCool();
+const { router, service, browser } = useHpwtop();
 const { user, app } = useBase();
 const { t } = useI18n();
 

@@ -3,7 +3,7 @@
 		"prefix": "module-config",
 		"scope": "typescript",
 		"body": [
-			"import { type ModuleConfig } from \"/@/cool\";",
+			"import { type ModuleConfig } from \"/@/hpwtop\";",
 			"",
 			"export default (): ModuleConfig => {",
 			"    return {};",

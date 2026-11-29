@@ -1,4 +1,4 @@
-import { type ModuleConfig } from '/@/cool';
+import { type ModuleConfig } from '/@/hpwtop';
 import { createI18n } from 'vue-i18n';
 import messages from '@intlify/unplugin-vue-i18n/messages';
 import { config } from '/@/config';
@@ -23,7 +23,7 @@ export default (): ModuleConfig => {
 
 		label: 'i18n',
 		description: '国际化组件',
-		author: 'COOL',
+		author: 'HPWTOP',
 		version: '1.0.0',
 		updateTime: '2025-01-11',
 		doc: 'https://github.com/intlify/vue-i18n'

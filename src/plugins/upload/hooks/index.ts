@@ -1,6 +1,6 @@
 import { ElMessage } from 'element-plus';
-import { module, service } from '/@/cool';
-import { extname, filename, uuid } from '/@/cool/utils';
+import { module, service } from '/@/hpwtop';
+import { extname, filename, uuid } from '/@/hpwtop/utils';
 import { pathJoin } from '../utils';
 import { useBase } from '/$/base';
 import { type AxiosProgressEvent } from 'axios';

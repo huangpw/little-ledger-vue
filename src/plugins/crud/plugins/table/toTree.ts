@@ -1,5 +1,5 @@
 import { useCrud } from '@cool-vue/crud';
-import { deepTree } from '/@/cool/utils';
+import { deepTree } from '/@/hpwtop/utils';
 import { isEmpty } from 'lodash-es';
 
 interface Item extends Eps.BaseSysMenuEntity {

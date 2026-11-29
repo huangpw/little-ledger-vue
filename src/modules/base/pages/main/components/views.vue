@@ -17,9 +17,9 @@ defineOptions({
 
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useBase } from '/$/base';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
-const { mitt } = useCool();
+const { mitt } = useHpwtop();
 const { process, app } = useBase();
 
 // 缓存数

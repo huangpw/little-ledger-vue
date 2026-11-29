@@ -22,11 +22,11 @@ defineOptions({
 
 import { computed, ref, watch } from 'vue';
 import { useBase } from '/$/base';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { ElMessage } from 'element-plus';
 import { useI18n } from 'vue-i18n';
 
-const { router, route } = useCool();
+const { router, route } = useHpwtop();
 const { menu } = useBase();
 const { t } = useI18n();
 

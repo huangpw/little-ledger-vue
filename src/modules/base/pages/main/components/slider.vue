@@ -2,11 +2,12 @@
 	<div
 		class="app-slider"
 		:class="{
-			'is-collapse': app.isFold
+			'is-collapse': app.isFold,
+			'is-light': !themeStore.isDark && themeStore.theme.sidebarColor !== 'original'
 		}"
 	>
 		<div class="app-slider__logo">
-			<img src="/logo.png" />
+			<img src="/logo.png" alt="Logo" />
 			<span v-if="!app.isFold || browser.isMini">{{ app.info.name }}</span>
 		</div>
 
@@ -37,12 +38,14 @@ defineOptions({
 });
 
 import { useBase } from '/$/base';
-import { useBrowser } from '/@/cool';
+import { useBrowser } from '/@/hpwtop';
+import { useTheme } from '/#/theme';
 import BMenu from './bmenu';
 import { ref } from 'vue';
 
 const { browser } = useBrowser();
 const { app } = useBase();
+const themeStore = useTheme();
 
 const keyWord = ref('');
 </script>
@@ -52,6 +55,20 @@ const keyWord = ref('');
 	$slider-menu-height: 50px;
 	--slider-bg-color: #2c3147;
 	--slider-text-color: #e5eaf3;
+	--slider-menu-hover-bg-color: rgba(0, 0, 0, 0.25);
+	--slider-menu-hover-text-color: #fff;
+	--slider-menu-active-bg-color: var(--el-color-primary);
+	--slider-badge-bg-color: rgba(255, 255, 255, 0.2);
+	--slider-badge-text-color: #fff;
+
+	&.is-light {
+		--slider-bg-color: #fff;
+		--slider-text-color: var(--el-text-color-primary);
+		--slider-menu-hover-bg-color: var(--el-fill-color-light);
+		--slider-menu-hover-text-color: var(--el-text-color-primary);
+		--slider-badge-bg-color: var(--el-fill-color-dark);
+		--slider-badge-text-color: var(--el-text-color-primary);
+	}
 
 	height: 100%;
 	background-color: var(--slider-bg-color);
@@ -70,13 +87,17 @@ const keyWord = ref('');
 		}
 
 		span {
-			color: #fff;
+			color: var(--slider-text-color);
 			font-weight: bold;
 			font-size: 20px;
 			margin-left: 10px;
 			white-space: nowrap;
 			letter-spacing: 1px;
 		}
+	}
+
+	&.is-light .app-slider__logo img {
+		filter: brightness(0);
 	}
 
 	&__search {
@@ -113,9 +134,9 @@ const keyWord = ref('');
 			min-width: 14px;
 			padding: 0 3px;
 			border-radius: 4px;
-			background-color: rgba(255, 255, 255, 0.2);
+			background-color: var(--slider-badge-bg-color);
 			font-weight: bold;
-			color: #fff;
+			color: var(--slider-badge-text-color);
 			transition: background-color 0.3s;
 		}
 
@@ -148,7 +169,9 @@ const keyWord = ref('');
 
 				.el-menu-item,
 				.el-sub-menu__title {
-					height: $slider-menu-height;
+					height: 44px;
+					margin: 0 10px;
+					border-radius: 6px;
 					color: var(--slider-text-color);
 
 					.cl-svg {
@@ -157,13 +180,20 @@ const keyWord = ref('');
 
 					&.is-active,
 					&:hover {
-						background-color: rgba(0, 0, 0, 0.25);
-						color: #fff;
+						background-color: var(--slider-menu-hover-bg-color);
+						color: var(--slider-menu-hover-text-color);
 					}
 
 					&.is-active {
-						background-color: var(--el-color-primary);
+						background-color: var(--slider-menu-active-bg-color);
+						color: #fff;
+						font-weight: 600;
 					}
+				}
+
+				.el-sub-menu.is-active > .el-sub-menu__title {
+					font-weight: 600;
+					color: var(--slider-text-color);
 				}
 			}
 		}
@@ -179,7 +209,7 @@ const keyWord = ref('');
 		.app-slider__menu {
 			.el-sub-menu {
 				&.is-active {
-					background-color: rgba(0, 0, 0, 0.25);
+					background-color: transparent;
 				}
 			}
 		}

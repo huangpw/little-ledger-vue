@@ -47,7 +47,7 @@ export function createEps() {
 
 	// 提示
 	if (isDev) {
-		console.log('[cool-eps] updated');
+		console.log('[hpwtop-eps] updated');
 	}
 }
 

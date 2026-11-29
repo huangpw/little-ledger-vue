@@ -33,10 +33,10 @@
 <script setup lang="ts">
 import { useCrud, useTable } from '@cool-vue/crud';
 import { ref } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { Plugins } from '/#/crud';
 
-const { service } = useCool();
+const { service } = useHpwtop();
 
 // cl-crud 配置
 const Crud = useCrud(

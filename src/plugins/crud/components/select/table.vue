@@ -135,7 +135,7 @@ defineOptions({
 
 import { useI18n } from 'vue-i18n';
 import { useCrud, useForm, useSearch, useTable } from '@cool-vue/crud';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { type PropType, computed, nextTick, reactive, ref, watch } from 'vue';
 import { cloneDeep, isArray, isEmpty, merge } from 'lodash-es';
 import { CircleClose } from '@element-plus/icons-vue';
@@ -196,7 +196,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 
-const { refs, setRefs } = useCool();
+const { refs, setRefs } = useHpwtop();
 
 // 字典
 const dict = merge(

@@ -121,8 +121,8 @@ defineOptions({
 import { computed, type PropType, onMounted, watch, reactive } from 'vue';
 import { ZoomIn, Delete, VideoPause, VideoPlay } from '@element-plus/icons-vue';
 import { ContextMenu } from '@cool-vue/crud';
-import { useCool } from '/@/cool';
-import { extname } from '/@/cool/utils';
+import { useHpwtop } from '/@/hpwtop';
+import { extname } from '/@/hpwtop/utils';
 import { getRule } from '../../utils';
 import { ElMessage } from 'element-plus';
 import { useClipboard } from '@vueuse/core';
@@ -151,7 +151,7 @@ const props = defineProps({
 
 const emit = defineEmits(['remove']);
 
-const { refs, setRefs } = useCool();
+const { refs, setRefs } = useHpwtop();
 const { copy } = useClipboard();
 const { t } = useI18n();
 

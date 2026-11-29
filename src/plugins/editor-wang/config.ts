@@ -1,4 +1,4 @@
-import { type ModuleConfig } from '/@/cool';
+import { type ModuleConfig } from '/@/hpwtop';
 
 export default (): ModuleConfig => {
 	return {
@@ -7,7 +7,7 @@ export default (): ModuleConfig => {
 
 		label: 'Wang 编辑器',
 		description: '基于 wangEditor 封装的富文本编辑器',
-		author: 'COOL',
+		author: 'HPWTOP',
 		version: '1.0.0',
 		updateTime: '2024-02-01',
 		demo: [

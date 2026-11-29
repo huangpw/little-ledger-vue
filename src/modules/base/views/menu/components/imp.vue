@@ -27,14 +27,14 @@ defineOptions({
 });
 
 import { ElMessage } from 'element-plus';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useCrud, useForm } from '@cool-vue/crud';
 import { orderBy } from 'lodash-es';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
-const { service } = useCool();
+const { service } = useHpwtop();
 const Form = useForm();
 const Crud = useCrud();
 

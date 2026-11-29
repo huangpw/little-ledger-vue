@@ -14,7 +14,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { proxy, value } from '/@/config/proxy';
-import { storage, useCool } from '/@/cool';
+import { storage, useHpwtop } from '/@/hpwtop';
 import { ElMessageBox } from 'element-plus';
 import { useBase } from '/$/base';
 
@@ -24,7 +24,7 @@ interface Item {
 	enable: boolean;
 }
 
-const { service } = useCool();
+const { service } = useHpwtop();
 const { user } = useBase();
 
 const list = ref<Item[]>([]);

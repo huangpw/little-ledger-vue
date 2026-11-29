@@ -1,5 +1,5 @@
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { mitt, router, service } from '/@/cool';
+import { mitt, router, service } from '/@/hpwtop';
 import { t } from '/@/plugins/i18n';
 
 export const usePlugin = () => {

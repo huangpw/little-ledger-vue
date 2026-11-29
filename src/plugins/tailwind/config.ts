@@ -1,4 +1,4 @@
-import { type ModuleConfig } from '/@/cool';
+import { type ModuleConfig } from '/@/hpwtop';
 import './static/index.css';
 
 export default (): ModuleConfig => {
@@ -6,7 +6,7 @@ export default (): ModuleConfig => {
 		order: 100,
 		label: 'Tailwind',
 		description: 'Tailwind 样式，提供现代化的响应式设计工具',
-		author: 'COOL',
+		author: 'HPWTOP',
 		version: '1.0.0',
 		updateTime: '2025-01-11',
 		doc: 'https://tailwindcss.com/docs/installation'

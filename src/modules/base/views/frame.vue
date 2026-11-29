@@ -10,12 +10,12 @@ defineOptions({
 });
 
 import { ref, watch, onMounted } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
 const loading = ref(false);
 const url = ref();
 
-const { route, refs, setRefs } = useCool();
+const { route, refs, setRefs } = useHpwtop();
 
 watch(
 	() => route,

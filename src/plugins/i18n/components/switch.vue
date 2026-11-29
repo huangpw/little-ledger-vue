@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { storage } from '/@/cool';
+import { storage } from '/@/hpwtop';
 import { config } from '/@/config';
 
 const list = ref(config.i18n.languages);

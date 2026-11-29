@@ -45,9 +45,9 @@
 <script setup lang="ts">
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import { ref } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
-const { service } = useCool();
+const { service } = useHpwtop();
 
 // cl-crud 配置
 const Crud = useCrud(

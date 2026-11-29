@@ -19,12 +19,12 @@ defineOptions({
 import { onMounted, ref } from 'vue';
 import { ElMessageBox } from 'element-plus';
 import { Loading } from '@element-plus/icons-vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useI18n } from 'vue-i18n';
 
 const emit = defineEmits(['update:modelValue', 'change']);
 
-const { service } = useCool();
+const { service } = useHpwtop();
 const { t } = useI18n();
 
 // base64

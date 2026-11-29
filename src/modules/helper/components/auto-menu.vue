@@ -24,16 +24,16 @@ defineOptions({
 });
 
 import { isEmpty } from 'lodash-es';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useForm } from '@cool-vue/crud';
-import { deepPaths } from '/@/cool/utils';
+import { deepPaths } from '/@/hpwtop/utils';
 import { computed, onMounted } from 'vue';
 import { useMenu } from '../hooks';
 import { useI18n } from 'vue-i18n';
 import { isDev } from '/@/config';
 import AiCodeDev from './ai-code/dev.vue';
 
-const { service, mitt, refs, setRefs } = useCool();
+const { service, mitt, refs, setRefs } = useHpwtop();
 const menu = useMenu();
 const Form = useForm();
 const { t } = useI18n();

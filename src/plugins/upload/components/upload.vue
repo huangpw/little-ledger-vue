@@ -145,9 +145,9 @@ import VueDraggable from 'vuedraggable';
 import { ElMessage } from 'element-plus';
 import { PictureFilled, UploadFilled, CircleCloseFilled } from '@element-plus/icons-vue';
 import { useForm } from '@cool-vue/crud';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useBase } from '/$/base';
-import { uuid, isPromise } from '/@/cool/utils';
+import { uuid, isPromise } from '/@/hpwtop/utils';
 import { getUrls, getType } from '../utils';
 import { useUpload } from '../hooks';
 import UploadItem from './upload-item/index.vue';
@@ -215,7 +215,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change', 'upload', 'success', 'error', 'progress']);
 
-const { refs, setRefs } = useCool();
+const { refs, setRefs } = useHpwtop();
 const { user } = useBase();
 const Form = useForm();
 const { options, toUpload } = useUpload();

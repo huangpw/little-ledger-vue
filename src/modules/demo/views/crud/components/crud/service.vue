@@ -46,11 +46,11 @@
 <script setup lang="ts">
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import { ref } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useDict } from '/$/dict';
 
 //【很重要】service 是所有请求的集合，是一个对象（刷新页面和保存代码会自动读取后端的所有接口）
-const { service, route } = useCool();
+const { service, route } = useHpwtop();
 console.log('service', service);
 
 const { dict } = useDict();

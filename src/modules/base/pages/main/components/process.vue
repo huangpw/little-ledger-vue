@@ -25,6 +25,12 @@
 						@click="onTap(item, Number(index))"
 						@contextmenu.stop.prevent="openCM($event, item)"
 					>
+						<cl-svg
+							v-if="getMenuIcon(item)"
+							class="app-process__icon"
+							:name="getMenuIcon(item)"
+							:size="14"
+						/>
 						<span class="label tracking-wider">
 							{{ item.meta.label || item.name || item.path }}
 						</span>
@@ -51,14 +57,20 @@ defineOptions({
 
 import { onMounted, watch } from 'vue';
 import { last } from 'lodash-es';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { ContextMenu } from '@cool-vue/crud';
 import { useBase } from '/$/base';
 import { useI18n } from 'vue-i18n';
 
-const { refs, setRefs, route, router, mitt } = useCool();
-const { process, app } = useBase();
+const { refs, setRefs, route, router, mitt } = useHpwtop();
+const { process, app, menu } = useBase();
 const { t } = useI18n();
+
+function getMenuIcon(item: Process.Item) {
+	return (
+		menu.routes.find(e => e.path === item.path || e.name === item.name)?.icon || item.meta?.icon
+	);
+}
 
 // 刷新当前路由
 function toRefresh() {
@@ -232,6 +244,11 @@ onMounted(() => {
 		border-radius: var(--el-border-radius-base);
 		margin-right: 5px;
 		border: 1px solid var(--el-fill-color-dark);
+
+		.app-process__icon {
+			flex-shrink: 0;
+			margin-right: 6px;
+		}
 
 		.close {
 			width: 0;

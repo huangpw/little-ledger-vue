@@ -1,5 +1,5 @@
 import { defineComponent, h, resolveComponent, ref, reactive, watch } from 'vue';
-import { isComponent } from '/@/cool/utils';
+import { isComponent } from '/@/hpwtop/utils';
 import { assign } from 'lodash-es';
 import { useI18n } from 'vue-i18n';
 

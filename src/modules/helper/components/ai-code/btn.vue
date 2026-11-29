@@ -6,9 +6,9 @@
 </template>
 
 <script setup lang="ts">
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
-const { router } = useCool();
+const { router } = useHpwtop();
 
 function toCode() {
 	router.push('/helper/ai-code');

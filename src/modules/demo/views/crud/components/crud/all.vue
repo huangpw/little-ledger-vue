@@ -128,10 +128,10 @@ import { useCrud, useUpsert, useTable, useAdvSearch, useSearch } from '@cool-vue
 import { useDict } from '/$/dict';
 import { reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
 // 基础
-const { service, refs, setRefs } = useCool();
+const { service, refs, setRefs } = useHpwtop();
 
 // 字典
 const { dict } = useDict();

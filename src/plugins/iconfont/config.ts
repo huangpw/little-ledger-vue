@@ -1,5 +1,5 @@
 import { createLink } from './utils';
-import { type ModuleConfig } from '/@/cool';
+import { type ModuleConfig } from '/@/hpwtop';
 
 export default (): ModuleConfig => {
 	return {
@@ -13,7 +13,7 @@ export default (): ModuleConfig => {
 
 		label: 'Iconfont',
 		description: '图标字体插件，提供多种图标字体的支持',
-		author: 'COOL',
+		author: 'HPWTOP',
 		version: '1.0.0',
 		updateTime: '2025-01-11',
 		doc: 'https://www.iconfont.cn'

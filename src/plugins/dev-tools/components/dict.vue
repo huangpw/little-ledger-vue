@@ -42,16 +42,16 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { isEmpty } from 'lodash-es';
-import { deepTree } from '/@/cool/utils';
+import { deepTree } from '/@/hpwtop/utils';
 
 interface Item {
 	label: string;
 	children: Item[];
 }
 
-const { service, refs, setRefs, router } = useCool();
+const { service, refs, setRefs, router } = useHpwtop();
 
 const list = ref<Item[]>([{ label: '', children: [] }]);
 const keyWord = ref('');

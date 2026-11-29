@@ -1,6 +1,6 @@
 import { last } from 'lodash-es';
-import { extname } from '/@/cool/utils';
-import { module } from '/@/cool';
+import { extname } from '/@/hpwtop/utils';
+import { module } from '/@/hpwtop';
 
 // 模块参数
 const { options } = module.get('upload');

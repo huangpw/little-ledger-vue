@@ -57,13 +57,13 @@ defineOptions({
 });
 
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useDict } from '../index';
 import { useViewGroup } from '/@/plugins/view';
 import { useI18n } from 'vue-i18n';
 import { Plugins } from '/#/crud';
 
-const { service } = useCool();
+const { service } = useHpwtop();
 const { dict } = useDict();
 const { t } = useI18n();
 

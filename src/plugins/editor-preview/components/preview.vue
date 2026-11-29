@@ -58,7 +58,7 @@ import { useClipboard } from '@vueuse/core';
 import { ElMessage } from 'element-plus';
 import { isObject, isString } from 'lodash-es';
 import { nextTick, ref, computed, type PropType } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { CrudProps } from '/#/crud';
 import { useI18n } from 'vue-i18n';
 
@@ -97,7 +97,7 @@ const props = defineProps({
 	props: Object
 });
 
-const { refs, setRefs } = useCool();
+const { refs, setRefs } = useHpwtop();
 const { copy } = useClipboard();
 const { t } = useI18n();
 

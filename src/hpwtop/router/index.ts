@@ -6,7 +6,7 @@ import {
 	createWebHistory,
 	type RouteRecordRaw
 } from 'vue-router';
-import { type Router, storage, module } from '/@/cool';
+import { type Router, storage, module } from '/@/hpwtop';
 import { isArray } from 'lodash-es';
 import { useBase } from '/$/base';
 import { Loading } from '../utils';
@@ -97,7 +97,7 @@ router.append = function (routeData) {
 					route.component = () => import('/$/base/views/frame.vue');
 				} else {
 					// 从文件系统中动态导入组件
-					route.component = files['/src/' + viewPath.replace('cool/', '')];
+					route.component = files['/src/' + viewPath.replace('hpwtop/', '')];
 				}
 			} else if (!route.redirect) {
 				// 如果没有组件路径且没有重定向，默认重定向到 404

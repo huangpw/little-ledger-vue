@@ -21,9 +21,9 @@
 
 <script setup lang="ts">
 import { useForm } from '@cool-vue/crud';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
-const { service, refs, setRefs } = useCool();
+const { service, refs, setRefs } = useHpwtop();
 const Form = useForm();
 
 const columns = [

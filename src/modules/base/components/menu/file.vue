@@ -39,8 +39,8 @@ defineOptions({
 });
 
 import { nextTick, ref, watch } from 'vue';
-import { deepPaths } from '/@/cool/utils';
-import { useCool } from '/@/cool';
+import { deepPaths } from '/@/hpwtop/utils';
+import { useHpwtop } from '/@/hpwtop';
 
 const props = defineProps({
 	modelValue: {
@@ -51,7 +51,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change']);
 
-const { refs, setRefs } = useCool();
+const { refs, setRefs } = useHpwtop();
 
 // 扫描文件
 function findFiles() {
@@ -111,7 +111,7 @@ watch(
 				text.value = val;
 				isEdit.value = true;
 			} else {
-				path.value = val.replace(/(modules\/|cool\/)/g, '').split('/');
+				path.value = val.replace(/(modules\/|hpwtop\/)/g, '').split('/');
 			}
 		}
 	},

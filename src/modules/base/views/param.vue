@@ -35,10 +35,10 @@ defineOptions({
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import { Document } from '@element-plus/icons-vue';
 import { reactive } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useI18n } from 'vue-i18n';
 
-const { service } = useCool();
+const { service } = useHpwtop();
 const { t } = useI18n();
 
 // 选项

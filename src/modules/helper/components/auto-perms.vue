@@ -36,8 +36,8 @@ defineOptions({
 });
 
 import { useForm } from '@cool-vue/crud';
-import { useCool } from '/@/cool';
-import { deepPaths } from '/@/cool/utils';
+import { useHpwtop } from '/@/hpwtop';
+import { deepPaths } from '/@/hpwtop/utils';
 import { ElMessage } from 'element-plus';
 import { isDev } from '/@/config';
 import { useI18n } from 'vue-i18n';
@@ -48,7 +48,7 @@ const props = defineProps({
 
 const emit = defineEmits(['open', 'close']);
 
-const { service } = useCool();
+const { service } = useHpwtop();
 const { t } = useI18n();
 const Form = useForm();
 

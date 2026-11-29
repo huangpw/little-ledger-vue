@@ -31,9 +31,9 @@ defineOptions({
 
 import { reactive, nextTick } from 'vue';
 import { getType } from '../../utils';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
-const { refs, setRefs } = useCool();
+const { refs, setRefs } = useHpwtop();
 
 // 图片预览
 const img = reactive({

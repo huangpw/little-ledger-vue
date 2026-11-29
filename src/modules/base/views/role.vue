@@ -49,11 +49,11 @@ defineOptions({
 });
 
 import { useTable, useUpsert, useCrud } from '@cool-vue/crud';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
-const { service } = useCool();
+const { service } = useHpwtop();
 
 // cl-crud
 const Crud = useCrud({ service: service.base.sys.role }, app => {

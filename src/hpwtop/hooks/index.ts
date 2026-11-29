@@ -41,7 +41,7 @@ export function useParent(name: string, r: Ref) {
 }
 
 // 组合多个功能模块，返回一个包含服务、路由、事件总线等的对象
-export function useCool() {
+export function useHpwtop() {
 	return {
 		service,
 		route: useRoute(),

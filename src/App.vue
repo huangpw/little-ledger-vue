@@ -1,8 +1,8 @@
 <template>
 	<router-view />
-	<cool />
+	<hpwtop />
 </template>
 
 <script setup lang="ts">
-import Cool from '/@/cool/index.vue';
+import Hpwtop from '/@/hpwtop/index.vue';
 </script>

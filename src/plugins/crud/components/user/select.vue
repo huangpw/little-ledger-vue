@@ -97,8 +97,8 @@ defineOptions({
 });
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useCool } from '/@/cool';
-import { deepTree } from '/@/cool/utils';
+import { useHpwtop } from '/@/hpwtop';
+import { deepTree } from '/@/hpwtop/utils';
 import { isEmpty, cloneDeep, isArray } from 'lodash-es';
 import { ElMessage } from 'element-plus';
 import { CircleClose } from '@element-plus/icons-vue';
@@ -131,7 +131,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change']);
 
-const { service, refs, setRefs } = useCool();
+const { service, refs, setRefs } = useHpwtop();
 const { t } = useI18n();
 const Form = useForm();
 

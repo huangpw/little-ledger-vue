@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed, reactive, ref } from 'vue';
-import { module, storage } from '/@/cool';
+import { module, storage } from '/@/hpwtop';
 import { useBase } from '/$/base';
 import { useDark } from '@vueuse/core';
 import { mix } from '../utils';
@@ -31,7 +31,7 @@ export const useTheme = defineStore('theme', () => {
 	const color = computed(() => theme.color);
 
 	// 设置主题
-	function setTheme({ color, name, isGroup, transition, dark }: Theme) {
+	function setTheme({ color, name, isGroup, transition, dark, sidebarColor }: Theme) {
 		// 设置暗黑模式
 		if (dark !== undefined) {
 			isDark.value = dark;
@@ -102,6 +102,11 @@ export const useTheme = defineStore('theme', () => {
 					transition
 				}
 			});
+		}
+
+		// 浅色模式侧边栏配色
+		if (sidebarColor !== undefined) {
+			theme.sidebarColor = sidebarColor;
 		}
 
 		storage.set('theme', theme);

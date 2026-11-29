@@ -262,7 +262,7 @@ defineOptions({
 });
 
 import { reactive, nextTick, markRaw, onMounted, computed } from 'vue';
-import { useCool, module } from '/@/cool';
+import { useHpwtop, module } from '/@/hpwtop';
 import {
 	assign,
 	debounce,
@@ -296,7 +296,7 @@ interface Plugin {
 	[key: string]: any;
 }
 
-const { router, service, refs, setRefs, mitt } = useCool();
+const { router, service, refs, setRefs, mitt } = useHpwtop();
 const helper = module.get('helper');
 const { t } = useI18n();
 const { install } = usePlugin();
@@ -495,7 +495,7 @@ const plugin = reactive({
 						)
 					)
 					.map(e => {
-						if (e.author == 'COOL') {
+						if (e.author == 'HPWTOP') {
 							e.logo = 'https://cool-js.com/logo.png';
 						}
 

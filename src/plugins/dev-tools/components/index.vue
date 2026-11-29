@@ -55,7 +55,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { getIcon } from '../utils';
-import { service, storage } from '/@/cool';
+import { service, storage } from '/@/hpwtop';
 import { checkPerm, useBase } from '/$/base';
 
 import Logo from '../static/logo.png';

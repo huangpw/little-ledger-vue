@@ -1,6 +1,6 @@
 import { type PropType, defineComponent } from 'vue';
 import data from '../data/pca.json';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
 export default defineComponent({
 	name: 'cl-distpicker',
@@ -14,7 +14,7 @@ export default defineComponent({
 	},
 
 	setup(props, { expose }) {
-		const { refs, setRefs } = useCool();
+		const { refs, setRefs } = useHpwtop();
 
 		function focus() {
 			refs.cascader?.togglePopperVisible();

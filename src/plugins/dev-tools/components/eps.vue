@@ -39,7 +39,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { isEmpty, isObject, isString } from 'lodash-es';
 import { eps } from 'virtual:eps';
 
@@ -48,7 +48,7 @@ interface Item {
 	children: Item[];
 }
 
-const { service, refs, setRefs } = useCool();
+const { service, refs, setRefs } = useHpwtop();
 
 const list = ref<Item[]>([]);
 const keyWord = ref('');

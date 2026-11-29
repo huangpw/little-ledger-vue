@@ -27,8 +27,8 @@ defineOptions({
 });
 
 import { ref, watch } from 'vue';
-import { deepTree } from '/@/cool/utils';
-import { useCool } from '/@/cool';
+import { deepTree } from '/@/hpwtop/utils';
+import { useHpwtop } from '/@/hpwtop';
 import { useUpsert } from '@cool-vue/crud';
 import { useI18n } from 'vue-i18n';
 
@@ -43,7 +43,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 
-const { service } = useCool();
+const { service } = useHpwtop();
 
 // el-tree 组件
 const Tree = ref();

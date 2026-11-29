@@ -100,7 +100,7 @@ defineOptions({
 import { provide, reactive, ref, watch } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { UploadFilled } from '@element-plus/icons-vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useViewGroup } from '/@/plugins/view';
 import UploadItem from '/@/plugins/upload/components/upload-item/index.vue';
 import { useI18n } from 'vue-i18n';
@@ -117,7 +117,7 @@ const props = defineProps({
 
 const emit = defineEmits(['selection-change', 'confirm']);
 
-const { service, browser, refs, setRefs } = useCool();
+const { service, browser, refs, setRefs } = useHpwtop();
 const { t } = useI18n();
 
 const { ViewGroup } = useViewGroup({

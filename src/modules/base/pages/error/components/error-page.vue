@@ -38,7 +38,7 @@ defineOptions({
 });
 
 import { computed, ref } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useBase } from '/$/base';
 
 const props = defineProps({
@@ -46,7 +46,7 @@ const props = defineProps({
 	desc: String
 });
 
-const { router } = useCool();
+const { router } = useHpwtop();
 const { user } = useBase();
 
 const isLogout = ref(false);

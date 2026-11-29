@@ -17,25 +17,56 @@
 		<div class="cl-theme__drawer">
 			<el-form label-position="top">
 				<el-form-item :label="$t('推荐')">
-					<ul class="cl-theme__comd">
-						<li v-for="(item, name) in themes" :key="name" @click="setComd(item)">
-							<div
-								class="w"
-								:style="{
-									backgroundColor: item.color
-								}"
-							>
-								<check v-show="item.color == form.theme.color" />
-							</div>
-
+					<div class="cl-theme__cards">
+						<button
+							v-for="item in themes"
+							:key="item.name"
+							type="button"
+							class="cl-theme__card"
+							:class="{ 'is-active': item.color === form.theme.color }"
+							:aria-pressed="item.color === form.theme.color"
+							@click="setComd(item)"
+						>
+							<span class="cl-theme__swatch" :style="{ backgroundColor: item.color }">
+								<check v-if="item.color === form.theme.color" />
+							</span>
 							<span>{{ item.label }}</span>
-						</li>
-					</ul>
+						</button>
+					</div>
 				</el-form-item>
 
 				<el-form-item :label="$t('自定义主色')">
 					<el-color-picker v-model="form.color" @change="setColor" />
 					<el-text size="small" class="ml-[10px]">{{ form.color }}</el-text>
+				</el-form-item>
+
+				<el-form-item :label="$t('侧边栏')">
+					<div class="cl-theme__cards">
+						<button
+							type="button"
+							class="cl-theme__card"
+							:class="{ 'is-active': sidebarColor === 'white' }"
+							:aria-pressed="sidebarColor === 'white'"
+							@click="sidebarColor = 'white'"
+						>
+							<span class="cl-theme__swatch is-white">
+								<check v-if="sidebarColor === 'white'" />
+							</span>
+							<span>{{ $t('白色') }}</span>
+						</button>
+						<button
+							type="button"
+							class="cl-theme__card"
+							:class="{ 'is-active': sidebarColor === 'original' }"
+							:aria-pressed="sidebarColor === 'original'"
+							@click="sidebarColor = 'original'"
+						>
+							<span class="cl-theme__swatch is-original">
+								<check v-if="sidebarColor === 'original'" />
+							</span>
+							<span>{{ $t('深蓝色') }}</span>
+						</button>
+					</div>
 				</el-form-item>
 
 				<el-form-item :label="$t('菜单分组显示')">
@@ -56,18 +87,21 @@
 </template>
 
 <script lang="ts" setup>
+import { computed, reactive, ref } from 'vue';
+
+import { useBase } from '/$/base';
+import { ElMessage } from 'element-plus';
+import { assign } from 'lodash-es';
+import { useI18n } from 'vue-i18n';
+
+import { Check } from '@element-plus/icons-vue';
+import { useDark } from '@vueuse/core';
+
+import { useTheme } from '../hooks';
+
 defineOptions({
 	name: 'cl-theme'
 });
-
-import { reactive, ref } from 'vue';
-import { Check } from '@element-plus/icons-vue';
-import { ElMessage } from 'element-plus';
-import { useBase } from '/$/base';
-import { useDark } from '@vueuse/core';
-import { useI18n } from 'vue-i18n';
-import { assign } from 'lodash-es';
-import { useTheme } from '../hooks';
 
 const { menu } = useBase();
 const { t } = useI18n();
@@ -80,6 +114,14 @@ const isDark = useDark();
 const form = reactive<{ color: string; theme: Theme }>({
 	color: theme?.color || '',
 	theme
+});
+
+const sidebarColor = computed<'white' | 'original'>({
+	get: () => (theme.sidebarColor === 'original' ? 'original' : 'white'),
+	set: value => {
+		theme.sidebarColor = value;
+		setTheme({ sidebarColor: value });
+	}
 });
 
 // 抽屉
@@ -136,37 +178,66 @@ function setTransition(val: any) {
 		margin-left: 10px;
 	}
 
-	&__comd {
+	&__cards {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
+		width: 100%;
+	}
+
+	&__card {
 		display: flex;
-		flex-wrap: wrap;
+		align-items: center;
+		gap: 9px;
+		min-width: 0;
+		min-height: 44px;
+		padding: 8px 10px;
+		border: 1px solid var(--el-border-color);
+		border-radius: 8px;
+		background-color: var(--el-bg-color);
+		color: var(--el-text-color-primary);
+		font-size: 13px;
+		text-align: left;
+		cursor: pointer;
 
-		li {
-			display: inline-flex;
-			align-items: center;
-			list-style: none;
-			margin-right: 15px;
-			cursor: pointer;
+		&:hover,
+		&.is-active {
+			border-color: var(--el-color-primary);
+		}
 
-			.w {
-				height: 20px;
-				width: 20px;
-				border-radius: 4px;
-				margin: 5px 10px 5px 0;
-				text-align: center;
-				color: #fff;
-				line-height: 20px;
-				padding: 2px;
-				box-sizing: border-box;
+		&.is-active {
+			background-color: var(--el-color-primary-light-9);
+		}
 
-				.el-icon {
-					height: 100%;
-					width: 100%;
-				}
-			}
+		&:focus-visible {
+			outline: 2px solid var(--el-color-primary);
+			outline-offset: 2px;
+		}
+	}
 
-			&:hover {
-				opacity: 0.7;
-			}
+	&__swatch {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: 22px;
+		height: 22px;
+		border-radius: 5px;
+		color: #fff;
+
+		&.is-white {
+			border: 1px solid var(--el-border-color);
+			background-color: #fff;
+			color: var(--el-color-primary);
+		}
+
+		&.is-original {
+			background-color: #2c3147;
+		}
+
+		.el-icon {
+			width: 14px;
+			height: 14px;
 		}
 	}
 }

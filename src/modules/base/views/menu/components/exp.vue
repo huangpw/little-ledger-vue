@@ -16,7 +16,7 @@ import { useForm } from '@cool-vue/crud';
 import { ElMessage } from 'element-plus';
 import { isEmpty } from 'lodash-es';
 import { type PropType } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import dayjs from 'dayjs';
 import { useI18n } from 'vue-i18n';
 
@@ -28,7 +28,7 @@ const props = defineProps({
 	}
 });
 
-const { service, refs, setRefs } = useCool();
+const { service, refs, setRefs } = useHpwtop();
 const Form = useForm();
 
 function open() {

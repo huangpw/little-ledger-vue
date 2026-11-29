@@ -83,8 +83,8 @@ defineOptions({
 
 import { nextTick, onMounted, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { useCool } from '/@/cool';
-import { deepTree, revDeepTree } from '/@/cool/utils';
+import { useHpwtop } from '/@/hpwtop';
+import { deepTree, revDeepTree } from '/@/hpwtop/utils';
 import { isArray } from 'lodash-es';
 import { ContextMenu, useForm } from '@cool-vue/crud';
 import { Refresh as RefreshIcon, Operation, MoreFilled } from '@element-plus/icons-vue';
@@ -105,7 +105,7 @@ const props = defineProps({
 
 const emit = defineEmits(['refresh', 'user-add']);
 
-const { service, browser } = useCool();
+const { service, browser } = useHpwtop();
 const Form = useForm();
 const { ViewGroup } = useViewGroup();
 const { t } = useI18n();

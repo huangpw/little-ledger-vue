@@ -10,7 +10,7 @@ defineOptions({
 });
 
 import { computed, reactive } from 'vue';
-import { parsePx } from '/@/cool/utils';
+import { parsePx } from '/@/hpwtop/utils';
 
 const props = defineProps({
 	name: String,

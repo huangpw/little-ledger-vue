@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { storage } from '/@/cool/utils';
-import { service, router } from '/@/cool';
+import { storage } from '/@/hpwtop/utils';
+import { service, router } from '/@/hpwtop';
 
 // 本地缓存
 const data = storage.info();

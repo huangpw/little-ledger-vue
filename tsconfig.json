@@ -8,7 +8,7 @@
 		"noImplicitAny": false,
 
 		"types": [
-			"./build/cool/eps",
+			"./build/hpwtop/eps",
 			"./env",
 			"@cool-vue/crud/index",
 			"@cool-vue/vite-plugin/client",

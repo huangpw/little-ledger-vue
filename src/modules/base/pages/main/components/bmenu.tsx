@@ -1,6 +1,6 @@
 import { defineComponent, h, watch } from 'vue';
 import { useBase } from '/$/base';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { debounce } from 'lodash-es';
 
 export default defineComponent({
@@ -11,7 +11,7 @@ export default defineComponent({
 	},
 
 	setup(props) {
-		const { router, route, browser, refs, setRefs } = useCool();
+		const { router, route, browser, refs, setRefs } = useHpwtop();
 		const { menu, app } = useBase();
 
 		// 页面跳转

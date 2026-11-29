@@ -1,4 +1,4 @@
-import { storage } from '../cool';
+import { storage } from '../hpwtop';
 import dev from './dev';
 import prod from './prod';
 

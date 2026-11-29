@@ -1,4 +1,4 @@
-import { type ModuleConfig } from '/@/cool';
+import { type ModuleConfig } from '/@/hpwtop';
 import { useDict } from './index';
 
 export default (): ModuleConfig => {

@@ -52,10 +52,10 @@
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import { ref } from 'vue';
 import { useDict } from '/$/dict';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { ElMessage } from 'element-plus';
 
-const { service } = useCool();
+const { service } = useHpwtop();
 const { dict } = useDict();
 
 // cl-crud 配置

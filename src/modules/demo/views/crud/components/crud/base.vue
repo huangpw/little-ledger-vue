@@ -47,9 +47,9 @@
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import { ref } from 'vue';
 import { useDict } from '/$/dict';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
-const { service } = useCool();
+const { service } = useHpwtop();
 const { dict } = useDict();
 
 // cl-crud 配置

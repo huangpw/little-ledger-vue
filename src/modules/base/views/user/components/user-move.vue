@@ -9,12 +9,12 @@ defineOptions({
 	name: 'user-move'
 });
 
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { useCrud, useForm } from '@cool-vue/crud';
 import { useI18n } from 'vue-i18n';
 
-const { service } = useCool();
+const { service } = useHpwtop();
 const Form = useForm();
 const Crud = useCrud();
 const { t } = useI18n();

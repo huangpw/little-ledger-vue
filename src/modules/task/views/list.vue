@@ -99,14 +99,14 @@ defineOptions({
 });
 
 import { onActivated, ref } from 'vue';
-import { useBrowser, useCool } from '/@/cool';
+import { useBrowser, useHpwtop } from '/@/hpwtop';
 import { VideoPlay, VideoPause, Plus, Tickets, Delete } from '@element-plus/icons-vue';
 import { ContextMenu, useForm } from '@cool-vue/crud';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import TaskLogs from '../components/logs.vue';
 import { useI18n } from 'vue-i18n';
 
-const { service, refs, setRefs } = useCool();
+const { service, refs, setRefs } = useHpwtop();
 const { browser } = useBrowser();
 const Form = useForm();
 const { t } = useI18n();

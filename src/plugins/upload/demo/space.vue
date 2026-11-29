@@ -31,9 +31,9 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
-const { refs, setRefs } = useCool();
+const { refs, setRefs } = useHpwtop();
 
 const v1 = ref('');
 const v2 = ref<string[]>([]);

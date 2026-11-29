@@ -3,7 +3,7 @@ import NProgress from 'nprogress';
 import 'nprogress/nprogress.css';
 import { ElMessage } from 'element-plus';
 import { endsWith } from 'lodash-es';
-import { storage } from '/@/cool/utils';
+import { storage } from '/@/hpwtop/utils';
 import { useBase } from '/$/base';
 import { router } from '../router';
 import { config, isDev } from '/@/config';

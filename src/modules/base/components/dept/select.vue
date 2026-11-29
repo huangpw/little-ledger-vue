@@ -26,8 +26,8 @@ defineOptions({
 
 import { ElMessage } from 'element-plus';
 import { onMounted, ref, useModel } from 'vue';
-import { useCool } from '/@/cool';
-import { deepTree } from '/@/cool/utils';
+import { useHpwtop } from '/@/hpwtop';
+import { deepTree } from '/@/hpwtop/utils';
 
 const props = defineProps({
 	modelValue: [Array, Number, String],
@@ -40,7 +40,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change']);
 
-const { service } = useCool();
+const { service } = useHpwtop();
 
 const value = useModel(props, 'modelValue');
 

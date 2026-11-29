@@ -5,10 +5,10 @@
 </template>
 
 <script lang="ts" setup>
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import DictList from '/$/dict/views/list.vue';
 
-const { service } = useCool();
+const { service } = useHpwtop();
 </script>
 
 <style lang="scss" scoped>

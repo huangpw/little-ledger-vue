@@ -14,7 +14,7 @@ defineOptions({
 });
 
 import { ref, useModel } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useI18n } from 'vue-i18n';
 
 const props = defineProps({
@@ -22,7 +22,7 @@ const props = defineProps({
 	multiple: Boolean
 });
 
-const { service } = useCool();
+const { service } = useHpwtop();
 const { t } = useI18n();
 
 const value = useModel(props, 'modelValue');

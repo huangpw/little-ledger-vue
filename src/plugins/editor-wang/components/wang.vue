@@ -49,8 +49,8 @@ defineOptions({
 import { onBeforeUnmount, ref, shallowRef, watch, type PropType } from 'vue';
 import { Editor as EditorInput, Toolbar } from '@wangeditor/editor-for-vue';
 import { type IEditorConfig } from '@wangeditor/editor';
-import { useCool } from '/@/cool';
-import { parsePx } from '/@/cool/utils';
+import { useHpwtop } from '/@/hpwtop';
+import { parsePx } from '/@/hpwtop/utils';
 import { isArray } from 'lodash-es';
 import '@wangeditor/editor/dist/css/style.css';
 import { useI18n } from 'vue-i18n';
@@ -80,7 +80,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change', 'focus', 'blur']);
 
-const { refs, setRefs } = useCool();
+const { refs, setRefs } = useHpwtop();
 const { t } = useI18n();
 
 // 编辑器

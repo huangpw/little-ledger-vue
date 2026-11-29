@@ -1,4 +1,4 @@
-import { type ModuleConfig } from '/@/cool';
+import { type ModuleConfig } from '/@/hpwtop';
 import VueECharts from 'vue-echarts';
 
 export default (): ModuleConfig => {
@@ -12,7 +12,7 @@ export default (): ModuleConfig => {
 
 		label: 'ECharts 图表',
 		description: 'echarts、vue-echarts 配置',
-		author: 'COOL',
+		author: 'HPWTOP',
 		version: '1.0.0',
 		updateTime: '2024-07-22',
 		doc: 'https://echarts.apache.org/examples/zh/index.html'

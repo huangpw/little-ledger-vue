@@ -40,7 +40,7 @@ defineOptions({
 });
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import SpaceInner from './space-inner.vue';
 import { assign, isString } from 'lodash-es';
 import { useI18n } from 'vue-i18n';
@@ -79,7 +79,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'change', 'confirm']);
 
-const { refs, setRefs } = useCool();
+const { refs, setRefs } = useHpwtop();
 
 // 是否可见
 const visible = ref(false);

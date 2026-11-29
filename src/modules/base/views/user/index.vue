@@ -63,14 +63,14 @@ defineOptions({
 });
 
 import { useTable, useUpsert, useCrud } from '@cool-vue/crud';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import DeptList from './components/dept-list.vue';
 import UserMove from './components/user-move.vue';
 import { useViewGroup } from '/@/plugins/view';
 import { useI18n } from 'vue-i18n';
 import { Plugins } from '/#/crud';
 
-const { service, refs, setRefs } = useCool();
+const { service, refs, setRefs } = useHpwtop();
 const { t } = useI18n();
 
 const { ViewGroup } = useViewGroup({

@@ -7,7 +7,7 @@ import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite';
 import vueDevTools from 'vite-plugin-vue-devtools';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { proxy } from './src/config/proxy';
-import { cool } from '@cool-vue/vite-plugin';
+import { cool as hpwtop } from '@cool-vue/vite-plugin';
 
 function toPath(dir: string) {
 	return fileURLToPath(new URL(dir, import.meta.url));
@@ -23,11 +23,12 @@ export default ({ mode }: ConfigEnv): UserConfig => {
 			compression(),
 			vueJsx(),
 			// vueDevTools(),
-			cool({
+			hpwtop({
 				type: 'admin',
 				proxy,
 				eps: {
-					enable: true
+					enable: true,
+					dist: './build/hpwtop'
 				},
 				svg: {
 					skipNames: ['base', 'theme']

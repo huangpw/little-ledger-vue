@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { reactive } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useMenu } from '../hooks';
 import { startsWith } from 'lodash-es';
 import { useI18n } from 'vue-i18n';
@@ -26,7 +26,7 @@ import { ElMessageBox } from 'element-plus';
 import AiCodeDev from '../components/ai-code/dev.vue';
 import { ctx } from 'virtual:ctx';
 
-const { router, service, refs, setRefs } = useCool();
+const { router, service, refs, setRefs } = useHpwtop();
 const menu = useMenu();
 const { t } = useI18n();
 

@@ -1,7 +1,7 @@
 # 项目背景
 
 - 库：typescript、javaScript、scss、vue、tailwind
-- 框架：cool-admin-vue
+- 框架：hpwtop-admin-vue
 - 项目版本：8.x
 
 # 项目目录
@@ -10,11 +10,11 @@
 ├── public(静态资源文件)
 ├── packages(源码包：@cool-vue/crud、@cool-vue/vite-plugin)
 ├── build
-│ └── cool()
+│ └── hpwtop()
 │ │ └── eps.json(Eps 配置文件)
 │ │ └── eps.d.ts(Eps 描述文件)
 ├── src
-│ └── cool(核心文件)
+│ └── hpwtop(核心文件)
 │ └── modules(项目模块)
 │ │ └── base(基础模块)
 │ │ └── demo(示例模块)
@@ -63,7 +63,7 @@
 # 其它
 
 - 文件、组件命名用 - 连接，如：student-info.vue
-- service 的描述类型，查看 build/cool/eps.d.ts 描述文件
+- service 的描述类型，查看 build/hpwtop/eps.d.ts 描述文件
 - 创建模块、插件代码需要读取.cursor/rules的module.mdc，其它的rules根据需要进行参考
 
 # import 引用别名

@@ -18,14 +18,14 @@ defineOptions({
 });
 
 import { computed } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
 const props = defineProps({
 	title: String,
 	border: Boolean
 });
 
-const { route, router } = useCool();
+const { route, router } = useHpwtop();
 
 // 标题
 const title = computed(() => props.title || route.query.title);

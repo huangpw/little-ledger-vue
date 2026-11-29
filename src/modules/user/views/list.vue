@@ -34,11 +34,11 @@ defineOptions({
 
 import { useCrud, useSearch, useTable, useUpsert } from '@cool-vue/crud';
 import { useI18n } from 'vue-i18n';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { reactive } from 'vue';
 
 const { t } = useI18n();
-const { service } = useCool();
+const { service } = useHpwtop();
 
 const options = reactive({
 	loginType: [

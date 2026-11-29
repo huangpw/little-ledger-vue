@@ -9,10 +9,10 @@ defineOptions({
 	name: 'demo-code'
 });
 
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { type PropType, computed } from 'vue';
 import { demo } from 'virtual:demo';
-import { basename } from '/@/cool/utils';
+import { basename } from '/@/hpwtop/utils';
 import { isEmpty } from 'lodash-es';
 
 const props = defineProps({
@@ -22,7 +22,7 @@ const props = defineProps({
 	}
 });
 
-const { refs, setRefs } = useCool();
+const { refs, setRefs } = useHpwtop();
 
 // 是否隐藏
 const isHide = computed(() => isEmpty(demo));

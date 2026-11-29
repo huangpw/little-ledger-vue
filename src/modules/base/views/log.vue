@@ -43,11 +43,11 @@ defineOptions({
 
 import { onMounted, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useCrud, useTable } from '@cool-vue/crud';
 import { useI18n } from 'vue-i18n';
 
-const { service } = useCool();
+const { service } = useHpwtop();
 const { t } = useI18n();
 
 // 天数

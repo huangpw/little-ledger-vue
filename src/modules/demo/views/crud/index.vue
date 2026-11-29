@@ -40,7 +40,7 @@ defineOptions({
 });
 
 import { ref, onActivated } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
 import CrudBase from './components/crud/base.vue';
 import CrudAll from './components/crud/all.vue';
@@ -102,7 +102,7 @@ import OtherTsx from './components/other/tsx';
 import OtherTips from './components/other/tips.vue';
 import OtherContextMenu from './components/other/context-menu.vue';
 
-const { route, router } = useCool();
+const { route, router } = useHpwtop();
 
 const active = ref();
 

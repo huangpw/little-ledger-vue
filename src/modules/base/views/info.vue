@@ -54,11 +54,11 @@ defineOptions({
 import { ElMessage } from 'element-plus';
 import { onMounted, reactive, ref } from 'vue';
 import { useBase } from '/$/base';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
-const { service } = useCool();
+const { service } = useHpwtop();
 const { user } = useBase();
 
 // 表单数据

@@ -66,7 +66,7 @@
 			<cl-svg name="bg"></cl-svg>
 		</div>
 
-		<a href="https://cool-js.com" class="copyright"> Copyright © COOL </a>
+		<a href="https://cool-js.com" class="copyright"> Copyright © HPWTOP </a>
 	</div>
 </template>
 
@@ -77,13 +77,13 @@ defineOptions({
 
 import { reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useBase } from '/$/base';
-import { storage } from '/@/cool/utils';
+import { storage } from '/@/hpwtop/utils';
 import { useI18n } from 'vue-i18n';
 import PicCaptcha from './components/pic-captcha.vue';
 
-const { refs, setRefs, router, service } = useCool();
+const { refs, setRefs, router, service } = useHpwtop();
 const { user, app } = useBase();
 const { t } = useI18n();
 

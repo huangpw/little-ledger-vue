@@ -31,10 +31,10 @@ defineOptions({
 
 import { useCrud, useTable } from '@cool-vue/crud';
 import { nextTick, reactive, ref } from 'vue';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 import { useI18n } from 'vue-i18n';
 
-const { service } = useCool();
+const { service } = useHpwtop();
 const { t } = useI18n();
 
 // 是否可见

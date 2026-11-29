@@ -21,8 +21,8 @@ defineOptions({
 });
 
 import { onMounted, ref, watch, reactive } from 'vue';
-import { useCool } from '/@/cool';
-import { deepPaths } from '/@/cool/utils';
+import { useHpwtop } from '/@/hpwtop';
+import { deepPaths } from '/@/hpwtop/utils';
 
 const props = defineProps({
 	modelValue: {
@@ -34,7 +34,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 
-const { service } = useCool();
+const { service } = useHpwtop();
 
 // 绑定值
 const value = ref<string[][]>([]);

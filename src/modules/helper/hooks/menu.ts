@@ -1,5 +1,5 @@
 import { ElMessage } from 'element-plus';
-import { service } from '/@/cool';
+import { service } from '/@/hpwtop';
 
 export function useMenu() {
 	// 根据 router 删除菜单

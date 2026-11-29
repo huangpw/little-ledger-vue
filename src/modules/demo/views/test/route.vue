@@ -14,14 +14,14 @@
 
 <script setup lang="ts">
 import { random } from 'lodash-es';
-import { useCool } from '/@/cool';
+import { useHpwtop } from '/@/hpwtop';
 
 const props = defineProps({
 	id: String,
 	name: String
 });
 
-const { router } = useCool();
+const { router } = useHpwtop();
 
 function toLink(n: number) {
 	switch (n) {

@@ -34,7 +34,7 @@ defineOptions({
 import { ref, type PropType, nextTick, watch, computed } from 'vue';
 import Draggable from 'vuedraggable/src/vuedraggable';
 import { has, isBoolean, orderBy } from 'lodash-es';
-import { storage } from '/@/cool';
+import { storage } from '/@/hpwtop';
 
 const props = defineProps({
 	name: String,

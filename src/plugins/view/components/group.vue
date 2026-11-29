@@ -188,16 +188,16 @@ defineOptions({
 import { useI18n } from 'vue-i18n';
 import { inject, nextTick, onMounted, reactive, ref, useSlots } from 'vue';
 import { Search } from '@element-plus/icons-vue';
-import { useBrowser, useCool } from '/@/cool';
+import { useBrowser, useHpwtop } from '/@/hpwtop';
 import { ContextMenu, useForm } from '@cool-vue/crud';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { assign, isEmpty, merge } from 'lodash-es';
-import { deepTree } from '/@/cool/utils';
+import { deepTree } from '/@/hpwtop/utils';
 
 const { browser, onScreenChange } = useBrowser();
 const slots = useSlots();
 const Form = useForm();
-const { refs, setRefs } = useCool();
+const { refs, setRefs } = useHpwtop();
 const { t } = useI18n();
 
 // 配置

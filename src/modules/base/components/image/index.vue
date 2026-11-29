@@ -33,7 +33,7 @@ defineOptions({
 import { computed, type PropType } from 'vue';
 import { isArray, isNumber, isString } from 'lodash-es';
 import { PictureFilled } from '@element-plus/icons-vue';
-import { parsePx } from '/@/cool/utils';
+import { parsePx } from '/@/hpwtop/utils';
 
 const props = defineProps({
 	modelValue: [String, Array],

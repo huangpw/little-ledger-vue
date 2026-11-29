@@ -1,4 +1,4 @@
-import { type ModuleConfig } from '/@/cool';
+import { type ModuleConfig } from '/@/hpwtop';
 import 'element-plus/theme-chalk/dark/css-vars.css';
 import './static/css/index.scss';
 import { t } from '/#/i18n';
@@ -68,7 +68,7 @@ export default (): ModuleConfig => {
 
 		label: '主题',
 		description: '自定义主色、菜单分组、暗黑模式',
-		author: 'COOL',
+		author: 'HPWTOP',
 		version: '1.0.0',
 		updateTime: '2024-07-22'
 	};
