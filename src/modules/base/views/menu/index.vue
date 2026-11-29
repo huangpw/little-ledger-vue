@@ -2,13 +2,22 @@
 	<cl-crud ref="Crud">
 		<cl-row>
 			<!-- 刷新按钮 -->
-			<cl-refresh-btn />
+			<cl-refresh-btn>
+				<cl-svg name="refresh" class="mr-[5px]" />
+				{{ $t('刷新') }}
+			</cl-refresh-btn>
 
 			<!-- 新增按钮 -->
-			<cl-add-btn />
+			<cl-add-btn>
+				<cl-svg name="plus" class="mr-[5px]" />
+				{{ $t('新增') }}
+			</cl-add-btn>
 
 			<!-- 删除 -->
-			<cl-multi-delete-btn />
+			<cl-multi-delete-btn>
+				<cl-svg name="delete" class="mr-[5px]" />
+				{{ $t('删除') }}
+			</cl-multi-delete-btn>
 
 			<!-- 自动创建菜单 -->
 			<auto-menu />
@@ -90,6 +99,7 @@ import { useHpwtop } from '/@/hpwtop';
 import { useStore } from '/$/base/store';
 import { reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { Plus } from '@element-plus/icons-vue';
 import { Plugins } from '/#/crud';
 import MenuImp from './components/imp.vue';
 import MenuExp from './components/exp.vue';
@@ -219,6 +229,7 @@ const Table = useTable({
 					{
 						label: t('新增'),
 						type: 'success',
+						props: { icon: Plus, size: 'small' },
 						hidden: !(service.base.sys.menu._permission.add && scope.row.type != 2),
 						onClick({ scope }) {
 							append(scope.row);

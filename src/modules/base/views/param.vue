@@ -1,9 +1,18 @@
 <template>
 	<cl-crud ref="Crud">
 		<cl-row>
-			<cl-refresh-btn />
-			<cl-add-btn />
-			<cl-multi-delete-btn />
+			<cl-refresh-btn>
+				<cl-svg name="refresh" class="mr-[5px]" />
+				{{ $t('刷新') }}
+			</cl-refresh-btn>
+			<cl-add-btn>
+				<cl-svg name="plus" class="mr-[5px]" />
+				{{ $t('新增') }}
+			</cl-add-btn>
+			<cl-multi-delete-btn>
+				<cl-svg name="delete" class="mr-[5px]" />
+				{{ $t('删除') }}
+			</cl-multi-delete-btn>
 			<cl-flex1 />
 			<cl-select
 				:options="options.dataType"

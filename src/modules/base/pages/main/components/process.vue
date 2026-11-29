@@ -285,7 +285,7 @@ onMounted(() => {
 		&:hover,
 		&.active {
 			.close {
-				margin-left: 10px;
+				margin-left: 4px;
 				margin-right: -2px;
 				width: 14px;
 				opacity: 1;

@@ -97,7 +97,12 @@ router.append = function (routeData) {
 					route.component = () => import('/$/base/views/frame.vue');
 				} else {
 					// 从文件系统中动态导入组件
-					route.component = files['/src/' + viewPath.replace('hpwtop/', '')];
+					const path = viewPath.replace('hpwtop/', '');
+					const homePath = path.replace(
+						/^modules\/demo\/views\/home\//,
+						'modules/home/views/home/'
+					);
+					route.component = files['/src/' + homePath];
 				}
 			} else if (!route.redirect) {
 				// 如果没有组件路径且没有重定向，默认重定向到 404
@@ -242,6 +247,17 @@ router.beforeEach(async (to, from, next) => {
 	}
 
 	next(); // 继续导航
+});
+
+// 路由切换成功后，使用菜单名称更新浏览器标题。
+router.afterEach((to, _from, failure) => {
+	if (failure) return;
+
+	const label = to.meta.label;
+	document.title =
+		typeof label === 'string' && label.trim()
+			? `${label} - ${config.app.title}`
+			: config.app.title;
 });
 
 export { router };

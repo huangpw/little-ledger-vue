@@ -2,9 +2,15 @@
 	<cl-crud ref="Crud">
 		<cl-row>
 			<!-- 刷新按钮 -->
-			<cl-refresh-btn />
+			<cl-refresh-btn>
+				<cl-svg name="refresh" class="mr-[5px]" />
+				{{ $t('刷新') }}
+			</cl-refresh-btn>
 			<!-- 删除按钮 -->
-			<cl-multi-delete-btn />
+			<cl-multi-delete-btn>
+				<cl-svg name="delete" class="mr-[5px]" />
+				{{ $t('删除') }}
+			</cl-multi-delete-btn>
 			<cl-flex1 />
 
 			<!-- 搜索 -->

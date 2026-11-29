@@ -1,5 +1,7 @@
 <template>
-	<el-button type="success" @click="open" v-if="isDev">{{ $t('快速创建') }}</el-button>
+	<el-button type="success" @click="open" v-if="isDev"
+		><cl-svg name="plus" class="mr-[5px]" /> {{ $t('快速创建') }}</el-button
+	>
 
 	<cl-form ref="Form">
 		<template #slot-entity="{ scope }">

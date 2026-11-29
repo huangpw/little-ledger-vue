@@ -5,7 +5,9 @@
 				<div class="cl-upload-space-inner__right">
 					<!-- 操作栏 -->
 					<div class="cl-upload-space-inner__header">
-						<el-button @click="refresh({ page: 1 })">{{ $t('刷新') }}</el-button>
+						<el-button @click="refresh({ page: 1 })"
+							><cl-svg name="refresh" class="mr-[5px]" /> {{ $t('刷新') }}</el-button
+						>
 
 						<div :style="{ margin: '0px 10px' }">
 							<cl-upload
@@ -19,7 +21,10 @@
 								@success="onSuccess"
 								@upload="onUpload"
 							>
-								<el-button type="primary">{{ $t('点击上传') }}</el-button>
+								<el-button type="primary"
+									><cl-svg name="plus" class="mr-[5px]" />
+									{{ $t('点击上传') }}</el-button
+								>
 							</cl-upload>
 						</div>
 
@@ -28,7 +33,8 @@
 								type="danger"
 								:disabled="selection.length == 0"
 								@click="remove()"
-								>{{ $t('删除选中文件') }}</el-button
+								><cl-svg name="delete" class="mr-[5px]" />
+								{{ $t('删除选中文件') }}</el-button
 							>
 						</template>
 					</div>

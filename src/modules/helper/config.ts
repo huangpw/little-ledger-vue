@@ -1,12 +1,7 @@
-import { usePlugin } from './hooks';
 import { type ModuleConfig } from '/@/hpwtop';
 
 export default (): ModuleConfig => {
 	return {
-		options: {
-			index: 'https://cool-js.com',
-			api: 'https://service.cool-js.com/api'
-		},
 		toolbar: {
 			h5: false,
 			order: 1,
@@ -21,10 +16,6 @@ export default (): ModuleConfig => {
 				},
 				component: () => import('./views/ai-code.vue')
 			}
-		],
-		onLoad() {
-			const { register } = usePlugin();
-			register();
-		}
+		]
 	};
 };

@@ -6,10 +6,6 @@ import { Plugins } from './plugins';
 import { Crud, locale } from '@cool-vue/crud';
 import '@cool-vue/crud/dist/index.css';
 
-// 调试、自定义crud
-// import { Crud, locale } from '/~/crud/src';
-// import '/~/crud/src/static/index.scss';
-
 export default (): Merge<ModuleConfig, CrudOptions> => {
 	return {
 		order: 99,
@@ -62,7 +58,6 @@ export default (): Merge<ModuleConfig, CrudOptions> => {
 		author: 'HPWTOP',
 		version: '1.1.2',
 		updateTime: '2024-12-31',
-		doc: 'https://vue.cool-admin.com/src/guide/plugins/crud.html',
-		demo: '/demo/crud'
+		doc: 'https://vue.cool-admin.com/src/guide/plugins/crud.html'
 	};
 };

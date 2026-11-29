@@ -1,6 +1,8 @@
 <template>
 	<div class="cl-column-custom__wrap">
-		<el-button @click="open">{{ $t('自定义列') }}</el-button>
+		<el-button @click="open"
+			><cl-svg name="set" class="mr-[5px]" /> {{ $t('自定义列') }}</el-button
+		>
 
 		<cl-dialog v-model="visible" :title="$t('自定义列')">
 			<div class="cl-column-custom__dialog">
@@ -18,9 +20,15 @@
 			</div>
 
 			<template #footer>
-				<el-button @click="close">{{ $t('取消') }}</el-button>
-				<el-button type="danger" @click="reset">{{ $t('重置') }}</el-button>
-				<el-button type="success" @click="save">{{ $t('保存') }}</el-button>
+				<el-button @click="close"
+					><cl-svg name="icon-cancel" class="mr-[5px]" /> {{ $t('取消') }}</el-button
+				>
+				<el-button type="danger" @click="reset"
+					><cl-svg name="refresh" class="mr-[5px]" /> {{ $t('重置') }}</el-button
+				>
+				<el-button type="success" @click="save"
+					><cl-svg name="icon-save" class="mr-[5px]" /> {{ $t('保存') }}</el-button
+				>
 			</template>
 		</cl-dialog>
 	</div>

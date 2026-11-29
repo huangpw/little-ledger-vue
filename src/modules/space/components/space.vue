@@ -2,7 +2,9 @@
 	<slot></slot>
 
 	<!-- 按钮 -->
-	<el-button @click="open" v-if="showBtn">{{ btnText }}</el-button>
+	<el-button @click="open" v-if="showBtn"
+		><cl-svg name="icon-pic" class="mr-[5px]" /> {{ btnText }}</el-button
+	>
 
 	<!-- 列表 -->
 	<div class="cl-upload-space__list" v-if="urls.length > 0 && showList">
@@ -24,8 +26,11 @@
 		<space-inner :ref="setRefs('inner')" v-bind="config" @confirm="confirm" />
 
 		<template #footer>
-			<el-button @click="close">{{ $t('取消') }}</el-button>
+			<el-button @click="close"
+				><cl-svg name="icon-cancel" class="mr-[5px]" /> {{ $t('取消') }}</el-button
+			>
 			<el-button :disabled="selection.length == 0" type="success" @click="confirm()">
+				<cl-svg name="success" class="mr-[5px]" />
 				{{
 					$t('选择 {count}/{limit} 个', { count: selection.length, limit: config.limit })
 				}}

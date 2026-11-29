@@ -3,12 +3,15 @@
 		<template v-if="pickerType == 'table'">
 			<template v-if="multiple">
 				<div class="mb-[10px]">
-					<el-button type="success" @click="open">{{ $t('添加') }}</el-button>
+					<el-button type="success" @click="open"
+						><cl-svg name="plus" class="mr-[5px]" /> {{ $t('添加') }}</el-button
+					>
 					<el-button
 						type="danger"
 						:disabled="refs.table?.selection.length == 0"
 						@click="remove()"
 					>
+						<cl-svg name="delete" class="mr-[5px]" />
 						{{ $t('移除') }}
 					</el-button>
 				</div>
@@ -78,12 +81,15 @@
 		<cl-crud ref="Crud" padding="0">
 			<cl-row>
 				<!-- 刷新按钮 -->
-				<cl-refresh-btn />
+				<cl-refresh-btn>
+					<cl-svg name="refresh" class="mr-[5px]" />
+					{{ $t('刷新') }}
+				</cl-refresh-btn>
 
 				<!-- 全选 -->
-				<el-button v-if="multiple" type="primary" @click="selectAll">{{
-					$t('全选')
-				}}</el-button>
+				<el-button v-if="multiple" type="primary" @click="selectAll"
+					><cl-svg name="success" class="mr-[5px]" /> {{ $t('全选') }}</el-button
+				>
 
 				<cl-flex1 />
 				<!-- 条件搜索 -->
@@ -99,9 +105,12 @@
 							type="success"
 							disabled
 						>
+							<cl-svg name="success" class="mr-[5px]" />
 							{{ $t('已选') }}
 						</el-button>
-						<el-button v-else @click="select(scope.row)">{{ $t('选择') }}</el-button>
+						<el-button v-else @click="select(scope.row)"
+							><cl-svg name="success" class="mr-[5px]" /> {{ $t('选择') }}</el-button
+						>
 					</template>
 				</cl-table>
 			</cl-row>
@@ -115,13 +124,16 @@
 		</cl-crud>
 
 		<template #footer>
-			<el-button @click="close">{{ $t('取消') }}</el-button>
+			<el-button @click="close"
+				><cl-svg name="icon-cancel" class="mr-[5px]" /> {{ $t('取消') }}</el-button
+			>
 			<el-button
 				v-if="multiple"
 				type="success"
 				:disabled="isEmpty(selection)"
 				@click="select()"
 			>
+				<cl-svg name="success" class="mr-[5px]" />
 				{{ $t('选择') }}
 			</el-button>
 		</template>

@@ -3,7 +3,10 @@
 		<cl-crud ref="Crud" padding="0">
 			<cl-row>
 				<!-- 刷新按钮 -->
-				<cl-refresh-btn />
+				<cl-refresh-btn>
+					<cl-svg name="refresh" class="mr-[5px]" />
+					{{ $t('刷新') }}
+				</cl-refresh-btn>
 				<!-- 状态 -->
 				<cl-filter :label="$t('状态')">
 					<cl-select :options="options.status" prop="status" :width="120" />

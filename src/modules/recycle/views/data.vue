@@ -2,13 +2,17 @@
 	<cl-crud ref="Crud">
 		<cl-row>
 			<!-- 刷新按钮 -->
-			<cl-refresh-btn />
+			<cl-refresh-btn>
+				<cl-svg name="refresh" class="mr-[5px]" />
+				{{ $t('刷新') }}
+			</cl-refresh-btn>
 			<el-button
 				type="success"
 				:disabled="Table?.selection.length == 0"
 				@click="restore()"
 				v-permission="service.recycle.data.permission.restore"
 			>
+				<cl-svg name="refresh" class="mr-[5px]" />
 				{{ $t('批量恢复') }}
 			</el-button>
 
@@ -40,6 +44,7 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import { onActivated } from 'vue';
 import { useHpwtop } from '/@/hpwtop';
 import { useI18n } from 'vue-i18n';
+import { RefreshLeft } from '@element-plus/icons-vue';
 
 const { service } = useHpwtop();
 
@@ -96,6 +101,7 @@ const Table = useTable({
 					label: t('恢复'),
 					hidden: !service.recycle.data._permission.restore,
 					type: 'success',
+					props: { icon: RefreshLeft, size: 'small' },
 					onClick({ scope }) {
 						restore(scope.row.id);
 					}

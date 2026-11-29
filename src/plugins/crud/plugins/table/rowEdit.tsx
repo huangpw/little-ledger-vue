@@ -1,4 +1,5 @@
 import { useCrud } from '@cool-vue/crud';
+import { CircleClose, DocumentChecked } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 import { useI18n } from 'vue-i18n';
 import { renderNode } from '@cool-vue/crud';
@@ -96,6 +97,8 @@ export function rowEdit() {
 							label: t('保存'),
 							type: 'success',
 							props: {
+								icon: DocumentChecked,
+								size: 'small',
 								loading: ed.loading
 							},
 							async onClick() {
@@ -115,6 +118,10 @@ export function rowEdit() {
 						},
 						{
 							label: t('取消'),
+							props: {
+								icon: CircleClose,
+								size: 'small'
+							},
 							onClick() {
 								if (ed) {
 									for (const i in ed.data) {

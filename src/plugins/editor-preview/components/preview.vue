@@ -1,6 +1,8 @@
 <template>
 	<slot>
-		<el-button v-if="showBtn" @click="open()">{{ btnText }}</el-button>
+		<el-button v-if="showBtn" @click="open()"
+			><cl-svg name="icon-pic" class="mr-[5px]" /> {{ btnText }}</el-button
+		>
 	</slot>
 
 	<cl-dialog
@@ -43,8 +45,12 @@
 		</div>
 
 		<template #footer>
-			<el-button @click="close">{{ $t('关闭') }}</el-button>
-			<el-button v-if="isCopy" type="success" @click="toCopy">{{ $t('复制') }}</el-button>
+			<el-button @click="close"
+				><cl-svg name="close" class="mr-[5px]" /> {{ $t('关闭') }}</el-button
+			>
+			<el-button v-if="isCopy" type="success" @click="toCopy"
+				><cl-svg name="icon-doc" class="mr-[5px]" /> {{ $t('复制') }}</el-button
+			>
 		</template>
 	</cl-dialog>
 </template>

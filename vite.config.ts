@@ -4,8 +4,6 @@ import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 import compression from 'vite-plugin-compression';
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite';
-import vueDevTools from 'vite-plugin-vue-devtools';
-import { visualizer } from 'rollup-plugin-visualizer';
 import { proxy } from './src/config/proxy';
 import { cool as hpwtop } from '@cool-vue/vite-plugin';
 
@@ -22,7 +20,6 @@ export default ({ mode }: ConfigEnv): UserConfig => {
 			vue(),
 			compression(),
 			vueJsx(),
-			// vueDevTools(),
 			hpwtop({
 				type: 'admin',
 				proxy,
@@ -32,14 +29,8 @@ export default ({ mode }: ConfigEnv): UserConfig => {
 				},
 				svg: {
 					skipNames: ['base', 'theme']
-				},
-				demo: mode == 'demo' // 是否开启演示模式
+				}
 			}),
-			// visualizer({
-			// 	open: false,
-			// 	gzipSize: true,
-			// 	brotliSize: true
-			// }),
 			VueI18nPlugin({
 				include: [toPath('./src/{modules,plugins}/**/locales/**')]
 			})
@@ -64,8 +55,7 @@ export default ({ mode }: ConfigEnv): UserConfig => {
 			alias: {
 				'/@': toPath('./src'),
 				'/$': toPath('./src/modules'),
-				'/#': toPath('./src/plugins'),
-				'/~': toPath('./packages')
+				'/#': toPath('./src/plugins')
 			}
 		},
 		esbuild: {
@@ -73,12 +63,6 @@ export default ({ mode }: ConfigEnv): UserConfig => {
 		},
 		build: {
 			minify: 'esbuild',
-			// terserOptions: {
-			// 	compress: {
-			// 		drop_console: true,
-			// 		drop_debugger: true
-			// 	}
-			// },
 			sourcemap: isDev,
 			rollupOptions: {
 				output: {

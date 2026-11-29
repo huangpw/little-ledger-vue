@@ -93,6 +93,70 @@ $border-radius: () !default;
 
 .el-button {
 	outline: none;
+
+	// 为 CRUD 等组件内部生成的文字按钮补上默认前置图标。
+	&:not(:empty):not(:has(.el-icon, .cl-svg))::before {
+		content: '';
+		display: inline-block;
+		width: 1em;
+		height: 1em;
+		margin-right: 5px;
+		background-color: currentColor;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12h15m-6-6 6 6-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+			center / contain no-repeat;
+	}
+}
+
+// CRUD 的关键字搜索按钮没有内置图标。
+.cl-search-key__wrap > .el-button {
+	&:not(:has(.el-icon, .cl-svg))::before {
+		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z'/%3E%3C/svg%3E");
+	}
+}
+
+// CRUD 表单底部的内置取消、保存按钮没有提供图标属性。
+.cl-form__footer {
+	.el-button:not(.el-button--success):not(:has(.el-icon, .cl-svg))::before {
+		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='m9 9 6 6m0-6-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+	}
+
+	.el-button--success:not(:has(.el-icon, .cl-svg))::before {
+		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h10l4 4v14H5V3zm10 0v4h4M8 14l2.5 2.5L16 11' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	}
+}
+
+.el-message-box__btns {
+	.el-button:not(.el-button--primary):not(:has(.el-icon, .cl-svg))::before {
+		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='m9 9 6 6m0-6-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+	}
+}
+
+// CRUD 内置的操作列按钮没有图标配置，按操作类型显示对应图标。
+.cl-table__op {
+	// CRUD 内置按钮的 size 跟随全局配置，这里只缩小操作列。
+	.el-button {
+		--el-button-size: 24px;
+		height: var(--el-button-size);
+		padding: 5px 11px;
+		font-size: 12px;
+		border-radius: calc(var(--el-border-radius-base) - 1px);
+	}
+
+	.el-button--success.is-text:not(:has(.el-icon, .cl-svg))::before {
+		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7V4z'/%3E%3C/svg%3E");
+	}
+
+	.el-button--primary.is-text:not(:has(.el-icon, .cl-svg))::before {
+		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.04a1 1 0 0 0 0-1.41L18.2 3.29a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 2-1.66z'/%3E%3C/svg%3E");
+	}
+
+	.el-button--danger.is-text:not(:has(.el-icon, .cl-svg))::before {
+		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 7h12l-1 14H7L6 7zm-2-3h16v2H4V4zm5-2h6l1 2H8l1-2z'/%3E%3C/svg%3E");
+	}
+
+	.el-button.is-plain:not(:has(.el-icon, .cl-svg))::before {
+		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5C6.5 5 2.1 8.5 1 12c1.1 3.5 5.5 7 11 7s9.9-3.5 11-7c-1.1-3.5-5.5-7-11-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-2a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'/%3E%3C/svg%3E");
+	}
 }
 
 .el-table {

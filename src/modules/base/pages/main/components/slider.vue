@@ -170,8 +170,8 @@ const keyWord = ref('');
 				.el-menu-item,
 				.el-sub-menu__title {
 					height: 44px;
-					margin: 0 10px;
-					border-radius: 6px;
+					// margin: 0 10px;
+					// border-radius: 6px;
 					color: var(--slider-text-color);
 
 					.cl-svg {
@@ -185,7 +185,14 @@ const keyWord = ref('');
 					}
 
 					&.is-active {
-						background-color: var(--slider-menu-active-bg-color);
+						background-color: transparent;
+						background-image: linear-gradient(
+							to right,
+							transparent 10px,
+							var(--slider-menu-active-bg-color) 10px,
+							var(--slider-menu-active-bg-color) calc(100% - 10px),
+							transparent calc(100% - 10px)
+						);
 						color: #fff;
 						font-weight: 600;
 					}

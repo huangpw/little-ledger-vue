@@ -10,12 +10,6 @@ export default (): ModuleConfig => {
 		author: 'HPWTOP',
 		version: '1.0.0',
 		updateTime: '2024-02-01',
-		demo: [
-			{
-				name: '基础用法',
-				component: () => import('./demo/base.vue')
-			}
-		],
 		doc: 'https://www.wangeditor.com'
 	};
 };

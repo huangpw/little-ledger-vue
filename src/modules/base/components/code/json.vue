@@ -77,6 +77,7 @@ const viewer = defineComponent({
 					<div class="cl-code-json__op">
 						{text.value != '{}' && (
 							<el-button type="success" size="small" onClick={toCopy}>
+								<cl-svg name="icon-doc" class="mr-[5px]" />
 								{t('复制')}
 							</el-button>
 						)}

@@ -9,12 +9,6 @@ export default (): ModuleConfig => {
 		description: '基于 monaco、wang 等编辑器的内容预览组件',
 		author: 'HPWTOP',
 		version: '1.0.1',
-		updateTime: '2024-02-27',
-		demo: [
-			{
-				name: '基础用法',
-				component: () => import('./demo/base.vue')
-			}
-		]
+		updateTime: '2024-02-27'
 	};
 };

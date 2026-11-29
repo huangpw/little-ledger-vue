@@ -17,8 +17,7 @@
 		"paths": {
 			"/@/*": ["./src/*"],
 			"/$/*": ["./src/modules/*"],
-			"/#/*": ["./src/plugins/*"],
-			"/~/*": ["./packages/*"]
+			"/#/*": ["./src/plugins/*"]
 		}
 	},
 	"include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],

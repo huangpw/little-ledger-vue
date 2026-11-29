@@ -26,12 +26,6 @@ export default (): ModuleConfig => {
 		description: '快速增删改查及一系列辅助组件',
 		author: 'HPWTOP',
 		version: '1.0.1',
-		updateTime: '2024-02-04',
-		demo: [
-			{
-				name: '基础用法',
-				component: () => import('./demo/base.vue')
-			}
-		]
+		updateTime: '2024-02-04'
 	};
 };

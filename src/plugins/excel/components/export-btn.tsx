@@ -199,6 +199,7 @@ export default defineComponent({
 		return () => {
 			return (
 				<el-button loading={loading.value} onClick={open}>
+					<cl-svg name="export" class="mr-[5px]" />
 					{slots.default ? slots.default() : t('导出')}
 
 					<cl-form ref={Form} />

@@ -1,13 +1,17 @@
 <template>
 	<cl-crud ref="Crud">
 		<cl-row>
-			<cl-refresh-btn />
+			<cl-refresh-btn>
+				<cl-svg name="refresh" class="mr-[5px]" />
+				{{ $t('刷新') }}
+			</cl-refresh-btn>
 
 			<el-button
 				v-permission="service.base.sys.log.permission.clear"
 				type="danger"
 				@click="clear"
 			>
+				<cl-svg name="delete" class="mr-[5px]" />
 				{{ $t('清空') }}
 			</el-button>
 

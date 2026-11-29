@@ -36,9 +36,10 @@
 					</el-form-item>
 
 					<el-form-item>
-						<el-button type="primary" :disabled="loading" @click="save">{{
-							$t('保存修改')
-						}}</el-button>
+						<el-button type="primary" :disabled="loading" @click="save"
+							><cl-svg name="icon-save" class="mr-[5px]" />
+							{{ $t('保存修改') }}</el-button
+						>
 					</el-form-item>
 				</el-form>
 			</div>

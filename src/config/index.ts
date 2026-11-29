@@ -10,6 +10,7 @@ export const config = {
 	// 项目信息
 	app: {
 		name: import.meta.env.VITE_NAME,
+		title: `${import.meta.env.VITE_NAME} 管理系统`,
 
 		// 菜单
 		menu: {

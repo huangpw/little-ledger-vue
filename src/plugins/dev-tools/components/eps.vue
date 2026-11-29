@@ -28,6 +28,7 @@
 		>
 			<template #extra>
 				<el-button type="primary" @click="reload">
+					<cl-svg name="refresh" class="mr-[5px]" />
 					{{ $t('刷新') }}
 				</el-button>
 			</template>

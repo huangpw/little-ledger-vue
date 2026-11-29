@@ -85,8 +85,12 @@
 		</el-tabs>
 
 		<template #footer>
-			<el-button @click="close">{{ $t('取消') }}</el-button>
-			<el-button type="success" @click="confirm()">{{ $t('确定') }}</el-button>
+			<el-button @click="close"
+				><cl-svg name="icon-cancel" class="mr-[5px]" /> {{ $t('取消') }}</el-button
+			>
+			<el-button type="success" @click="confirm()"
+				><cl-svg name="success" class="mr-[5px]" /> {{ $t('确定') }}</el-button
+			>
 		</template>
 	</cl-dialog>
 </template>

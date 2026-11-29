@@ -10,14 +10,20 @@
 
 			<template v-if="user.token || isLogout">
 				<div class="error-page__btns">
-					<el-button @click="home">{{ $t('返回首页') }}</el-button>
-					<el-button type="primary" @click="reLogin">{{ $t('重新登录') }}</el-button>
+					<el-button @click="home"
+						><cl-svg name="home" class="mr-[5px]" /> {{ $t('返回首页') }}</el-button
+					>
+					<el-button type="primary" @click="reLogin"
+						><cl-svg name="refresh" class="mr-[5px]" /> {{ $t('重新登录') }}</el-button
+					>
 				</div>
 			</template>
 
 			<template v-else>
 				<div class="error-page__btns">
-					<el-button type="primary" @click="toLogin">{{ $t('返回登录页') }}</el-button>
+					<el-button type="primary" @click="toLogin"
+						><cl-svg name="back" class="mr-[5px]" /> {{ $t('返回登录页') }}</el-button
+					>
 				</div>
 			</template>
 		</div>

@@ -44,7 +44,7 @@ export default (): ModuleConfig => {
 		],
 		install() {
 			// 设置标题
-			document.title = config.app.name;
+			document.title = config.app.title;
 
 			// 设置加载文案
 			const loading = document.querySelector('#Loading');

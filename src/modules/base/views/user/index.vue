@@ -9,11 +9,21 @@
 			<cl-crud ref="Crud">
 				<cl-row>
 					<!-- 刷新按钮 -->
-					<cl-refresh-btn />
+					<cl-refresh-btn>
+						<cl-svg name="refresh" class="mr-[5px]" />
+						{{ $t('刷新') }}
+					</cl-refresh-btn>
 					<!-- 新增按钮 -->
-					<cl-add-btn />
+					<cl-add-btn>
+						<cl-svg name="plus" class="mr-[5px]" />
+						{{ $t('新增') }}
+					</cl-add-btn>
 					<!-- 批量删除按钮 -->
-					<cl-multi-delete-btn />
+					<cl-multi-delete-btn
+						><cl-svg name="delete" class="mr-[5px]" />{{
+							$t('删除')
+						}}</cl-multi-delete-btn
+					>
 					<!-- 用户转移 -->
 					<el-button
 						v-permission="service.base.sys.user.permission.move"
@@ -21,6 +31,7 @@
 						:disabled="Table?.selection.length == 0"
 						@click="toMove()"
 					>
+						<cl-svg name="icon-transfer" class="mr-[5px]" />
 						{{ $t('转移') }}
 					</el-button>
 					<cl-flex1 />
@@ -34,8 +45,10 @@
 							<el-button
 								v-permission="service.base.sys.user.permission.move"
 								text
+								size="small"
 								@click="toMove(scope.row)"
 							>
+								<cl-svg name="icon-transfer" class="mr-[5px]" />
 								{{ $t('转移') }}
 							</el-button>
 						</template>
@@ -58,28 +71,36 @@
 </template>
 
 <script lang="ts" setup>
+import { Plugins } from '/#/crud';
+import { useHpwtop } from '/@/hpwtop';
+import { useViewGroup } from '/@/plugins/view';
+import { useI18n } from 'vue-i18n';
+
+import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
+
+import DeptList from './components/dept-list.vue';
+import UserMove from './components/user-move.vue';
+
 defineOptions({
 	name: 'sys-user'
 });
-
-import { useTable, useUpsert, useCrud } from '@cool-vue/crud';
-import { useHpwtop } from '/@/hpwtop';
-import DeptList from './components/dept-list.vue';
-import UserMove from './components/user-move.vue';
-import { useViewGroup } from '/@/plugins/view';
-import { useI18n } from 'vue-i18n';
-import { Plugins } from '/#/crud';
 
 const { service, refs, setRefs } = useHpwtop();
 const { t } = useI18n();
 
 const { ViewGroup } = useViewGroup({
-	title: t('用户列表')
+	title: t('用户管理')
 });
 
 // cl-crud
 const Crud = useCrud({
-	service: service.base.sys.user
+	service: service.base.sys.user,
+	dict: {
+		label: {
+			add: t('新增用户'),
+			update: t('编辑用户')
+		}
+	}
 });
 
 // cl-table
@@ -165,7 +186,8 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '800px'
+		width: '800px',
+		draggable: true
 	},
 
 	items: [

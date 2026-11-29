@@ -1,7 +1,7 @@
 <template>
-	<el-button v-if="isDev" style="margin-left: 10px" @click="autoCreate">{{
-		$t('自动添加')
-	}}</el-button>
+	<el-button v-if="isDev" style="margin-left: 10px" @click="autoCreate"
+		><cl-svg name="plus" class="mr-[5px]" /> {{ $t('自动添加') }}</el-button
+	>
 
 	<cl-form ref="Form">
 		<template #slot-list="{ scope }">

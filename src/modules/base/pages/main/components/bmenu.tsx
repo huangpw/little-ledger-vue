@@ -1,7 +1,9 @@
 import { defineComponent, h, watch } from 'vue';
+
 import { useBase } from '/$/base';
 import { useHpwtop } from '/@/hpwtop';
 import { debounce } from 'lodash-es';
+import { useI18n } from 'vue-i18n';
 
 export default defineComponent({
 	name: 'b-menu',
@@ -13,6 +15,7 @@ export default defineComponent({
 	setup(props) {
 		const { router, route, browser, refs, setRefs } = useHpwtop();
 		const { menu, app } = useBase();
+		const { t } = useI18n();
 
 		// 页面跳转
 		function onSelect(url: string) {
@@ -32,6 +35,7 @@ export default defineComponent({
 				const keyWord = props.keyWord?.toLowerCase() || '';
 
 				function filterMenu(item: Menu.Item): boolean {
+					if (item.meta?.isHome) return false;
 					if (!item.isShow) return false;
 
 					if (show) {
@@ -55,7 +59,7 @@ export default defineComponent({
 					const item = (e: Menu.Item) => {
 						const arr = [
 							<cl-svg name={e.icon} size={18} />,
-							<span class="ml-4 tracking-wider text-[14px] mr-auto text-ellipsis overflow-hidden whitespace-nowrap">
+							<span class="ml-2 tracking-wider text-[14px] mr-auto text-ellipsis overflow-hidden whitespace-nowrap">
 								{e.meta?.label}
 							</span>
 						];
@@ -118,7 +122,7 @@ export default defineComponent({
 					if (e.type == 0) {
 						try {
 							refs.menu?.open(String(e.id));
-						} catch (err) { }
+						} catch (err) {}
 
 						if (e.children) {
 							deep(e.children);
@@ -144,6 +148,12 @@ export default defineComponent({
 						onSelect={onSelect}
 						popper-offset={10}
 					>
+						<el-menu-item index="/">
+							<cl-svg name="icon-home" size={18} />
+							<span class="ml-2 tracking-wider text-[14px] mr-auto text-ellipsis overflow-hidden whitespace-nowrap">
+								{t('首页')}
+							</span>
+						</el-menu-item>
 						{renderMenu()}
 					</el-menu>
 				</div>

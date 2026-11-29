@@ -55,6 +55,7 @@
 
 					<div class="op">
 						<el-button type="primary" :loading="saving" @click="toLogin">
+							<cl-svg name="success" class="mr-[5px]" />
 							{{ $t('登录') }}
 						</el-button>
 					</div>

@@ -1,5 +1,6 @@
 <template>
 	<el-button :icon="icon" :disabled="disabled" :type="type" @click="open">
+		<cl-svg v-if="!icon" name="import" class="mr-[5px]" />
 		{{ $t('导入') }}
 	</el-button>
 
@@ -8,9 +9,10 @@
 			<div v-if="!upload.filename" class="upload">
 				<div class="tips" v-if="template">
 					<span>{{ tips }}</span>
-					<el-button type="primary" text bg @click="download">{{
-						$t('下载模版')
-					}}</el-button>
+					<el-button type="primary" text bg @click="download"
+						><cl-svg name="icon-download" class="mr-[5px]" />
+						{{ $t('下载模版') }}</el-button
+					>
 				</div>
 
 				<div class="inner">
@@ -30,12 +32,15 @@
 		<template #slot-list>
 			<div v-if="list.length" class="data-table">
 				<div class="head">
-					<el-button type="success" @click="clear">{{ $t('重新上传') }}</el-button>
+					<el-button type="success" @click="clear"
+						><cl-svg name="refresh" class="mr-[5px]" /> {{ $t('重新上传') }}</el-button
+					>
 					<el-button
 						type="danger"
 						:disabled="table.selection.length == 0"
 						@click="table.del()"
 					>
+						<cl-svg name="delete" class="mr-[5px]" />
 						{{ $t('批量删除') }}
 					</el-button>
 				</div>
@@ -100,9 +105,11 @@
 								<el-button
 									text
 									bg
+									size="small"
 									type="danger"
 									@click.stop="table.del(scope.$index)"
 								>
+									<cl-svg name="delete" class="mr-[5px]" />
 									{{ $t('删除') }}
 								</el-button>
 							</template>
@@ -275,10 +282,13 @@ function open() {
 				}
 
 				if (props.onSubmit) {
-					props.onSubmit({
-						...upload,
-						..._
-					}, { done, close });
+					props.onSubmit(
+						{
+							...upload,
+							..._
+						},
+						{ done, close }
+					);
 				} else {
 					ElMessage.error(t('[cl-import-btn] onSubmit is required'));
 					done();

@@ -26,7 +26,9 @@
 						:disabled="disabled"
 					>
 						<slot>
-							<el-button type="success">{{ text }}</el-button>
+							<el-button type="success"
+								><cl-svg name="plus" class="mr-[5px]" /> {{ text }}</el-button
+							>
 						</slot>
 					</el-upload>
 				</div>
