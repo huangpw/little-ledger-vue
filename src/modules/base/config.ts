@@ -7,6 +7,11 @@ import './static/css/index.scss';
 export default (): ModuleConfig => {
 	return {
 		order: 99,
+		toolbar: {
+			order: 1,
+			h5: false,
+			component: import('./pages/main/components/toolbar/search.vue')
+		},
 		ignore: {
 			NProgress: [
 				'/base/open/eps',

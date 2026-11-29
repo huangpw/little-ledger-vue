@@ -1,4 +1,88 @@
 declare namespace Eps {
+	interface BaseSysDepartmentEntity {
+		/**
+		 * 部门名称
+		 */
+		name?: string;
+
+		/**
+		 * 上级部门ID
+		 */
+		parentId?: number;
+
+		/**
+		 * 排序
+		 */
+		orderNum?: number;
+
+		/**
+		 * 创建时间
+		 */
+		createTime?: Date;
+
+		/**
+		 * 更新时间
+		 */
+		updateTime?: Date;
+
+		/**
+		 * 任意键值
+		 */
+		[key: string]: any;
+	}
+
+	interface BaseSysRoleEntity {
+		/**
+		 * 用户ID
+		 */
+		userId?: number;
+
+		/**
+		 * 名称
+		 */
+		name?: string;
+
+		/**
+		 * 角色标签
+		 */
+		label?: string;
+
+		/**
+		 * 备注
+		 */
+		remark?: string;
+
+		/**
+		 * 数据权限是否关联上下级
+		 */
+		relevance?: number;
+
+		/**
+		 * 菜单权限
+		 */
+		menuIdList?: string;
+
+		/**
+		 * 部门权限
+		 */
+		departmentIdList?: string;
+
+		/**
+		 * 创建时间
+		 */
+		createTime?: Date;
+
+		/**
+		 * 更新时间
+		 */
+		updateTime?: Date;
+
+		/**
+		 * 任意键值
+		 */
+		[key: string]: any;
+	}
+
 	interface BaseSysParamEntity {
 		/**
 		 * 键
@@ -227,21 +311,51 @@ declare namespace Eps {
 		[key: string]: any;
 	}
 
-	interface BaseSysRoleEntity {
-		/**
-		 * 用户ID
-		 */
-		userId?: number;
-
+	interface TaskInfoEntity {
 		/**
 		 * 名称
 		 */
 		name?: string;
 
 		/**
-		 * 角色标签
+		 * 任务ID
 		 */
-		label?: string;
+		jobId?: string;
+
+		/**
+		 * 最大执行次数 不传为无限次
+		 */
+		repeatCount?: number;
+
+		/**
+		 * 每间隔多少毫秒执行一次 如果cron设置了 这项设置就无效
+		 */
+		every?: number;
+
+		/**
+		 * 状态 0:停止 1：运行
+		 */
+		status?: number;
+
+		/**
+		 * 服务实例名称
+		 */
+		service?: string;
+
+		/**
+		 * 状态 0:cron 1：时间间隔
+		 */
+		taskType?: number;
+
+		/**
+		 * 状态 0:系统 1：用户
+		 */
+		type?: number;
+
+		/**
+		 * 任务数据
+		 */
+		data?: string;
 
 		/**
 		 * 备注
@@ -249,98 +363,24 @@ declare namespace Eps {
 		remark?: string;
 
 		/**
-		 * 数据权限是否关联上下级
+		 * cron
 		 */
-		relevance?: number;
+		cron?: string;
 
 		/**
-		 * 菜单权限
+		 * 下一次执行时间
 		 */
-		menuIdList?: string;
+		nextRunTime?: Date;
 
 		/**
-		 * 部门权限
+		 * 开始时间
 		 */
-		departmentIdList?: string;
+		startDate?: Date;
 
 		/**
-		 * 创建时间
+		 * 结束时间
 		 */
-		createTime?: Date;
-
-		/**
-		 * 更新时间
-		 */
-		updateTime?: Date;
-
-		/**
-		 * 任意键值
-		 */
-		[key: string]: any;
-	}
-
-	interface BaseSysDepartmentEntity {
-		/**
-		 * 部门名称
-		 */
-		name?: string;
-
-		/**
-		 * 上级部门ID
-		 */
-		parentId?: number;
-
-		/**
-		 * 排序
-		 */
-		orderNum?: number;
-
-		/**
-		 * 创建时间
-		 */
-		createTime?: Date;
-
-		/**
-		 * 更新时间
-		 */
-		updateTime?: Date;
-
-		/**
-		 * 任意键值
-		 */
-		[key: string]: any;
-	}
-
-	interface RecycleDataEntity {
-		/**
-		 * 表信息
-		 */
-		entityInfo?: string;
-
-		/**
-		 * 操作人
-		 */
-		userId?: number;
-
-		/**
-		 * 被删除的数据
-		 */
-		data?: string;
-
-		/**
-		 * 请求的接口
-		 */
-		url?: string;
-
-		/**
-		 * 请求参数
-		 */
-		params?: string;
-
-		/**
-		 * 删除数据条数
-		 */
-		count?: number;
+		endDate?: Date;
 
 		/**
 		 * 创建时间
@@ -432,16 +472,108 @@ declare namespace Eps {
 		[key: string]: any;
 	}
 
-	interface SpaceTypeEntity {
+	interface PluginInfoEntity {
 		/**
-		 * 类别名称
+		 * 名称
 		 */
 		name?: string;
 
 		/**
-		 * 父分类ID
+		 * 简介
 		 */
-		parentId?: number;
+		description?: string;
+
+		/**
+		 * 实例对象
+		 */
+		key?: string;
+
+		/**
+		 * Hook
+		 */
+		hook?: string;
+
+		/**
+		 * 描述
+		 */
+		readme?: string;
+
+		/**
+		 * 版本
+		 */
+		version?: string;
+
+		/**
+		 * Logo(base64)
+		 */
+		logo?: string;
+
+		/**
+		 * 作者
+		 */
+		author?: string;
+
+		/**
+		 * 状态 0-禁用 1-启用
+		 */
+		status?: number;
+
+		/**
+		 * 插件的plugin.json
+		 */
+		pluginJson?: string;
+
+		/**
+		 * 配置
+		 */
+		config?: string;
+
+		/**
+		 * 创建时间
+		 */
+		createTime?: Date;
+
+		/**
+		 * 更新时间
+		 */
+		updateTime?: Date;
+
+		/**
+		 * 任意键值
+		 */
+		[key: string]: any;
+	}
+
+	interface RecycleDataEntity {
+		/**
+		 * 表信息
+		 */
+		entityInfo?: string;
+
+		/**
+		 * 操作人
+		 */
+		userId?: number;
+
+		/**
+		 * 被删除的数据
+		 */
+		data?: string;
+
+		/**
+		 * 请求的接口
+		 */
+		url?: string;
+
+		/**
+		 * 请求参数
+		 */
+		params?: string;
+
+		/**
+		 * 删除数据条数
+		 */
+		count?: number;
 
 		/**
 		 * 创建时间
@@ -516,61 +648,16 @@ declare namespace Eps {
 		[key: string]: any;
 	}
 
-	interface PluginInfoEntity {
+	interface SpaceTypeEntity {
 		/**
-		 * 名称
+		 * 类别名称
 		 */
 		name?: string;
 
 		/**
-		 * 简介
+		 * 父分类ID
 		 */
-		description?: string;
-
-		/**
-		 * 实例对象
-		 */
-		key?: string;
-
-		/**
-		 * Hook
-		 */
-		hook?: string;
-
-		/**
-		 * 描述
-		 */
-		readme?: string;
-
-		/**
-		 * 版本
-		 */
-		version?: string;
-
-		/**
-		 * Logo(base64)
-		 */
-		logo?: string;
-
-		/**
-		 * 作者
-		 */
-		author?: string;
-
-		/**
-		 * 状态 0-禁用 1-启用
-		 */
-		status?: number;
-
-		/**
-		 * 插件的plugin.json
-		 */
-		pluginJson?: string;
-
-		/**
-		 * 配置
-		 */
-		config?: string;
+		parentId?: number;
 
 		/**
 		 * 创建时间
@@ -645,93 +732,6 @@ declare namespace Eps {
 		[key: string]: any;
 	}
 
-	interface TaskInfoEntity {
-		/**
-		 * 名称
-		 */
-		name?: string;
-
-		/**
-		 * 任务ID
-		 */
-		jobId?: string;
-
-		/**
-		 * 最大执行次数 不传为无限次
-		 */
-		repeatCount?: number;
-
-		/**
-		 * 每间隔多少毫秒执行一次 如果cron设置了 这项设置就无效
-		 */
-		every?: number;
-
-		/**
-		 * 状态 0:停止 1：运行
-		 */
-		status?: number;
-
-		/**
-		 * 服务实例名称
-		 */
-		service?: string;
-
-		/**
-		 * 状态 0:cron 1：时间间隔
-		 */
-		taskType?: number;
-
-		/**
-		 * 状态 0:系统 1：用户
-		 */
-		type?: number;
-
-		/**
-		 * 任务数据
-		 */
-		data?: string;
-
-		/**
-		 * 备注
-		 */
-		remark?: string;
-
-		/**
-		 * cron
-		 */
-		cron?: string;
-
-		/**
-		 * 下一次执行时间
-		 */
-		nextRunTime?: Date;
-
-		/**
-		 * 开始时间
-		 */
-		startDate?: Date;
-
-		/**
-		 * 结束时间
-		 */
-		endDate?: Date;
-
-		/**
-		 * 创建时间
-		 */
-		createTime?: Date;
-
-		/**
-		 * 更新时间
-		 */
-		updateTime?: Date;
-
-		/**
-		 * 任意键值
-		 */
-		[key: string]: any;
-	}
-
 	type json = any;
 
 	interface PagePagination {
@@ -745,6 +745,11 @@ declare namespace Eps {
 		pagination: PagePagination;
 		list: T[];
 		[key: string]: any;
+	}
+
+	interface BaseSysRolePageResponse {
+		pagination: PagePagination;
+		list: BaseSysRoleEntity[];
 	}
 
 	interface BaseSysParamPageResponse {
@@ -767,14 +772,9 @@ declare namespace Eps {
 		list: BaseSysUserEntity[];
 	}
 
-	interface BaseSysRolePageResponse {
+	interface TaskInfoPageResponse {
 		pagination: PagePagination;
-		list: BaseSysRoleEntity[];
-	}
-
-	interface RecycleDataPageResponse {
-		pagination: PagePagination;
-		list: RecycleDataEntity[];
+		list: TaskInfoEntity[];
 	}
 
 	interface DictTypePageResponse {
@@ -787,9 +787,14 @@ declare namespace Eps {
 		list: DictInfoEntity[];
 	}
 
-	interface SpaceTypePageResponse {
+	interface PluginInfoPageResponse {
 		pagination: PagePagination;
-		list: SpaceTypeEntity[];
+		list: PluginInfoEntity[];
+	}
+
+	interface RecycleDataPageResponse {
+		pagination: PagePagination;
+		list: RecycleDataEntity[];
 	}
 
 	interface SpaceInfoPageResponse {
@@ -797,9 +802,9 @@ declare namespace Eps {
 		list: SpaceInfoEntity[];
 	}
 
-	interface PluginInfoPageResponse {
+	interface SpaceTypePageResponse {
 		pagination: PagePagination;
-		list: PluginInfoEntity[];
+		list: SpaceTypeEntity[];
 	}
 
 	interface UserInfoPageResponse {
@@ -807,9 +812,107 @@ declare namespace Eps {
 		list: UserInfoEntity[];
 	}
 
-	interface TaskInfoPageResponse {
-		pagination: PagePagination;
-		list: TaskInfoEntity[];
+	interface BaseSysDepartment {
+		/**
+		 * 修改
+		 */
+		update(data?: any): Promise<any>;
+
+		/**
+		 * 新增
+		 */
+		add(data?: any): Promise<any>;
+
+		/**
+		 * 删除
+		 */
+		delete(data?: any): Promise<any>;
+
+		/**
+		 * 查询
+		 */
+		list(data?: any): Promise<BaseSysDepartmentEntity[]>;
+
+		/**
+		 * 排序
+		 */
+		order(data?: any): Promise<any>;
+
+		/**
+		 * 权限标识
+		 */
+		permission: { update: string; add: string; delete: string; list: string; order: string };
+
+		/**
+		 * 权限状态
+		 */
+		_permission: {
+			update: boolean;
+			add: boolean;
+			delete: boolean;
+			list: boolean;
+			order: boolean;
+		};
+
+		request: Request;
+	}
+
+	interface BaseSysRole {
+		/**
+		 * 信息
+		 */
+		info(data?: any): Promise<BaseSysRoleEntity>;
+
+		/**
+		 * 修改
+		 */
+		update(data?: any): Promise<any>;
+
+		/**
+		 * 查询
+		 */
+		list(data?: any): Promise<BaseSysRoleEntity[]>;
+
+		/**
+		 * 新增
+		 */
+		add(data?: any): Promise<any>;
+
+		/**
+		 * 删除
+		 */
+		delete(data?: any): Promise<any>;
+
+		/**
+		 * 分页
+		 */
+		page(data?: any): Promise<BaseSysRolePageResponse>;
+
+		/**
+		 * 权限标识
+		 */
+		permission: {
+			info: string;
+			update: string;
+			list: string;
+			add: string;
+			delete: string;
+			page: string;
+		};
+
+		/**
+		 * 权限状态
+		 */
+		_permission: {
+			info: boolean;
+			update: boolean;
+			list: boolean;
+			add: boolean;
+			delete: boolean;
+			page: boolean;
+		};
+
+		request: Request;
 	}
 
 	interface BaseSysParam {
@@ -817,6 +920,11 @@ declare namespace Eps {
 		 * 修改
 		 */
 		update(data?: any): Promise<any>;
+
+		/**
+		 * 根据键返回网页的参数值
+		 */
+		html(data?: any): Promise<any>;
 
 		/**
 		 * 新增
@@ -834,11 +942,6 @@ declare namespace Eps {
 		page(data?: any): Promise<BaseSysParamPageResponse>;
 
 		/**
-		 * 根据键返回网页的参数值
-		 */
-		html(data?: any): Promise<any>;
-
-		/**
 		 * 信息
 		 */
 		info(data?: any): Promise<BaseSysParamEntity>;
@@ -848,10 +951,10 @@ declare namespace Eps {
 		 */
 		permission: {
 			update: string;
+			html: string;
 			add: string;
 			delete: string;
 			page: string;
-			html: string;
 			info: string;
 		};
 
@@ -860,10 +963,10 @@ declare namespace Eps {
 		 */
 		_permission: {
 			update: boolean;
+			html: boolean;
 			add: boolean;
 			delete: boolean;
 			page: boolean;
-			html: boolean;
 			info: boolean;
 		};
 
@@ -887,14 +990,14 @@ declare namespace Eps {
 		page(data?: any): Promise<BaseSysMenuPageResponse>;
 
 		/**
+		 * 信息
+		 */
+		info(data?: any): Promise<BaseSysMenuEntity>;
+
+		/**
 		 * 修改
 		 */
 		update(data?: any): Promise<any>;
-
-		/**
-		 * 新增
-		 */
-		add(data?: any): Promise<any>;
 
 		/**
 		 * 导出
@@ -902,9 +1005,9 @@ declare namespace Eps {
 		export(data?: any): Promise<any>;
 
 		/**
-		 * 信息
+		 * 新增
 		 */
-		info(data?: any): Promise<BaseSysMenuEntity>;
+		add(data?: any): Promise<any>;
 
 		/**
 		 * 查询
@@ -923,10 +1026,10 @@ declare namespace Eps {
 			delete: string;
 			create: string;
 			page: string;
-			update: string;
-			add: string;
-			export: string;
 			info: string;
+			update: string;
+			export: string;
+			add: string;
 			list: string;
 			import: string;
 		};
@@ -938,10 +1041,10 @@ declare namespace Eps {
 			delete: boolean;
 			create: boolean;
 			page: boolean;
-			update: boolean;
-			add: boolean;
-			export: boolean;
 			info: boolean;
+			update: boolean;
+			export: boolean;
+			add: boolean;
 			list: boolean;
 			import: boolean;
 		};
@@ -1000,14 +1103,14 @@ declare namespace Eps {
 		update(data?: any): Promise<any>;
 
 		/**
-		 * 新增
-		 */
-		add(data?: any): Promise<any>;
-
-		/**
 		 * 信息
 		 */
 		info(data?: any): Promise<BaseSysUserEntity>;
+
+		/**
+		 * 新增
+		 */
+		add(data?: any): Promise<any>;
 
 		/**
 		 * 删除
@@ -1021,8 +1124,8 @@ declare namespace Eps {
 			move: string;
 			page: string;
 			update: string;
-			add: string;
 			info: string;
+			add: string;
 			delete: string;
 		};
 
@@ -1033,112 +1136,9 @@ declare namespace Eps {
 			move: boolean;
 			page: boolean;
 			update: boolean;
-			add: boolean;
 			info: boolean;
-			delete: boolean;
-		};
-
-		request: Request;
-	}
-
-	interface BaseSysRole {
-		/**
-		 * 修改
-		 */
-		update(data?: any): Promise<any>;
-
-		/**
-		 * 信息
-		 */
-		info(data?: any): Promise<BaseSysRoleEntity>;
-
-		/**
-		 * 查询
-		 */
-		list(data?: any): Promise<BaseSysRoleEntity[]>;
-
-		/**
-		 * 新增
-		 */
-		add(data?: any): Promise<any>;
-
-		/**
-		 * 删除
-		 */
-		delete(data?: any): Promise<any>;
-
-		/**
-		 * 分页
-		 */
-		page(data?: any): Promise<BaseSysRolePageResponse>;
-
-		/**
-		 * 权限标识
-		 */
-		permission: {
-			update: string;
-			info: string;
-			list: string;
-			add: string;
-			delete: string;
-			page: string;
-		};
-
-		/**
-		 * 权限状态
-		 */
-		_permission: {
-			update: boolean;
-			info: boolean;
-			list: boolean;
 			add: boolean;
 			delete: boolean;
-			page: boolean;
-		};
-
-		request: Request;
-	}
-
-	interface BaseSysDepartment {
-		/**
-		 * 新增
-		 */
-		add(data?: any): Promise<any>;
-
-		/**
-		 * 删除
-		 */
-		delete(data?: any): Promise<any>;
-
-		/**
-		 * 查询
-		 */
-		list(data?: any): Promise<BaseSysDepartmentEntity[]>;
-
-		/**
-		 * 排序
-		 */
-		order(data?: any): Promise<any>;
-
-		/**
-		 * 修改
-		 */
-		update(data?: any): Promise<any>;
-
-		/**
-		 * 权限标识
-		 */
-		permission: { add: string; delete: string; list: string; order: string; update: string };
-
-		/**
-		 * 权限状态
-		 */
-		_permission: {
-			add: boolean;
-			delete: boolean;
-			list: boolean;
-			order: boolean;
-			update: boolean;
 		};
 
 		request: Request;
@@ -1151,19 +1151,9 @@ declare namespace Eps {
 		upload(data?: any): Promise<any>;
 
 		/**
-		 * 实体信息与路径
-		 */
-		eps(data?: any): Promise<any>;
-
-		/**
 		 * 权限与菜单
 		 */
 		permmenu(data?: any): Promise<any>;
-
-		/**
-		 * 修改个人信息
-		 */
-		personUpdate(data?: any): Promise<any>;
 
 		/**
 		 * 编程
@@ -1176,9 +1166,9 @@ declare namespace Eps {
 		uploadMode(data?: any): Promise<any>;
 
 		/**
-		 * 退出
+		 * 修改个人信息
 		 */
-		logout(data?: any): Promise<any>;
+		personUpdate(data?: any): Promise<any>;
 
 		/**
 		 * 个人信息
@@ -1186,61 +1176,9 @@ declare namespace Eps {
 		person(data?: any): Promise<any>;
 
 		/**
-		 * 权限标识
+		 * 退出
 		 */
-		permission: {
-			upload: string;
-			eps: string;
-			permmenu: string;
-			personUpdate: string;
-			program: string;
-			uploadMode: string;
-			logout: string;
-			person: string;
-		};
-
-		/**
-		 * 权限状态
-		 */
-		_permission: {
-			upload: boolean;
-			eps: boolean;
-			permmenu: boolean;
-			personUpdate: boolean;
-			program: boolean;
-			uploadMode: boolean;
-			logout: boolean;
-			person: boolean;
-		};
-
-		request: Request;
-	}
-
-	interface BaseOpen {
-		/**
-		 * 验证码
-		 */
-		captcha(data?: any): Promise<any>;
-
-		/**
-		 * check
-		 */
-		check(data?: any): Promise<any>;
-
-		/**
-		 * 获得网页内容的参数值
-		 */
-		html(data?: any): Promise<any>;
-
-		/**
-		 * 验证码类型
-		 */
-		captchaMode(data?: any): Promise<any>;
-
-		/**
-		 * 登录
-		 */
-		login(data?: any): Promise<any>;
+		logout(data?: any): Promise<any>;
 
 		/**
 		 * 实体信息与路径
@@ -1248,41 +1186,31 @@ declare namespace Eps {
 		eps(data?: any): Promise<any>;
 
 		/**
-		 * gen
-		 */
-		gen(data?: any): Promise<any>;
-
-		/**
-		 * 刷新token
-		 */
-		refreshToken(data?: any): Promise<any>;
-
-		/**
 		 * 权限标识
 		 */
 		permission: {
-			captcha: string;
-			check: string;
-			html: string;
-			captchaMode: string;
-			login: string;
+			upload: string;
+			permmenu: string;
+			program: string;
+			uploadMode: string;
+			personUpdate: string;
+			person: string;
+			logout: string;
 			eps: string;
-			gen: string;
-			refreshToken: string;
 		};
 
 		/**
 		 * 权限状态
 		 */
 		_permission: {
-			captcha: boolean;
-			check: boolean;
-			html: boolean;
-			captchaMode: boolean;
-			login: boolean;
+			upload: boolean;
+			permmenu: boolean;
+			program: boolean;
+			uploadMode: boolean;
+			personUpdate: boolean;
+			person: boolean;
+			logout: boolean;
 			eps: boolean;
-			gen: boolean;
-			refreshToken: boolean;
 		};
 
 		request: Request;
@@ -1312,21 +1240,108 @@ declare namespace Eps {
 		request: Request;
 	}
 
-	interface RecycleData {
+	interface BaseOpen {
 		/**
-		 * 恢复数据
+		 * check
 		 */
-		restore(data?: any): Promise<any>;
+		check(data?: any): Promise<any>;
 
+		/**
+		 * 获得网页内容的参数值
+		 */
+		html(data?: any): Promise<any>;
+
+		/**
+		 * 验证码类型
+		 */
+		captchaMode(data?: any): Promise<any>;
+
+		/**
+		 * 实体信息与路径
+		 */
+		eps(data?: any): Promise<any>;
+
+		/**
+		 * 刷新token
+		 */
+		refreshToken(data?: any): Promise<any>;
+
+		/**
+		 * gen
+		 */
+		gen(data?: any): Promise<any>;
+
+		/**
+		 * 验证码
+		 */
+		captcha(data?: any): Promise<any>;
+
+		/**
+		 * 登录
+		 */
+		login(data?: any): Promise<any>;
+
+		/**
+		 * 权限标识
+		 */
+		permission: {
+			check: string;
+			html: string;
+			captchaMode: string;
+			eps: string;
+			refreshToken: string;
+			gen: string;
+			captcha: string;
+			login: string;
+		};
+
+		/**
+		 * 权限状态
+		 */
+		_permission: {
+			check: boolean;
+			html: boolean;
+			captchaMode: boolean;
+			eps: boolean;
+			refreshToken: boolean;
+			gen: boolean;
+			captcha: boolean;
+			login: boolean;
+		};
+
+		request: Request;
+	}
+
+	interface TaskInfo {
 		/**
 		 * 删除
 		 */
 		delete(data?: any): Promise<any>;
 
 		/**
+		 * 任务日志
+		 */
+		log(data?: any): Promise<any>;
+
+		/**
+		 * 新增
+		 */
+		add(data?: any): Promise<any>;
+
+		/**
+		 * 停止任务
+		 */
+		stop(data?: any): Promise<any>;
+
+		/**
 		 * 分页
 		 */
-		page(data?: any): Promise<RecycleDataPageResponse>;
+		page(data?: any): Promise<TaskInfoPageResponse>;
+
+		/**
+		 * 执行一次
+		 */
+		once(data?: any): Promise<any>;
 
 		/**
 		 * 修改
@@ -1336,48 +1351,52 @@ declare namespace Eps {
 		/**
 		 * 信息
 		 */
-		info(data?: any): Promise<RecycleDataEntity>;
+		info(data?: any): Promise<TaskInfoEntity>;
 
 		/**
-		 * 新增
+		 * 开始任务
 		 */
-		add(data?: any): Promise<any>;
-
-		/**
-		 * 查询
-		 */
-		list(data?: any): Promise<RecycleDataEntity[]>;
+		start(data?: any): Promise<any>;
 
 		/**
 		 * 权限标识
 		 */
 		permission: {
-			restore: string;
 			delete: string;
+			log: string;
+			add: string;
+			stop: string;
 			page: string;
+			once: string;
 			update: string;
 			info: string;
-			add: string;
-			list: string;
+			start: string;
 		};
 
 		/**
 		 * 权限状态
 		 */
 		_permission: {
-			restore: boolean;
 			delete: boolean;
+			log: boolean;
+			add: boolean;
+			stop: boolean;
 			page: boolean;
+			once: boolean;
 			update: boolean;
 			info: boolean;
-			add: boolean;
-			list: boolean;
+			start: boolean;
 		};
 
 		request: Request;
 	}
 
 	interface DictType {
+		/**
+		 * 分页
+		 */
+		page(data?: any): Promise<DictTypePageResponse>;
+
 		/**
 		 * 删除
 		 */
@@ -1404,38 +1423,38 @@ declare namespace Eps {
 		add(data?: any): Promise<any>;
 
 		/**
-		 * 分页
-		 */
-		page(data?: any): Promise<DictTypePageResponse>;
-
-		/**
 		 * 权限标识
 		 */
 		permission: {
+			page: string;
 			delete: string;
 			info: string;
 			list: string;
 			update: string;
 			add: string;
-			page: string;
 		};
 
 		/**
 		 * 权限状态
 		 */
 		_permission: {
+			page: boolean;
 			delete: boolean;
 			info: boolean;
 			list: boolean;
 			update: boolean;
 			add: boolean;
-			page: boolean;
 		};
 
 		request: Request;
 	}
 
 	interface DictInfo {
+		/**
+		 * 获得字典数据
+		 */
+		types(data?: any): Promise<any>;
+
 		/**
 		 * 删除
 		 */
@@ -1447,14 +1466,14 @@ declare namespace Eps {
 		data(data?: any): Promise<any>;
 
 		/**
-		 * 获得字典数据
-		 */
-		types(data?: any): Promise<any>;
-
-		/**
 		 * 分页
 		 */
 		page(data?: any): Promise<DictInfoPageResponse>;
+
+		/**
+		 * 信息
+		 */
+		info(data?: any): Promise<DictInfoEntity>;
 
 		/**
 		 * 新增
@@ -1465,11 +1484,6 @@ declare namespace Eps {
 		 * 修改
 		 */
 		update(data?: any): Promise<any>;
-
-		/**
-		 * 信息
-		 */
-		info(data?: any): Promise<DictInfoEntity>;
 
 		/**
 		 * 查询
@@ -1480,13 +1494,13 @@ declare namespace Eps {
 		 * 权限标识
 		 */
 		permission: {
+			types: string;
 			delete: string;
 			data: string;
-			types: string;
 			page: string;
+			info: string;
 			add: string;
 			update: string;
-			info: string;
 			list: string;
 		};
 
@@ -1494,130 +1508,14 @@ declare namespace Eps {
 		 * 权限状态
 		 */
 		_permission: {
+			types: boolean;
 			delete: boolean;
 			data: boolean;
-			types: boolean;
 			page: boolean;
+			info: boolean;
 			add: boolean;
 			update: boolean;
-			info: boolean;
 			list: boolean;
-		};
-
-		request: Request;
-	}
-
-	interface SpaceType {
-		/**
-		 * 信息
-		 */
-		info(data?: any): Promise<SpaceTypeEntity>;
-
-		/**
-		 * 查询
-		 */
-		list(data?: any): Promise<SpaceTypeEntity[]>;
-
-		/**
-		 * 修改
-		 */
-		update(data?: any): Promise<any>;
-
-		/**
-		 * 分页
-		 */
-		page(data?: any): Promise<SpaceTypePageResponse>;
-
-		/**
-		 * 删除
-		 */
-		delete(data?: any): Promise<any>;
-
-		/**
-		 * 新增
-		 */
-		add(data?: any): Promise<any>;
-
-		/**
-		 * 权限标识
-		 */
-		permission: {
-			info: string;
-			list: string;
-			update: string;
-			page: string;
-			delete: string;
-			add: string;
-		};
-
-		/**
-		 * 权限状态
-		 */
-		_permission: {
-			info: boolean;
-			list: boolean;
-			update: boolean;
-			page: boolean;
-			delete: boolean;
-			add: boolean;
-		};
-
-		request: Request;
-	}
-
-	interface SpaceInfo {
-		/**
-		 * 分页
-		 */
-		page(data?: any): Promise<SpaceInfoPageResponse>;
-
-		/**
-		 * 删除
-		 */
-		delete(data?: any): Promise<any>;
-
-		/**
-		 * 信息
-		 */
-		info(data?: any): Promise<SpaceInfoEntity>;
-
-		/**
-		 * 查询
-		 */
-		list(data?: any): Promise<SpaceInfoEntity[]>;
-
-		/**
-		 * 修改
-		 */
-		update(data?: any): Promise<any>;
-
-		/**
-		 * 新增
-		 */
-		add(data?: any): Promise<any>;
-
-		/**
-		 * 权限标识
-		 */
-		permission: {
-			page: string;
-			delete: string;
-			info: string;
-			list: string;
-			update: string;
-			add: string;
-		};
-
-		/**
-		 * 权限状态
-		 */
-		_permission: {
-			page: boolean;
-			delete: boolean;
-			info: boolean;
-			list: boolean;
-			update: boolean;
-			add: boolean;
 		};
 
 		request: Request;
@@ -1645,6 +1543,11 @@ declare namespace Eps {
 		page(data?: any): Promise<PluginInfoPageResponse>;
 
 		/**
+		 * 信息
+		 */
+		info(data?: any): Promise<PluginInfoEntity>;
+
+		/**
 		 * 修改
 		 */
 		update(data?: any): Promise<any>;
@@ -1655,11 +1558,6 @@ declare namespace Eps {
 		add(data?: any): Promise<any>;
 
 		/**
-		 * 信息
-		 */
-		info(data?: any): Promise<PluginInfoEntity>;
-
-		/**
 		 * 权限标识
 		 */
 		permission: {
@@ -1667,9 +1565,9 @@ declare namespace Eps {
 			delete: string;
 			install: string;
 			page: string;
+			info: string;
 			update: string;
 			add: string;
-			info: string;
 		};
 
 		/**
@@ -1680,20 +1578,196 @@ declare namespace Eps {
 			delete: boolean;
 			install: boolean;
 			page: boolean;
+			info: boolean;
 			update: boolean;
 			add: boolean;
+		};
+
+		request: Request;
+	}
+
+	interface RecycleData {
+		/**
+		 * 恢复数据
+		 */
+		restore(data?: any): Promise<any>;
+
+		/**
+		 * 删除
+		 */
+		delete(data?: any): Promise<any>;
+
+		/**
+		 * 分页
+		 */
+		page(data?: any): Promise<RecycleDataPageResponse>;
+
+		/**
+		 * 信息
+		 */
+		info(data?: any): Promise<RecycleDataEntity>;
+
+		/**
+		 * 修改
+		 */
+		update(data?: any): Promise<any>;
+
+		/**
+		 * 新增
+		 */
+		add(data?: any): Promise<any>;
+
+		/**
+		 * 查询
+		 */
+		list(data?: any): Promise<RecycleDataEntity[]>;
+
+		/**
+		 * 权限标识
+		 */
+		permission: {
+			restore: string;
+			delete: string;
+			page: string;
+			info: string;
+			update: string;
+			add: string;
+			list: string;
+		};
+
+		/**
+		 * 权限状态
+		 */
+		_permission: {
+			restore: boolean;
+			delete: boolean;
+			page: boolean;
 			info: boolean;
+			update: boolean;
+			add: boolean;
+			list: boolean;
+		};
+
+		request: Request;
+	}
+
+	interface SpaceInfo {
+		/**
+		 * 删除
+		 */
+		delete(data?: any): Promise<any>;
+
+		/**
+		 * 分页
+		 */
+		page(data?: any): Promise<SpaceInfoPageResponse>;
+
+		/**
+		 * 信息
+		 */
+		info(data?: any): Promise<SpaceInfoEntity>;
+
+		/**
+		 * 修改
+		 */
+		update(data?: any): Promise<any>;
+
+		/**
+		 * 查询
+		 */
+		list(data?: any): Promise<SpaceInfoEntity[]>;
+
+		/**
+		 * 新增
+		 */
+		add(data?: any): Promise<any>;
+
+		/**
+		 * 权限标识
+		 */
+		permission: {
+			delete: string;
+			page: string;
+			info: string;
+			update: string;
+			list: string;
+			add: string;
+		};
+
+		/**
+		 * 权限状态
+		 */
+		_permission: {
+			delete: boolean;
+			page: boolean;
+			info: boolean;
+			update: boolean;
+			list: boolean;
+			add: boolean;
+		};
+
+		request: Request;
+	}
+
+	interface SpaceType {
+		/**
+		 * 查询
+		 */
+		list(data?: any): Promise<SpaceTypeEntity[]>;
+
+		/**
+		 * 修改
+		 */
+		update(data?: any): Promise<any>;
+
+		/**
+		 * 分页
+		 */
+		page(data?: any): Promise<SpaceTypePageResponse>;
+
+		/**
+		 * 信息
+		 */
+		info(data?: any): Promise<SpaceTypeEntity>;
+
+		/**
+		 * 删除
+		 */
+		delete(data?: any): Promise<any>;
+
+		/**
+		 * 新增
+		 */
+		add(data?: any): Promise<any>;
+
+		/**
+		 * 权限标识
+		 */
+		permission: {
+			list: string;
+			update: string;
+			page: string;
+			info: string;
+			delete: string;
+			add: string;
+		};
+
+		/**
+		 * 权限状态
+		 */
+		_permission: {
+			list: boolean;
+			update: boolean;
+			page: boolean;
+			info: boolean;
+			delete: boolean;
+			add: boolean;
 		};
 
 		request: Request;
 	}
 
 	interface UserInfo {
-		/**
-		 * 信息
-		 */
-		info(data?: any): Promise<UserInfoEntity>;
-
 		/**
 		 * 查询
 		 */
@@ -1720,106 +1794,32 @@ declare namespace Eps {
 		delete(data?: any): Promise<any>;
 
 		/**
+		 * 信息
+		 */
+		info(data?: any): Promise<UserInfoEntity>;
+
+		/**
 		 * 权限标识
 		 */
 		permission: {
-			info: string;
 			list: string;
 			update: string;
 			add: string;
 			page: string;
 			delete: string;
+			info: string;
 		};
 
 		/**
 		 * 权限状态
 		 */
 		_permission: {
-			info: boolean;
 			list: boolean;
 			update: boolean;
 			add: boolean;
 			page: boolean;
 			delete: boolean;
-		};
-
-		request: Request;
-	}
-
-	interface TaskInfo {
-		/**
-		 * 任务日志
-		 */
-		log(data?: any): Promise<any>;
-
-		/**
-		 * 新增
-		 */
-		add(data?: any): Promise<any>;
-
-		/**
-		 * 修改
-		 */
-		update(data?: any): Promise<any>;
-
-		/**
-		 * 停止任务
-		 */
-		stop(data?: any): Promise<any>;
-
-		/**
-		 * 分页
-		 */
-		page(data?: any): Promise<TaskInfoPageResponse>;
-
-		/**
-		 * 执行一次
-		 */
-		once(data?: any): Promise<any>;
-
-		/**
-		 * 信息
-		 */
-		info(data?: any): Promise<TaskInfoEntity>;
-
-		/**
-		 * 开始任务
-		 */
-		start(data?: any): Promise<any>;
-
-		/**
-		 * 删除
-		 */
-		delete(data?: any): Promise<any>;
-
-		/**
-		 * 权限标识
-		 */
-		permission: {
-			log: string;
-			add: string;
-			update: string;
-			stop: string;
-			page: string;
-			once: string;
-			info: string;
-			start: string;
-			delete: string;
-		};
-
-		/**
-		 * 权限状态
-		 */
-		_permission: {
-			log: boolean;
-			add: boolean;
-			update: boolean;
-			stop: boolean;
-			page: boolean;
-			once: boolean;
 			info: boolean;
-			start: boolean;
-			delete: boolean;
 		};
 
 		request: Request;
@@ -1844,22 +1844,22 @@ declare namespace Eps {
 
 		base: {
 			sys: {
+				department: BaseSysDepartment;
+				role: BaseSysRole;
 				param: BaseSysParam;
 				menu: BaseSysMenu;
 				log: BaseSysLog;
 				user: BaseSysUser;
-				role: BaseSysRole;
-				department: BaseSysDepartment;
 			};
 			comm: BaseComm;
-			open: BaseOpen;
 			coding: BaseCoding;
+			open: BaseOpen;
 		};
-		recycle: { data: RecycleData };
-		dict: { type: DictType; info: DictInfo };
-		space: { type: SpaceType; info: SpaceInfo };
-		plugin: { info: PluginInfo };
-		user: { info: UserInfo };
 		task: { info: TaskInfo };
+		dict: { type: DictType; info: DictInfo };
+		plugin: { info: PluginInfo };
+		recycle: { data: RecycleData };
+		space: { info: SpaceInfo; type: SpaceType };
+		user: { info: UserInfo };
 	};
 }

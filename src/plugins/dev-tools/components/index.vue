@@ -38,7 +38,7 @@
 			</div>
 		</div>
 
-		<div
+		<!-- <div
 			class="dev-tools__close hidden-sm-and-down"
 			:class="{
 				'is-hide': !visible
@@ -47,24 +47,36 @@
 			v-if="isDev"
 		>
 			<i class="iconfont icon-xia"></i>
-		</div>
+		</div> -->
 	</teleport>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import {
+	computed,
+	onMounted,
+	reactive,
+	ref
+} from 'vue';
+
+import {
+	checkPerm,
+	useBase
+} from '/$/base';
+import { isDev } from '/@/config';
+import {
+	service,
+	storage
+} from '/@/hpwtop';
 import { useI18n } from 'vue-i18n';
-import { getIcon } from '../utils';
-import { service, storage } from '/@/hpwtop';
-import { checkPerm, useBase } from '/$/base';
 
 import Logo from '../static/logo.png';
-import ToolEps from './eps.vue';
-import ToolDict from './dict.vue';
-import ToolProxy from './proxy.vue';
-import ToolDoc from './doc.vue';
+import { getIcon } from '../utils';
 import ToolAccount from './account.vue';
-import { isDev } from '/@/config';
+import ToolDict from './dict.vue';
+import ToolDoc from './doc.vue';
+import ToolEps from './eps.vue';
+import ToolProxy from './proxy.vue';
 
 const { t } = useI18n();
 const { user } = useBase();

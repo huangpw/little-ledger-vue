@@ -19,9 +19,6 @@
 				{{ $t('删除') }}
 			</cl-multi-delete-btn>
 
-			<!-- 自动创建菜单 -->
-			<auto-menu />
-
 			<cl-flex1 />
 
 			<!-- 导入 -->
@@ -82,8 +79,6 @@
 				<!-- 选择权限 -->
 				<cl-menu-perms v-model="scope.perms" />
 
-				<!-- 自动添加权限 -->
-				<auto-perms :menu-id="scope.parentId" @open="Upsert?.close()" @close="refresh()" />
 			</template>
 		</cl-upsert>
 	</cl-crud>
@@ -103,10 +98,8 @@ import { Plus } from '@element-plus/icons-vue';
 import { Plugins } from '/#/crud';
 import MenuImp from './components/imp.vue';
 import MenuExp from './components/exp.vue';
-import AutoMenu from '/$/helper/components/auto-menu.vue';
-import AutoPerms from '/$/helper/components/auto-perms.vue';
 
-const { service, mitt } = useHpwtop();
+const { service } = useHpwtop();
 const { menu } = useStore();
 const { t } = useI18n();
 
@@ -387,11 +380,6 @@ const Crud = useCrud(
 	}
 );
 
-// 刷新
-function refresh(params?: any) {
-	Crud.value?.refresh(params);
-}
-
 // 子集新增
 function append({ type = 0, id }: Eps.BaseSysMenuEntity) {
 	Crud.value?.rowAppend({
@@ -411,5 +399,4 @@ function addPermission({ id }: Eps.BaseSysMenuEntity) {
 	});
 }
 
-mitt.on('helper.createMenu', refresh);
 </script>

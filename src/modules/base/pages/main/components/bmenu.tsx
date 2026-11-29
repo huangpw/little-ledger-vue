@@ -16,6 +16,7 @@ export default defineComponent({
 		const { router, route, browser, refs, setRefs } = useHpwtop();
 		const { menu, app } = useBase();
 		const { t } = useI18n();
+		const label = (item: Menu.Item) => t(item.meta?.label || item.name || '');
 
 		// 页面跳转
 		function onSelect(url: string) {
@@ -42,6 +43,7 @@ export default defineComponent({
 						return true;
 					}
 
+					if (label(item).toLowerCase().includes(keyWord)) return true;
 					if (item.meta?.label?.toLowerCase().includes(keyWord)) return true;
 
 					if (item.children) {
@@ -52,7 +54,7 @@ export default defineComponent({
 				}
 
 				return list.filter(filterMenu).map(e => {
-					if (e.meta?.label?.toLowerCase().includes(keyWord)) {
+					if (label(e).toLowerCase().includes(keyWord) || e.meta?.label?.toLowerCase().includes(keyWord)) {
 						show = true;
 					}
 
@@ -60,7 +62,7 @@ export default defineComponent({
 						const arr = [
 							<cl-svg name={e.icon} size={18} />,
 							<span class="ml-2 tracking-wider text-[14px] mr-auto text-ellipsis overflow-hidden whitespace-nowrap">
-								{e.meta?.label}
+								{label(e)}
 							</span>
 						];
 

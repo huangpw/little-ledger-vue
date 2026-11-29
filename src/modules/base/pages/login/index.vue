@@ -1,5 +1,10 @@
 <template>
 	<div class="page-login">
+		<div class="tools">
+			<lang-switch />
+			<dark-switch />
+		</div>
+
 		<div class="box">
 			<div class="logo">
 				<div class="icon">
@@ -9,7 +14,7 @@
 				<span>{{ app.info.name }}</span>
 			</div>
 
-			<p class="desc">{{ $t('快速开发后台权限管理系统') }}</p>
+			<p class="desc">{{ $t('小小记账后台权限管理系统') }}</p>
 
 			<div class="form">
 				<el-form label-position="top" class="form" :disabled="saving">
@@ -82,6 +87,8 @@ import { useHpwtop } from '/@/hpwtop';
 import { useBase } from '/$/base';
 import { storage } from '/@/hpwtop/utils';
 import { useI18n } from 'vue-i18n';
+import LangSwitch from '/$/base/pages/main/components/toolbar/lang-switch.vue';
+import DarkSwitch from '/$/base/pages/main/components/toolbar/dark-switch.vue';
 import PicCaptcha from './components/pic-captcha.vue';
 
 const { refs, setRefs, router, service } = useHpwtop();
@@ -158,8 +165,18 @@ $color: #2c3142;
 	height: 100%;
 	width: 100%;
 	position: relative;
-	background-color: #fff;
-	color: $color;
+	background-color: var(--el-bg-color);
+	color: var(--el-text-color-primary);
+
+	.tools {
+		position: absolute;
+		top: 20px;
+		right: 20px;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
 
 	.bg {
 		position: absolute;
@@ -253,7 +270,7 @@ $color: #2c3142;
 					font-size: 15px;
 					border: 0;
 					border-radius: 0;
-					background-color: #f8f8f8;
+					background-color: var(--el-fill-color-light);
 					padding: 0 5px;
 					border-radius: 8px;
 					position: relative;
@@ -265,12 +282,12 @@ $color: #2c3142;
 
 					&__inner {
 						height: 45px;
-						color: #333;
+						color: var(--el-text-color-primary);
 					}
 
 					&:-webkit-autofill {
-						-webkit-box-shadow: 0 0 0 1000px #f8f8f8 inset;
-						box-shadow: 0 0 0 1000px #f8f8f8 inset;
+						-webkit-box-shadow: 0 0 0 1000px var(--el-fill-color-light) inset;
+						box-shadow: 0 0 0 1000px var(--el-fill-color-light) inset;
 					}
 				}
 			}

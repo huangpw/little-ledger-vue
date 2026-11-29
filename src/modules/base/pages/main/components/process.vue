@@ -32,7 +32,7 @@
 							:size="14"
 						/>
 						<span class="label tracking-wider">
-							{{ item.meta.label || item.name || item.path }}
+							{{ t(item.meta.label || item.name || item.path) }}
 						</span>
 
 						<cl-svg class="close" name="close" @mousedown.stop="onDel(Number(index))" />

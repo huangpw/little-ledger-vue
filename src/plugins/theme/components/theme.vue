@@ -3,9 +3,7 @@
 		<cl-svg name="theme" />
 	</div>
 
-	<div class="cl-comm__icon ml-[10px]" @click="setDark">
-		<cl-svg :name="isDark ? 'light' : 'dark'" />
-	</div>
+	<dark-switch class="ml-[10px]" />
 
 	<el-drawer
 		v-model="visible"
@@ -98,6 +96,7 @@ import { Check } from '@element-plus/icons-vue';
 import { useDark } from '@vueuse/core';
 
 import { useTheme } from '../hooks';
+import DarkSwitch from '/$/base/pages/main/components/toolbar/dark-switch.vue';
 
 defineOptions({
 	name: 'cl-theme'
@@ -105,7 +104,7 @@ defineOptions({
 
 const { menu } = useBase();
 const { t } = useI18n();
-const { theme, setTheme, changeDark, themes } = useTheme();
+const { theme, setTheme, themes } = useTheme();
 
 // 是否暗黑模式
 const isDark = useDark();
@@ -141,14 +140,6 @@ function clearDark() {
 function setColor(color: any) {
 	setTheme({ color });
 	clearDark();
-}
-
-// 设置暗黑模式
-function setDark(el: any) {
-	changeDark(el.srcElement, !isDark.value, () => {
-		isDark.value = !isDark.value;
-		setTheme({ color: form.color, dark: isDark.value });
-	});
 }
 
 // 设置推荐

@@ -82,8 +82,14 @@ const keyWord = ref('');
 		user-select: none;
 
 		img {
-			height: 24px;
-			width: 24px;
+			height: 32px;
+			width: 32px;
+			padding: 3px;
+			box-sizing: border-box;
+			border-radius: 8px;
+			background-color: #f5f7fa;
+			object-fit: contain;
+			flex-shrink: 0;
 		}
 
 		span {
@@ -94,10 +100,6 @@ const keyWord = ref('');
 			white-space: nowrap;
 			letter-spacing: 1px;
 		}
-	}
-
-	&.is-light .app-slider__logo img {
-		filter: brightness(0);
 	}
 
 	&__search {
@@ -207,6 +209,11 @@ const keyWord = ref('');
 	}
 
 	&.is-collapse {
+		.app-slider__logo {
+			justify-content: center;
+			padding: 0;
+		}
+
 		.app-slider__search {
 			.el-input__inner {
 				opacity: 0;

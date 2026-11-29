@@ -14,5 +14,23 @@
 	"[scss]": {
 		"editor.defaultFormatter": "esbenp.prettier-vscode"
 	},
-	"cSpell.words": ["comd", "Hpwtop", "topbar", "VITE", "vueuse"]
+	"cSpell.words": ["comd", "Hpwtop", "topbar", "VITE", "vueuse"],
+	"i18n-ally.localesPaths": [
+		"src/plugins/i18n",
+		"src/modules/base/locales",
+		"src/modules/dict/locales",
+		"src/modules/home/locales",
+		"src/modules/recycle/locales",
+		"src/modules/space/locales",
+		"src/modules/task/locales",
+		"src/plugins/crud/locales",
+		"src/modules/user/locales",
+		"src/plugins/dev-tools/locales",
+		"src/plugins/editor-preview/locales",
+		"src/plugins/editor-wang/locales",
+		"src/plugins/excel/locales",
+		"src/plugins/theme/locales",
+		"src/plugins/upload/locales",
+		"src/plugins/view/locales"
+	]
 }

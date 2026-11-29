@@ -7,7 +7,7 @@ export default (): ModuleConfig => {
 	return {
 		order: 100,
 		toolbar: {
-			component: import('./components/switch.vue')
+			component: import('/$/base/pages/main/components/toolbar/lang-switch.vue')
 		},
 		install(app) {
 			const i18n = createI18n({

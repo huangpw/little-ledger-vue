@@ -10,7 +10,7 @@
 			@click="select(index)"
 		>
 			<cl-svg class="mr-3" :name="item.icon" :size="16" v-if="item.icon" />
-			<span class="text-[12px] tracking-wider whitespace-nowrap">{{ item.meta?.label }}</span>
+			<span class="text-[12px] tracking-wider whitespace-nowrap">{{ t(item.meta?.label || item.name) }}</span>
 		</div>
 	</div>
 </template>
@@ -57,7 +57,7 @@ function select(index: number) {
 		// 跳转
 		router.push(url);
 	} else {
-		ElMessage.warning(t('{label} 没有子菜单，请先添加', { label: item.meta?.label }));
+		ElMessage.warning(t('{label} 没有子菜单，请先添加', { label: t(item.meta?.label || item.name) }));
 	}
 }
 
