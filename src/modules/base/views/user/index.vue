@@ -177,7 +177,9 @@ const Table = useTable({
 		},
 		{
 			type: 'op',
-			buttons: ['slot-btn', 'edit', 'delete'],
+			buttons({ scope }) {
+				return scope.row.id == 1 ? [] : ['slot-btn', 'edit', 'delete'];
+			},
 			width: 270
 		}
 	]

@@ -6,11 +6,13 @@
 			'is-light': !themeStore.isDark && themeStore.theme.sidebarColor !== 'original'
 		}"
 	>
+		<!-- 左上角Logo -->
 		<div class="app-slider__logo">
 			<img src="/logo.png" alt="Logo" />
 			<span v-if="!app.isFold || browser.isMini">{{ app.info.name }}</span>
 		</div>
 
+		<!-- 搜索框 -->
 		<div class="app-slider__search">
 			<el-input
 				v-model="keyWord"
@@ -24,6 +26,7 @@
 			</el-input>
 		</div>
 
+		<!-- 菜单 -->
 		<div class="app-slider__container">
 			<el-scrollbar>
 				<b-menu :keyWord="keyWord" />
@@ -33,15 +36,17 @@
 </template>
 
 <script lang="ts" setup>
+import { ref } from 'vue';
+
+import { useTheme } from '/#/theme';
+import { useBase } from '/$/base';
+import { useBrowser } from '/@/hpwtop';
+
+import BMenu from './bmenu';
+
 defineOptions({
 	name: 'app-slider'
 });
-
-import { useBase } from '/$/base';
-import { useBrowser } from '/@/hpwtop';
-import { useTheme } from '/#/theme';
-import BMenu from './bmenu';
-import { ref } from 'vue';
 
 const { browser } = useBrowser();
 const { app } = useBase();
@@ -57,7 +62,7 @@ const keyWord = ref('');
 	--slider-text-color: #e5eaf3;
 	--slider-menu-hover-bg-color: rgba(0, 0, 0, 0.25);
 	--slider-menu-hover-text-color: #fff;
-	--slider-menu-active-bg-color: var(--el-color-primary);
+	--slider-menu-active-bg-color: var(--el-color-primary-light-9);
 	--slider-badge-bg-color: rgba(255, 255, 255, 0.2);
 	--slider-badge-text-color: #fff;
 
@@ -164,6 +169,16 @@ const keyWord = ref('');
 						background-color: var(--el-fill-color-light);
 					}
 				}
+
+				.el-menu-item.is-active {
+					background-color: var(--el-color-primary-light-9);
+					color: var(--el-color-primary);
+					box-shadow: inset 3px 0 var(--el-color-primary);
+				}
+
+				.el-sub-menu.is-active > .el-sub-menu__title {
+					color: var(--el-color-primary);
+				}
 			}
 
 			&:not(&--popup) {
@@ -172,37 +187,28 @@ const keyWord = ref('');
 				.el-menu-item,
 				.el-sub-menu__title {
 					height: 44px;
-					// margin: 0 10px;
-					// border-radius: 6px;
 					color: var(--slider-text-color);
 
 					.cl-svg {
 						flex-shrink: 0;
 					}
 
-					&.is-active,
 					&:hover {
 						background-color: var(--slider-menu-hover-bg-color);
 						color: var(--slider-menu-hover-text-color);
 					}
 
 					&.is-active {
-						background-color: transparent;
-						background-image: linear-gradient(
-							to right,
-							transparent 10px,
-							var(--slider-menu-active-bg-color) 10px,
-							var(--slider-menu-active-bg-color) calc(100% - 10px),
-							transparent calc(100% - 10px)
-						);
-						color: #fff;
+						background-color: var(--slider-menu-active-bg-color);
+						color: var(--el-color-primary);
 						font-weight: 600;
+						box-shadow: inset 3px 0 var(--el-color-primary);
 					}
 				}
 
 				.el-sub-menu.is-active > .el-sub-menu__title {
 					font-weight: 600;
-					color: var(--slider-text-color);
+					color: var(--el-color-primary);
 				}
 			}
 		}

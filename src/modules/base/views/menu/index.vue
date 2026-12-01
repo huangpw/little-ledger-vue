@@ -78,26 +78,28 @@
 			<template #slot-perms="{ scope }">
 				<!-- 选择权限 -->
 				<cl-menu-perms v-model="scope.perms" />
-
 			</template>
 		</cl-upsert>
 	</cl-crud>
 </template>
 
 <script lang="ts" setup>
+import { reactive } from 'vue';
+
+import { Plugins } from '/#/crud';
+import { useStore } from '/$/base/store';
+import { useHpwtop } from '/@/hpwtop';
+import { useI18n } from 'vue-i18n';
+
+import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
+import { Plus } from '@element-plus/icons-vue';
+
+import MenuExp from './components/exp.vue';
+import MenuImp from './components/imp.vue';
+
 defineOptions({
 	name: 'sys-menu'
 });
-
-import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
-import { useHpwtop } from '/@/hpwtop';
-import { useStore } from '/$/base/store';
-import { reactive } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { Plus } from '@element-plus/icons-vue';
-import { Plugins } from '/#/crud';
-import MenuImp from './components/imp.vue';
-import MenuExp from './components/exp.vue';
 
 const { service } = useHpwtop();
 const { menu } = useStore();
@@ -244,7 +246,15 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '800px'
+		width: '800px',
+		draggable: true
+	},
+	onOpen() {
+		if (Upsert.value?.mode === 'add') {
+			Upsert.value.setTitle(t('新增菜单'));
+		} else if (Upsert.value?.mode === 'update') {
+			Upsert.value.setTitle(t('编辑菜单'));
+		}
 	},
 	items: [
 		{
@@ -398,5 +408,4 @@ function addPermission({ id }: Eps.BaseSysMenuEntity) {
 		type: 2
 	});
 }
-
 </script>

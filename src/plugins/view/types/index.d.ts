@@ -20,7 +20,7 @@ declare namespace ClViewGroup {
 
 	interface Node {
 		id: number;
-		text: string;
+		text: string | null;
 		checked: boolean;
 		indeterminate: boolean;
 		data: any;
@@ -28,7 +28,7 @@ declare namespace ClViewGroup {
 		visible: boolean;
 		isCurrent: boolean;
 		store: any;
-		isLeaf: boolean;
+		isLeaf: boolean | undefined;
 		level: number;
 		loaded: boolean;
 		childNodes: Node[];

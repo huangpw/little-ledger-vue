@@ -1,6 +1,7 @@
 import { type ModuleConfig } from '/@/hpwtop';
 import { config } from '/@/config';
-import ElementPlus from 'element-plus';
+import ElementPlus, { ElDialog } from 'element-plus';
+import ElMessageBoxComponent from 'element-plus/es/components/message-box/src/index.mjs';
 import 'element-plus/theme-chalk/display.css';
 import zhCn from 'element-plus/es/locale/lang/zh-cn';
 import en from 'element-plus/es/locale/lang/en';
@@ -18,6 +19,14 @@ export default (): ModuleConfig => {
 	return {
 		order: 100,
 		install(app) {
+			// CRUD 弹窗和直接使用的 el-dialog 都默认支持拖拽。
+			Object.assign(ElDialog.props, {
+				draggable: { type: Boolean, default: true }
+			});
+			// CRUD 的删除确认框直接创建 ElMessageBox，需要同样的默认值。
+			Object.assign(ElMessageBoxComponent.props, {
+				draggable: { type: Boolean, default: true }
+			});
 			app.use(ElementPlus, {
 				locale: lang[config.i18n.locale]
 			});

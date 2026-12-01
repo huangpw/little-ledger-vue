@@ -30,11 +30,25 @@ export const useTheme = defineStore('theme', () => {
 	// 主题色
 	const color = computed(() => theme.color);
 
+	// 与 Tauri 桌面端原生窗口同步浅色/深色主题
+	function syncTauriWindowTheme(dark: boolean) {
+		const tauri = (window as any).__TAURI__;
+		if (tauri?.core?.invoke) {
+			tauri.core.invoke('set_window_theme', { theme: dark ? 'dark' : 'light' }).catch(() => {});
+		}
+	}
+
 	// 设置主题
-	function setTheme({ color, name, isGroup, transition, dark, sidebarColor }: Theme) {
+	function setTheme(
+		{ color, name, isGroup, transition, dark, sidebarColor }: Theme,
+		syncNative = true
+	) {
 		// 设置暗黑模式
 		if (dark !== undefined) {
 			isDark.value = dark;
+			if (syncNative) {
+				syncTauriWindowTheme(dark);
+			}
 		}
 
 		// 主题配置
@@ -142,8 +156,47 @@ export const useTheme = defineStore('theme', () => {
 		});
 	}
 
+	// 初始化 Tauri 系统主题监听（桌面端启动时与系统保持一致，系统切换时自动通知前端）
+	function initTauriThemeSync() {
+		const tauri = (window as any).__TAURI__;
+		if (!tauri?.core?.invoke) {
+			return;
+		}
+
+		const applySystemMode = (mode: string) => {
+			const dark = mode === 'dark';
+			setTheme({ color: theme.color, dark }, false);
+		};
+
+		tauri.core
+			.invoke('get_system_theme')
+			.then((mode: string) => applySystemMode(mode))
+			.catch((err: unknown) => {
+				console.warn('[Tauri Theme] get_system_theme failed:', err);
+			});
+
+		if (tauri.event?.listen) {
+			tauri.event
+				.listen('tauri-theme-changed', (event: { payload: string }) => {
+					applySystemMode(event.payload);
+				})
+				.catch((err: unknown) => {
+					console.warn('[Tauri Theme] listen tauri-theme-changed failed:', err);
+				});
+		}
+
+		// 兜底监听 WebView 媒体查询，确保系统切换时前端即时响应
+		const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+		if (media?.addEventListener) {
+			media.addEventListener('change', e => {
+				applySystemMode(e.matches ? 'dark' : 'light');
+			});
+		}
+	}
+
 	// 初始化
-	setTheme(theme);
+	setTheme(theme, false);
+	initTauriThemeSync();
 
 	return {
 		isDark,
