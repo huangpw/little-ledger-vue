@@ -1,12 +1,6 @@
 <template>
 	<cl-crud ref="Crud">
 		<cl-row>
-			<!-- 刷新按钮 -->
-			<cl-refresh-btn>
-				<cl-svg name="refresh" class="mr-[5px]" />
-				{{ $t('刷新') }}
-			</cl-refresh-btn>
-
 			<!-- 新增按钮 -->
 			<cl-add-btn>
 				<cl-svg name="plus" class="mr-[5px]" />
@@ -19,6 +13,17 @@
 				{{ $t('删除') }}
 			</cl-multi-delete-btn>
 
+			<!-- 刷新按钮 -->
+			<cl-refresh-btn>
+				<cl-svg name="refresh" class="mr-[5px]" />
+				{{ $t('刷新') }}
+			</cl-refresh-btn>
+
+			<!-- 展开 / 折叠 -->
+			<el-button :icon="isTreeExpanded ? ArrowUp : ArrowDown" @click="toggleExpandAll">
+				{{ isTreeExpanded ? $t('折叠') : $t('展开') }}
+			</el-button>
+
 			<cl-flex1 />
 
 			<!-- 导入 -->
@@ -29,7 +34,18 @@
 		</cl-row>
 
 		<cl-row>
-			<cl-table ref="Table">
+			<cl-table ref="Table" :indent="12" @expand-change="onExpandChange">
+				<!-- 名称 -->
+				<template #column-name="{ scope }">
+					<div
+						class="menu-name"
+						:class="{ 'is-child': isChildRow(scope.row) }"
+						:style="getTreeNameStyle(scope.row)"
+					>
+						<span class="menu-name__title">{{ scope.row.name }}</span>
+					</div>
+				</template>
+
 				<!-- 图标 -->
 				<template #column-icon="{ scope }">
 					<cl-svg :name="scope.row.icon" :size="16" />
@@ -84,7 +100,7 @@
 </template>
 
 <script lang="ts" setup>
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 
 import { Plugins } from '/#/crud';
 import { useStore } from '/$/base/store';
@@ -92,7 +108,7 @@ import { useHpwtop } from '/@/hpwtop';
 import { useI18n } from 'vue-i18n';
 
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
-import { Plus } from '@element-plus/icons-vue';
+import { ArrowDown, ArrowUp, Plus } from '@element-plus/icons-vue';
 
 import MenuExp from './components/exp.vue';
 import MenuImp from './components/imp.vue';
@@ -125,8 +141,74 @@ const options = reactive({
 	]
 });
 
+const isTreeExpanded = ref(false);
+
+function getElTable() {
+	return (Table.value as any)?.Table || (Table.value as any);
+}
+
+function syncTreeExpandedState() {
+	const treeData = getElTable()?.store?.states?.treeData?.value || {};
+	isTreeExpanded.value = Object.values(treeData).some((node: any) => Boolean(node?.expanded));
+}
+
+function onExpandChange() {
+	syncTreeExpandedState();
+}
+
+function toggleExpandAll() {
+	const elTable = getElTable();
+	const rows = (Table.value?.data || []) as (Eps.BaseSysMenuEntity & {
+		children?: Eps.BaseSysMenuEntity[];
+		_children?: Eps.BaseSysMenuEntity[];
+	})[];
+	const nextExpanded = !isTreeExpanded.value;
+
+	const walk = (
+		list: (Eps.BaseSysMenuEntity & {
+			children?: Eps.BaseSysMenuEntity[];
+			_children?: Eps.BaseSysMenuEntity[];
+		})[]
+	) => {
+		list.forEach(item => {
+			const children = item.children?.length ? item.children : item._children;
+			if (children?.length) {
+				elTable?.toggleRowExpansion?.(item, nextExpanded);
+				walk(children as any[]);
+			}
+		});
+	};
+
+	walk(rows);
+	isTreeExpanded.value = nextExpanded;
+}
+
+function getRowDepth(row: Eps.BaseSysMenuEntity & { _level?: number }) {
+	if (typeof row._level === 'number') {
+		return row._level;
+	}
+	return row.parentId && row.parentId !== 0 ? 1 : 0;
+}
+
+function isChildRow(row: Eps.BaseSysMenuEntity & { _level?: number }) {
+	return getRowDepth(row) > 0;
+}
+
+function getTreeNameStyle(row: Eps.BaseSysMenuEntity & { _level?: number }) {
+	const depth = getRowDepth(row);
+	if (depth <= 0) return undefined;
+	const extra = (depth - 1) * 12;
+	return {
+		paddingLeft: `${12 + extra}px`,
+		'--tree-guide-left': `${extra}px`
+	};
+}
+
 // cl-table
 const Table = useTable({
+	props: {
+		indent: 12
+	},
 	contextMenu: [
 		row => {
 			return {
@@ -159,7 +241,7 @@ const Table = useTable({
 			prop: 'name',
 			label: t('名称'),
 			align: 'left',
-			width: 200,
+			minWidth: 280,
 			fixed: 'left'
 		},
 		{
@@ -236,11 +318,7 @@ const Table = useTable({
 			}
 		}
 	],
-	plugins: [
-		Plugins.Table.toTree({
-			lazy: true
-		})
-	]
+	plugins: [Plugins.Table.toTree()]
 });
 
 // cl-upsert
@@ -258,12 +336,27 @@ const Upsert = useUpsert({
 	},
 	items: [
 		{
+			prop: 'icon',
+			label: t('图标'),
+			hidden: ({ scope }) => scope.type == 2,
+			component: {
+				name: 'cl-menu-icon',
+				props: {
+					showIcon: true
+				}
+			}
+		},
+		{
 			prop: 'type',
 			value: 0,
 			label: t('节点类型'),
 			required: true,
 			component: {
-				name: 'el-radio-group',
+				name: 'el-select',
+				props: {
+					multiple: false,
+					class: 'w-full'
+				},
 				options: options.type
 			}
 		},
@@ -304,7 +397,11 @@ const Upsert = useUpsert({
 			label: t('路由缓存'),
 			hidden: ({ scope }) => scope.type != 1,
 			component: {
-				name: 'el-radio-group',
+				name: 'el-select',
+				props: {
+					multiple: false,
+					class: 'w-full'
+				},
 				options: [
 					{
 						label: t('开启'),
@@ -333,17 +430,6 @@ const Upsert = useUpsert({
 			hidden: ({ scope }) => scope.type != 1,
 			component: {
 				name: 'cl-menu-file'
-			}
-		},
-		{
-			prop: 'icon',
-			label: t('图标'),
-			hidden: ({ scope }) => scope.type == 2,
-			component: {
-				name: 'cl-menu-icon',
-				props: {
-					showIcon: true
-				}
 			}
 		},
 		{
@@ -377,6 +463,7 @@ const Crud = useCrud(
 		service: service.base.sys.menu,
 		onRefresh(params, { render }) {
 			service.base.sys.menu.list(params).then(res => {
+				isTreeExpanded.value = false;
 				menu.get();
 				render(res);
 			});
@@ -409,3 +496,68 @@ function addPermission({ id }: Eps.BaseSysMenuEntity) {
 	});
 }
 </script>
+
+<style lang="scss" scoped>
+:deep(.el-table__indent) {
+	display: none !important;
+}
+
+:deep(.el-table__row--level-1) {
+	background-color: var(--el-fill-color-blank);
+
+	> td.el-table__cell {
+		background-color: color-mix(in srgb, var(--el-fill-color-lighter) 55%, transparent);
+	}
+}
+
+:deep(.el-table__row--level-2) {
+	background-color: var(--el-fill-color-blank);
+
+	> td.el-table__cell {
+		background-color: color-mix(in srgb, var(--el-fill-color-light) 45%, transparent);
+	}
+}
+
+:deep(.el-table__row--level-3),
+:deep(.el-table__row--level-4),
+:deep(.el-table__row--level-5),
+:deep(.el-table__row--level-6) {
+	background-color: var(--el-fill-color-blank);
+
+	> td.el-table__cell {
+		background-color: color-mix(in srgb, var(--el-fill-color-light) 65%, transparent);
+	}
+}
+
+.menu-name {
+	display: inline-flex;
+	align-items: center;
+	vertical-align: middle;
+
+	&.is-child {
+		position: relative;
+		padding-left: 12px;
+
+		&::before {
+			content: '';
+			position: absolute;
+			left: var(--tree-guide-left, 0px);
+			top: 50%;
+			width: 8px;
+			height: 10px;
+			margin-top: -8px;
+			border-left: 1.5px solid var(--el-border-color-darker);
+			border-bottom: 1.5px solid var(--el-border-color-darker);
+			border-bottom-left-radius: 3px;
+		}
+
+		.menu-name__title {
+			font-weight: 400;
+		}
+	}
+
+	&__title {
+		font-weight: 600;
+	}
+}
+</style>

@@ -36,7 +36,6 @@ export default defineComponent({
 				const keyWord = props.keyWord?.toLowerCase() || '';
 
 				function filterMenu(item: Menu.Item): boolean {
-					if (item.meta?.isHome) return false;
 					if (!item.isShow) return false;
 
 					if (show) {
@@ -150,12 +149,6 @@ export default defineComponent({
 						onSelect={onSelect}
 						popper-offset={10}
 					>
-						<el-menu-item index="/">
-							<cl-svg name="icon-home" size={18} />
-							<span class="ml-2 tracking-wider text-[14px] mr-auto text-ellipsis overflow-hidden whitespace-nowrap">
-								{t('首页')}
-							</span>
-						</el-menu-item>
 						{renderMenu()}
 					</el-menu>
 				</div>

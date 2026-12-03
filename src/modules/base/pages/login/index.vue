@@ -14,7 +14,7 @@
 				<span>{{ app.info.name }}</span>
 			</div>
 
-			<p class="desc">{{ $t('小小记账后台权限管理系统') }}</p>
+			<p class="desc">{{ $t('拾账记后台权限管理系统') }}</p>
 
 			<div class="form">
 				<el-form label-position="top" class="form" :disabled="saving">

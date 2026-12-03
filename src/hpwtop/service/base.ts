@@ -12,7 +12,7 @@ export class BaseService {
 	}
 
 	// 发送请求
-	async request(options: AxiosRequestConfig = {}) {
+	async request<T = any>(options: AxiosRequestConfig = {}): Promise<T> {
 		let url = options.url;
 
 		if (url && url.indexOf('http') < 0) {
@@ -25,14 +25,15 @@ export class BaseService {
 			}
 		}
 
-		return request({
+		// 响应拦截器已返回业务 data，使用解包后的类型。
+		return request<any, T>({
 			...options,
 			url
 		});
 	}
 
 	// 获取列表
-	async list(data: any) {
+	async list(data?: any) {
 		return this.request({
 			url: '/list',
 			method: 'POST',

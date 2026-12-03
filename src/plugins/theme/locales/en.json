@@ -17,5 +17,9 @@
   "切换到深色模式": "Switch to dark mode",
   "侧边栏": "Sidebar",
   "白色": "White",
-  "深蓝色": "Dark Blue"
+  "深蓝色": "Dark Blue",
+  "主题设置": "Theme Mode",
+  "跟随系统": "System",
+  "浅色": "Light",
+  "深色": "Dark"
 }

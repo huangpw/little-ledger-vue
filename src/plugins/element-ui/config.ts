@@ -1,6 +1,6 @@
 import { type ModuleConfig } from '/@/hpwtop';
 import { config } from '/@/config';
-import ElementPlus, { ElDialog } from 'element-plus';
+import ElementPlus, { ElDialog, ElTable } from 'element-plus';
 import ElMessageBoxComponent from 'element-plus/es/components/message-box/src/index.mjs';
 import 'element-plus/theme-chalk/display.css';
 import zhCn from 'element-plus/es/locale/lang/zh-cn';
@@ -19,9 +19,14 @@ export default (): ModuleConfig => {
 	return {
 		order: 100,
 		install(app) {
-			// CRUD 弹窗和直接使用的 el-dialog 都默认支持拖拽。
+			// 统一所有树形表格每层缩进为 12px。
+			Object.assign(ElTable.props, {
+				indent: { type: Number, default: 12 }
+			});
+			// CRUD 弹窗和直接使用的 el-dialog 都默认支持拖拽，顶部保留 5vh 间距。
 			Object.assign(ElDialog.props, {
-				draggable: { type: Boolean, default: true }
+				draggable: { type: Boolean, default: true },
+				top: { type: String, default: '5vh' }
 			});
 			// CRUD 的删除确认框直接创建 ElMessageBox，需要同样的默认值。
 			Object.assign(ElMessageBoxComponent.props, {

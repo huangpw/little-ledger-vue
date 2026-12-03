@@ -14,14 +14,15 @@ export const useTheme = defineStore('theme', () => {
 
 	// 当前主题
 	const theme = reactive<Theme>(
-		storage.get('theme') ||
-			assign(
-				{
-					isGroup: config.app.menu.isGroup,
-					transition: config.app.router.transition
-				},
-				options
-			)
+		assign(
+			{
+				mode: 'auto',
+				isGroup: config.app.menu.isGroup,
+				transition: config.app.router.transition
+			},
+			options,
+			storage.get('theme')
+		)
 	);
 
 	// 主题列表
@@ -29,6 +30,11 @@ export const useTheme = defineStore('theme', () => {
 
 	// 主题色
 	const color = computed(() => theme.color);
+
+	// 获取系统是否深色
+	function getSystemDark() {
+		return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+	}
 
 	// 与 Tauri 桌面端原生窗口同步浅色/深色主题
 	function syncTauriWindowTheme(dark: boolean) {
@@ -40,19 +46,44 @@ export const useTheme = defineStore('theme', () => {
 
 	// 设置主题
 	function setTheme(
-		{ color, name, isGroup, transition, dark, sidebarColor }: Theme,
+		{ color, name, isGroup, transition, dark, mode, sidebarColor }: Theme,
 		syncNative = true
 	) {
+		// 主题配置
+		const cachedTheme = storage.get('theme') || {};
+
+		// 主题模式（跟随系统 / 浅色 / 深色）
+		if (mode !== undefined) {
+			theme.mode = mode;
+			cachedTheme.mode = mode;
+
+			if (mode === 'auto') {
+				dark = getSystemDark();
+				const tauri = (window as any).__TAURI__;
+				if (tauri?.core?.invoke) {
+					tauri.core
+						.invoke('get_system_theme')
+						.then((sysMode: string) => {
+							if (theme.mode === 'auto') {
+								setTheme({ color: theme.color, dark: sysMode === 'dark' }, false);
+							}
+						})
+						.catch(() => {});
+				}
+			} else {
+				dark = mode === 'dark';
+			}
+		}
+
 		// 设置暗黑模式
 		if (dark !== undefined) {
 			isDark.value = dark;
+			theme.dark = dark;
+			cachedTheme.dark = dark;
 			if (syncNative) {
 				syncTauriWindowTheme(dark);
 			}
 		}
-
-		// 主题配置
-		const theme = storage.get('theme') || {};
 
 		// 变量前缀
 		const pre = '--el-color-primary';
@@ -78,6 +109,7 @@ export const useTheme = defineStore('theme', () => {
 			}
 
 			theme.name = name;
+			cachedTheme.name = name;
 		}
 
 		// 设置主色
@@ -96,11 +128,13 @@ export const useTheme = defineStore('theme', () => {
 			}
 
 			theme.color = color;
+			cachedTheme.color = color;
 		}
 
 		// 菜单分组显示
 		if (isGroup !== undefined) {
 			theme.isGroup = isGroup;
+			cachedTheme.isGroup = isGroup;
 			app.set({
 				menu: {
 					isGroup
@@ -111,6 +145,7 @@ export const useTheme = defineStore('theme', () => {
 		// 转场动画
 		if (transition !== undefined) {
 			theme.transition = transition;
+			cachedTheme.transition = transition;
 			app.set({
 				router: {
 					transition
@@ -121,9 +156,14 @@ export const useTheme = defineStore('theme', () => {
 		// 浅色模式侧边栏配色
 		if (sidebarColor !== undefined) {
 			theme.sidebarColor = sidebarColor;
+			cachedTheme.sidebarColor = sidebarColor;
 		}
 
-		storage.set('theme', theme);
+		if (!cachedTheme.mode) {
+			cachedTheme.mode = theme.mode || 'auto';
+		}
+
+		storage.set('theme', cachedTheme);
 	}
 
 	// 切换暗黑模式
@@ -156,17 +196,29 @@ export const useTheme = defineStore('theme', () => {
 		});
 	}
 
-	// 初始化 Tauri 系统主题监听（桌面端启动时与系统保持一致，系统切换时自动通知前端）
-	function initTauriThemeSync() {
+	// 初始化系统主题监听（仅在跟随系统模式下自动切换）
+	function initSystemThemeSync() {
+		const applySystemMode = (mode: string) => {
+			if ((theme.mode || 'auto') !== 'auto') {
+				return;
+			}
+			const dark = mode === 'dark';
+			setTheme({ color: theme.color, dark }, false);
+		};
+
+		// Web / WebView 媒体查询监听
+		const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+		if (media?.addEventListener) {
+			media.addEventListener('change', e => {
+				applySystemMode(e.matches ? 'dark' : 'light');
+			});
+		}
+
+		// Tauri 桌面端原生系统主题监听
 		const tauri = (window as any).__TAURI__;
 		if (!tauri?.core?.invoke) {
 			return;
 		}
-
-		const applySystemMode = (mode: string) => {
-			const dark = mode === 'dark';
-			setTheme({ color: theme.color, dark }, false);
-		};
 
 		tauri.core
 			.invoke('get_system_theme')
@@ -184,19 +236,14 @@ export const useTheme = defineStore('theme', () => {
 					console.warn('[Tauri Theme] listen tauri-theme-changed failed:', err);
 				});
 		}
-
-		// 兜底监听 WebView 媒体查询，确保系统切换时前端即时响应
-		const media = window.matchMedia?.('(prefers-color-scheme: dark)');
-		if (media?.addEventListener) {
-			media.addEventListener('change', e => {
-				applySystemMode(e.matches ? 'dark' : 'light');
-			});
-		}
 	}
 
 	// 初始化
-	setTheme(theme, false);
-	initTauriThemeSync();
+	setTheme(
+		theme.mode === 'auto' ? { ...theme, dark: getSystemDark() } : theme,
+		false
+	);
+	initSystemThemeSync();
 
 	return {
 		isDark,

@@ -5,11 +5,7 @@
 				<div class="cl-upload-space-inner__right">
 					<!-- 操作栏 -->
 					<div class="cl-upload-space-inner__header">
-						<el-button @click="refresh({ page: 1 })"
-							><cl-svg name="refresh" class="mr-[5px]" /> {{ $t('刷新') }}</el-button
-						>
-
-						<div :style="{ margin: '0px 10px' }">
+						<div>
 							<cl-upload
 								:ref="setRefs('upload')"
 								menu="space"
@@ -37,6 +33,10 @@
 								{{ $t('删除选中文件') }}</el-button
 							>
 						</template>
+
+						<el-button @click="refresh({ page: 1 })"
+							><cl-svg name="refresh" class="mr-[5px]" /> {{ $t('刷新') }}</el-button
+						>
 					</div>
 
 					<!-- 文件区域 -->
@@ -130,7 +130,8 @@ const { ViewGroup } = useViewGroup({
 	label: t('分类'),
 	title: t('文件列表'),
 	service: service.space.type,
-	onEdit() {
+	onEdit(item) {
+		const isEdit = Boolean(item?.id);
 		return {
 			width: '400px',
 			props: {
@@ -140,6 +141,21 @@ const { ViewGroup } = useViewGroup({
 				controls: ['close']
 			},
 			items: [
+				{
+					label: t('编码'),
+					prop: 'code',
+					value: '',
+					required: true,
+					component: {
+						name: 'el-input',
+						props: {
+							maxlength: 64,
+							clearable: !isEdit,
+							disabled: isEdit,
+							placeholder: t('请输入唯一编码，新增后不可修改')
+						}
+					}
+				},
 				{
 					label: t('名称'),
 					prop: 'name',
@@ -350,8 +366,13 @@ defineExpose({
 	&__header {
 		display: flex;
 		align-items: center;
+		gap: 10px;
 		height: 50px;
 		padding: 0 10px;
+
+		> .el-button {
+			margin-left: 0;
+		}
 	}
 
 	&__file {

@@ -19,7 +19,12 @@ const isDark = computed(() => themeStore.isDark);
 
 function toggleDark(event: MouseEvent) {
 	const dark = !isDark.value;
-	const apply = () => themeStore.setTheme({ color: themeStore.theme.color, dark });
+	const apply = () =>
+		themeStore.setTheme({
+			color: themeStore.theme.color,
+			mode: dark ? 'dark' : 'light',
+			dark
+		});
 
 	if ('startViewTransition' in document) {
 		themeStore.changeDark(event.currentTarget as Element, dark, apply);

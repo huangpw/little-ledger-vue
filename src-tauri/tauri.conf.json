@@ -1,6 +1,6 @@
 {
 	"$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-	"productName": "Little Ledger",
+	"productName": "拾账记",
 	"version": "8.0.0",
 	"identifier": "com.hpwtop.littleledger",
 	"build": {
@@ -13,7 +13,7 @@
 		"withGlobalTauri": true,
 		"windows": [
 			{
-				"title": "",
+				"title": "拾账记",
 				"width": 1280,
 				"height": 820,
 				"minWidth": 1024,

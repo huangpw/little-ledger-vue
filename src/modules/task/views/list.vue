@@ -214,7 +214,11 @@ async function edit(item?: Eps.TaskInfoEntity) {
 				prop: 'taskType',
 				value: 0,
 				component: {
-					name: 'el-radio-group',
+					name: 'el-select',
+					props: {
+						multiple: false,
+						class: 'w-full'
+					},
 					options: [
 						{
 							label: 'cron',

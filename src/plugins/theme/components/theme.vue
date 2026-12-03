@@ -38,6 +38,25 @@
 					<el-text size="small" class="ml-[10px]">{{ form.color }}</el-text>
 				</el-form-item>
 
+				<el-form-item :label="$t('主题设置')">
+					<div class="cl-theme__cards is-three">
+						<button
+							v-for="item in themeModes"
+							:key="item.value"
+							type="button"
+							class="cl-theme__card is-compact"
+							:class="{ 'is-active': themeMode === item.value }"
+							:aria-pressed="themeMode === item.value"
+							@click="themeMode = item.value"
+						>
+							<el-icon class="cl-theme__mode-icon">
+								<component :is="item.icon" />
+							</el-icon>
+							<span>{{ item.label }}</span>
+						</button>
+					</div>
+				</el-form-item>
+
 				<el-form-item :label="$t('侧边栏')">
 					<div class="cl-theme__cards">
 						<button
@@ -92,7 +111,7 @@ import { ElMessage } from 'element-plus';
 import { assign } from 'lodash-es';
 import { useI18n } from 'vue-i18n';
 
-import { Check } from '@element-plus/icons-vue';
+import { Check, Monitor, Moon, Sunny } from '@element-plus/icons-vue';
 import { useDark } from '@vueuse/core';
 
 import { useTheme } from '../hooks';
@@ -113,6 +132,19 @@ const isDark = useDark();
 const form = reactive<{ color: string; theme: Theme }>({
 	color: theme?.color || '',
 	theme
+});
+
+const themeModes = computed(() => [
+	{ label: t('跟随系统'), value: 'auto' as const, icon: Monitor },
+	{ label: t('浅色'), value: 'light' as const, icon: Sunny },
+	{ label: t('深色'), value: 'dark' as const, icon: Moon }
+]);
+
+const themeMode = computed<'auto' | 'light' | 'dark'>({
+	get: () => theme.mode || 'auto',
+	set: value => {
+		setTheme({ color: theme.color, mode: value });
+	}
 });
 
 const sidebarColor = computed<'white' | 'original'>({
@@ -174,9 +206,26 @@ function setTransition(val: any) {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 10px;
 		width: 100%;
+
+		&.is-three {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 8px;
+		}
+	}
+
+	&__mode-icon {
+		flex-shrink: 0;
+		font-size: 15px;
 	}
 
 	&__card {
+		&.is-compact {
+			justify-content: center;
+			gap: 5px;
+			min-height: 40px;
+			padding: 6px 8px;
+			white-space: nowrap;
+		}
 		display: flex;
 		align-items: center;
 		gap: 9px;

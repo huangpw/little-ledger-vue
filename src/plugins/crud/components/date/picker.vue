@@ -10,12 +10,19 @@
 			@change="onChange"
 		/>
 
-		<el-radio-group v-if="quickBtn && isRange" v-model="quickType" @change="onQuickTypeChange">
-			<el-radio-button value="day">{{ $t('今日') }}</el-radio-button>
-			<el-radio-button value="week">{{ $t('本周') }}</el-radio-button>
-			<el-radio-button value="month">{{ $t('本月') }}</el-radio-button>
-			<el-radio-button value="year">{{ $t('今年') }}</el-radio-button>
-		</el-radio-group>
+		<el-select
+			v-if="quickBtn && isRange"
+			v-model="quickType"
+			:multiple="false"
+			:placeholder="$t('快捷日期')"
+			class="cl-date-picker__quick"
+			@change="onQuickTypeChange"
+		>
+			<el-option value="day" :label="$t('今日')" />
+			<el-option value="week" :label="$t('本周')" />
+			<el-option value="month" :label="$t('本月')" />
+			<el-option value="year" :label="$t('今年')" />
+		</el-select>
 	</div>
 </template>
 
@@ -175,6 +182,11 @@ defineExpose({
 <style lang="scss" scoped>
 .cl-date-picker {
 	display: inline-flex;
+
+	&__quick {
+		width: 120px;
+		flex-shrink: 0;
+	}
 
 	:deep(.el-date-editor) {
 		box-sizing: border-box;

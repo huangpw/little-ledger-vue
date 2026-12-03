@@ -89,6 +89,63 @@ $border-radius: () !default;
 
 .el-dialog {
 	--el-dialog-box-shadow: none;
+	--el-dialog-margin-top: 5vh;
+
+	&:not(.is-fullscreen) {
+		margin-top: 5vh !important;
+	}
+}
+
+// 统一所有表单弹窗顶部标题栏与底部操作栏高度一致
+.cl-dialog {
+	&__header {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 52px;
+		padding: 0 20px;
+		box-sizing: border-box;
+	}
+
+	&__controls {
+		top: 50%;
+		right: 12px;
+		width: auto;
+		transform: translateY(-50%);
+	}
+
+	&__footer {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		height: 52px;
+		padding: 0 20px;
+		box-sizing: border-box;
+
+		.cl-form__footer {
+			width: 100%;
+			align-items: center;
+		}
+	}
+}
+
+// 用行间距保留表单项间隔，避免最后一行外边距叠加弹窗底部内边距。
+.cl-dialog.cl-form {
+	.cl-dialog__default {
+		padding-bottom: 20px !important;
+	}
+
+	.cl-form__container > .el-form:not(.el-form--inline) > .cl-form__items > .el-row {
+		row-gap: 18px;
+
+		> .el-col > .el-form-item {
+			margin-bottom: 0;
+		}
+	}
+
+	.cl-form__container > .el-form--label-top:not(.el-form--inline) > .cl-form__items > .el-row {
+		row-gap: 22px;
+	}
 }
 
 .el-button {
@@ -133,6 +190,13 @@ $border-radius: () !default;
 
 // CRUD 内置的操作列按钮没有图标配置，按操作类型显示对应图标。
 .cl-table__op {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 6px 8px;
+	margin-bottom: 0;
+
 	// CRUD 内置按钮的 size 跟随全局配置，这里只缩小操作列。
 	.el-button {
 		--el-button-size: 24px;
@@ -140,6 +204,11 @@ $border-radius: () !default;
 		padding: 5px 11px;
 		font-size: 12px;
 		border-radius: calc(var(--el-border-radius-base) - 1px);
+		margin: 0;
+	}
+
+	.el-button + .el-button {
+		margin-left: 0;
 	}
 
 	.el-button--success.is-text:not(:has(.el-icon, .cl-svg))::before {

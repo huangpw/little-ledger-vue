@@ -1,11 +1,6 @@
 <template>
 	<cl-crud ref="Crud">
 		<cl-row>
-			<cl-refresh-btn>
-				<cl-svg name="refresh" class="mr-[5px]" />
-				{{ $t('刷新') }}
-			</cl-refresh-btn>
-
 			<el-button
 				v-permission="service.base.sys.log.permission.clear"
 				type="danger"
@@ -14,6 +9,11 @@
 				<cl-svg name="delete" class="mr-[5px]" />
 				{{ $t('清空') }}
 			</el-button>
+
+			<cl-refresh-btn>
+				<cl-svg name="refresh" class="mr-[5px]" />
+				{{ $t('刷新') }}
+			</cl-refresh-btn>
 
 			<cl-filter :label="$t('日志保存天数')">
 				<el-input-number

@@ -63,11 +63,11 @@ export default (): ModuleConfig => {
 					name.innerHTML = config.app.name;
 				}
 				if (title) {
-					title.innerHTML = t('正在加载资源...');
+					title.innerHTML = t('正在加载系统资源中...');
 				}
-				if (subTitle) {
-					subTitle.innerHTML = t('初次加载资源可能需要较多时间，请耐心等待');
-				}
+				// if (subTitle) {
+				// 	subTitle.innerHTML = t('初次加载资源可能需要较多时间，请耐心等待');
+				// }
 			}
 		},
 		async onLoad() {

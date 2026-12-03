@@ -5,6 +5,7 @@ import { isEmpty } from 'lodash-es';
 interface Item extends Eps.BaseSysMenuEntity {
 	children?: Item[];
 	_children?: Item[];
+	_level?: number;
 	hasChildren?: boolean;
 }
 
@@ -15,7 +16,11 @@ interface Item extends Eps.BaseSysMenuEntity {
  * @returns
  */
 export function toTree(
-	options: { lazy?: boolean; onRefresh?: (params: any) => Promise<any[]> } = {}
+	options: {
+		lazy?: boolean;
+		indent?: number;
+		onRefresh?: (params: any) => Promise<any[]>;
+	} = {}
 ) {
 	return ({ exposed }) => {
 		const Crud = useCrud();
@@ -62,8 +67,9 @@ export function toTree(
 			const data = deepTree(list, sort);
 
 			// 递归处理
-			const deep = (arr: Item[]) => {
+			const deep = (arr: Item[], depth = 0) => {
 				arr.forEach(e => {
+					e._level = depth;
 					const nodes: { [key: number]: Item[] } =
 						exposed.Table.value?.store.states.lazyTreeNodeMap.value || {};
 
@@ -72,25 +78,26 @@ export function toTree(
 					}
 
 					if (!isEmpty(e.children)) {
-						e.hasChildren = true;
 						e._children = e.children;
 
 						if (options.lazy) {
+							e.hasChildren = true;
 							delete e.children;
 						}
 
-						deep(e._children || []);
+						deep(e._children || [], depth + 1);
 					}
 				});
 			};
 
-			deep(data);
+			deep(data, 0);
 
 			return data;
 		};
 
 		// 层级参数
-		exposed.config.props.lazy = true;
+		exposed.config.props.lazy = Boolean(options.lazy);
+		exposed.config.props.indent = options.indent ?? 12;
 		exposed.config.props['row-key'] = 'id';
 		exposed.config.props['tree-props'] = {
 			children: 'children',

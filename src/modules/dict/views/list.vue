@@ -5,11 +5,6 @@
 		<template #right>
 			<cl-crud ref="Crud">
 				<cl-row>
-					<!-- 刷新按钮 -->
-					<cl-refresh-btn>
-						<cl-svg name="refresh" class="mr-[5px]" />
-						{{ $t('刷新') }}
-					</cl-refresh-btn>
 					<!-- 新增按钮 -->
 					<cl-add-btn>
 						<cl-svg name="plus" class="mr-[5px]" />
@@ -21,6 +16,11 @@
 							$t('删除')
 						}}</cl-multi-delete-btn
 					>
+					<!-- 刷新按钮 -->
+					<cl-refresh-btn>
+						<cl-svg name="refresh" class="mr-[5px]" />
+						{{ $t('刷新') }}
+					</cl-refresh-btn>
 					<cl-flex1 />
 					<!-- 关键字搜索 -->
 					<cl-search-key :placeholder="$t('搜索名称')" />

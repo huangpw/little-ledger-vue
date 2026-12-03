@@ -1,16 +1,16 @@
 <template>
 	<cl-crud ref="Crud">
 		<cl-row>
-			<!-- 刷新按钮 -->
-			<cl-refresh-btn>
-				<cl-svg name="refresh" class="mr-[5px]" />
-				{{ $t('刷新') }}
-			</cl-refresh-btn>
 			<!-- 删除按钮 -->
 			<cl-multi-delete-btn>
 				<cl-svg name="delete" class="mr-[5px]" />
 				{{ $t('删除') }}
 			</cl-multi-delete-btn>
+			<!-- 刷新按钮 -->
+			<cl-refresh-btn>
+				<cl-svg name="refresh" class="mr-[5px]" />
+				{{ $t('刷新') }}
+			</cl-refresh-btn>
 			<cl-flex1 />
 
 			<!-- 搜索 -->
@@ -183,7 +183,11 @@ const Upsert = useUpsert({
 			label: t('性别'),
 			value: 1,
 			component: {
-				name: 'el-radio-group',
+				name: 'el-select',
+				props: {
+					multiple: false,
+					class: 'w-full'
+				},
 				options: options.gender
 			}
 		},
@@ -192,7 +196,11 @@ const Upsert = useUpsert({
 			label: t('状态'),
 			value: 1,
 			component: {
-				name: 'el-radio-group',
+				name: 'el-select',
+				props: {
+					multiple: false,
+					class: 'w-full'
+				},
 				options: options.status
 			}
 		}

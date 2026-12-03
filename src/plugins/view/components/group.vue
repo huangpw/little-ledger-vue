@@ -8,12 +8,6 @@
 						<div class="head">
 							<el-text class="label">{{ config.label }}</el-text>
 
-							<el-tooltip v-if="config.enableRefresh" :content="$t('刷新')">
-								<div class="icon" @click="refresh()">
-									<cl-svg name="refresh" />
-								</div>
-							</el-tooltip>
-
 							<el-tooltip v-if="config.enableAdd" :content="$t('添加')">
 								<div
 									class="icon"
@@ -21,6 +15,12 @@
 									v-permission="config.service.permission.add"
 								>
 									<cl-svg name="plus-border" />
+								</div>
+							</el-tooltip>
+
+							<el-tooltip v-if="config.enableRefresh" :content="$t('刷新')">
+								<div class="icon" @click="refresh()">
+									<cl-svg name="refresh" />
 								</div>
 							</el-tooltip>
 

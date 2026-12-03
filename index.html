@@ -11,12 +11,50 @@
 		/>
 		<title></title>
 		<link rel="icon" href="./favicon.ico" />
+		<script>
+			(function () {
+				try {
+					var raw = localStorage.getItem('theme');
+					var theme = raw ? JSON.parse(raw) : {};
+					var mode = theme && theme.mode ? theme.mode : 'auto';
+					var systemDark =
+						window.matchMedia &&
+						window.matchMedia('(prefers-color-scheme: dark)').matches;
+					var isDark =
+						mode === 'dark' ? true : mode === 'light' ? false : systemDark;
+					var root = document.documentElement;
+					root.classList.toggle('dark', isDark);
+					root.classList.toggle('light', !isDark);
+					if (theme && theme.color) {
+						root.style.setProperty('--preload-primary', theme.color);
+					}
+				} catch (e) {}
+			})();
+		</script>
 		<style>
+			:root {
+				--preload-bg: #f7f7f7;
+				--preload-name: #1f2329;
+				--preload-title: #4e5969;
+				--preload-sub: #86909c;
+				--preload-track: rgba(0, 0, 0, 0.08);
+				--preload-primary: #4165d7;
+			}
+
+			html.dark {
+				--preload-bg: #141414;
+				--preload-name: #e5eaf3;
+				--preload-title: #cfd3dc;
+				--preload-sub: #8d9095;
+				--preload-track: rgba(255, 255, 255, 0.12);
+			}
+
 			html,
 			body,
 			#app {
 				height: 100%;
 				overflow: hidden;
+				background-color: var(--preload-bg);
 			}
 
 			* {
@@ -30,14 +68,16 @@
 				display: flex;
 				flex-direction: column;
 				letter-spacing: 1px;
-				background-color: #2f3447;
+				background-color: var(--preload-bg);
 				position: fixed;
 				left: 0;
 				top: 0;
 				height: 100%;
 				width: 100%;
 				z-index: 9999;
-				transition: all 0.3s ease-in;
+				transition:
+					opacity 0.3s ease-in,
+					background-color 0.2s ease;
 				opacity: 1;
 				pointer-events: none;
 			}
@@ -58,23 +98,23 @@
 			}
 
 			.preload__name {
-				font-size: 30px;
-				color: #fff;
-				letter-spacing: 5px;
-				font-weight: bold;
-				margin-bottom: 30px;
-				min-height: 50px;
+				font-size: 28px;
+				color: var(--preload-name);
+				letter-spacing: 4px;
+				font-weight: 600;
+				margin-bottom: 28px;
+				min-height: 44px;
 			}
 
 			.preload__title {
-				color: #fff;
+				color: var(--preload-title);
 				font-size: 14px;
-				margin: 30px 0 20px 0;
+				margin: 26px 0 10px 0;
 				min-height: 20px;
 			}
 
 			.preload__sub-title {
-				color: #ababab;
+				color: var(--preload-sub);
 				font-size: 12px;
 				min-height: 20px;
 			}
@@ -82,7 +122,7 @@
 			.preload__name,
 			.preload__title,
 			.preload__sub-title {
-				animation: s 0.5s ease-in;
+				animation: s 0.4s ease-out;
 			}
 
 			@keyframes s {
@@ -95,16 +135,12 @@
 			}
 
 			.preload__loading {
-				height: 44px;
-				width: 44px;
-				border-radius: 30px;
-				border: 7px solid currentColor;
-				border-bottom-color: #2f3447;
-				position: relative;
-				animation:
-					r 1s infinite cubic-bezier(0.17, 0.67, 0.83, 0.67),
-					bc 2s infinite ease-in;
-				transform: rotate(0deg);
+				height: 40px;
+				width: 40px;
+				border-radius: 50%;
+				border: 3.5px solid var(--preload-track);
+				border-top-color: var(--preload-primary);
+				animation: r 0.85s linear infinite;
 				box-sizing: border-box;
 			}
 
@@ -115,48 +151,6 @@
 
 				to {
 					transform: rotate(360deg);
-				}
-			}
-
-			.preload__loading::after,
-			.preload__loading::before {
-				content: '';
-				display: inline-block;
-				position: absolute;
-				bottom: -2px;
-				height: 7px;
-				width: 7px;
-				border-radius: 10px;
-				background-color: currentColor;
-			}
-
-			.preload__loading::after {
-				left: -1px;
-			}
-
-			.preload__loading::before {
-				right: -1px;
-			}
-
-			@keyframes bc {
-				0% {
-					color: #689cc5;
-				}
-
-				25% {
-					color: #b3b7e2;
-				}
-
-				50% {
-					color: #93dbe9;
-				}
-
-				75% {
-					color: #abbd81;
-				}
-
-				100% {
-					color: #689cc5;
 				}
 			}
 		</style>

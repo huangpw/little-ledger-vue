@@ -1,0 +1,911 @@
+<template>
+	<cl-crud ref="Crud">
+		<!-- 状态页签：全部 / 想要 / 对比中 / 进行中 / 已存满 / 已圆梦 / 已取消 -->
+		<div class="ai-tabs-bar">
+			<el-tabs v-model="activeStatusTab" class="ai-tabs" @tab-change="onTabChange">
+				<el-tab-pane name="all">
+					<template #label>
+						<span>{{ $t('全部') }}</span>
+						<el-tag size="small" type="info" effect="plain" class="ml-[6px]">
+							{{ summary.totalCount }}
+						</el-tag>
+					</template>
+				</el-tab-pane>
+				<el-tab-pane name="1">
+					<template #label>
+						<span>{{ $t('想要') }}</span>
+						<el-tag size="small" type="primary" effect="plain" class="ml-[6px]">
+							{{ summary.wantCount ?? summary.needCount ?? 0 }}
+						</el-tag>
+					</template>
+				</el-tab-pane>
+				<el-tab-pane name="2">
+					<template #label>
+						<span>{{ $t('对比中') }}</span>
+						<el-tag size="small" type="warning" effect="plain" class="ml-[6px]">
+							{{ summary.comparingCount }}
+						</el-tag>
+					</template>
+				</el-tab-pane>
+				<el-tab-pane name="3">
+					<template #label>
+						<span>{{ $t('进行中') }}</span>
+						<el-tag size="small" type="primary" effect="light" class="ml-[6px]">
+							{{ summary.inProgressCount }}
+						</el-tag>
+					</template>
+				</el-tab-pane>
+				<el-tab-pane name="4">
+					<template #label>
+						<span>{{ $t('已存满') }}</span>
+						<el-tag size="small" type="success" effect="light" class="ml-[6px]">
+							{{ summary.fullCount ?? summary.savedFullCount ?? 0 }}
+						</el-tag>
+					</template>
+				</el-tab-pane>
+				<el-tab-pane name="5">
+					<template #label>
+						<span>{{ $t('已圆梦') }}</span>
+						<el-tag size="small" type="success" effect="plain" class="ml-[6px]">
+							{{ summary.achievedCount }}
+						</el-tag>
+					</template>
+				</el-tab-pane>
+				<el-tab-pane name="6">
+					<template #label>
+						<span>{{ $t('已取消') }}</span>
+						<el-tag size="small" type="info" effect="plain" class="ml-[6px]">
+							{{ summary.cancelledCount }}
+						</el-tag>
+					</template>
+				</el-tab-pane>
+			</el-tabs>
+
+			<div class="ai-summary">
+				<el-tag type="success" effect="light" class="mr-[6px]">
+					{{ $t('识别成功') }} {{ summary.successCount }}
+				</el-tag>
+				<el-tag type="primary" effect="light">
+					{{ $t('已采纳') }} {{ summary.adoptedCount }}
+				</el-tag>
+			</div>
+		</div>
+
+		<cl-row>
+			<cl-add-btn>
+				<cl-svg name="plus" class="mr-[5px]" />
+				{{ $t('新增') }}
+			</cl-add-btn>
+			<cl-multi-delete-btn>
+				<cl-svg name="delete" class="mr-[5px]" />
+				{{ $t('删除') }}
+			</cl-multi-delete-btn>
+			<cl-refresh-btn>
+				<cl-svg name="refresh" class="mr-[5px]" />
+				{{ $t('刷新') }}
+			</cl-refresh-btn>
+
+			<cl-flex1 />
+
+			<cl-select
+				:options="recognizeStatusOptions"
+				prop="recognizeStatus"
+				:width="115"
+				:placeholder="$t('识别状态')"
+			/>
+			<cl-select
+				:options="adoptedOptions"
+				prop="isAdopted"
+				:width="110"
+				:placeholder="$t('采纳状态')"
+			/>
+			<cl-select
+				:options="categoryOptions"
+				prop="recognizedCategory"
+				:width="120"
+				:placeholder="$t('识别分类')"
+			/>
+			<cl-search-key :placeholder="$t('搜索名称、品牌、型号、模型')" />
+		</cl-row>
+
+		<cl-row>
+			<cl-table ref="Table">
+				<!-- 上传图片 -->
+				<template #column-imageUrls="{ scope }">
+					<div v-if="scope.row.imageUrls?.length" class="ai-images">
+						<el-image
+							v-for="(url, idx) in scope.row.imageUrls.slice(0, 3)"
+							:key="url + idx"
+							:src="url"
+							:preview-src-list="scope.row.imageUrls"
+							:initial-index="idx"
+							preview-teleported
+							fit="cover"
+							class="ai-images__img"
+						/>
+						<span v-if="scope.row.imageUrls.length > 3" class="ai-images__more">
+							+{{ scope.row.imageUrls.length - 3 }}
+						</span>
+					</div>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
+				<!-- 识别结果 -->
+				<template #column-recognizedName="{ scope }">
+					<div class="ai-result">
+						<div class="ai-result__title">
+							{{ scope.row.recognizedName || $t('未识别出名称') }}
+						</div>
+						<div
+							v-if="scope.row.brand || scope.row.modelSpec"
+							class="ai-result__meta"
+						>
+							<span v-if="scope.row.brand">{{ scope.row.brand }}</span>
+							<span v-if="scope.row.brand && scope.row.modelSpec"> · </span>
+							<span v-if="scope.row.modelSpec">{{ scope.row.modelSpec }}</span>
+						</div>
+						<div v-if="scope.row.recognizedTags?.length" class="ai-result__tags">
+							<el-tag
+								v-for="tag in scope.row.recognizedTags.slice(0, 4)"
+								:key="tag"
+								size="small"
+								type="info"
+								effect="plain"
+							>
+								{{ tag }}
+							</el-tag>
+						</div>
+					</div>
+				</template>
+
+				<!-- 参考金额 -->
+				<template #column-recognizedAmount="{ scope }">
+					<span v-if="scope.row.recognizedAmount != null" class="ai-amount">
+						{{ scope.row.currencyCode || 'CNY' }}
+						{{ formatMoney(scope.row.recognizedAmount) }}
+					</span>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
+				<!-- 分类 -->
+				<template #column-recognizedCategory="{ scope }">
+					<el-tag
+						v-if="scope.row.recognizedCategory"
+						size="small"
+						type="info"
+						effect="plain"
+					>
+						{{ getCategoryLabel(scope.row.recognizedCategory) }}
+					</el-tag>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
+				<!-- 置信度 -->
+				<template #column-confidence="{ scope }">
+					<span v-if="scope.row.confidence != null" class="tabular-nums">
+						{{ (Number(scope.row.confidence) * 100).toFixed(1) }}%
+					</span>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
+				<!-- 模型与耗时 -->
+				<template #column-modelInfo="{ scope }">
+					<div class="ai-model">
+						<div class="ai-model__name">{{ scope.row.modelName || '-' }}</div>
+						<div
+							v-if="scope.row.costMs != null || scope.row.totalTokens != null"
+							class="ai-model__stats"
+						>
+							<span v-if="scope.row.costMs != null">{{ scope.row.costMs }}ms</span>
+							<span v-if="scope.row.costMs != null && scope.row.totalTokens != null">
+								/
+							</span>
+							<span v-if="scope.row.totalTokens != null">
+								{{ scope.row.totalTokens }} tok
+							</span>
+						</div>
+					</div>
+				</template>
+
+				<!-- 采纳与关联心愿 -->
+				<template #column-adoptedInfo="{ scope }">
+					<div class="ai-adopted">
+						<el-tag
+							size="small"
+							:type="scope.row.isAdopted ? 'success' : 'info'"
+							effect="light"
+						>
+							{{ scope.row.isAdopted ? $t('已采纳') : $t('未采纳') }}
+						</el-tag>
+						<div v-if="scope.row.wishId" class="ai-adopted__wish">
+							{{ scope.row.wishName || `#${scope.row.wishId}` }}
+						</div>
+					</div>
+				</template>
+
+				<!-- 创建时间 -->
+				<template #column-createdAt="{ scope }">
+					<span>{{ formatDateTime(scope.row.createdAt) }}</span>
+				</template>
+			</cl-table>
+		</cl-row>
+
+		<cl-row>
+			<cl-flex1 />
+			<cl-pagination />
+		</cl-row>
+
+		<!-- 新增、编辑弹窗 -->
+		<cl-upsert ref="Upsert">
+			<!-- 上传图片列表 -->
+			<template #slot-imageUrls="{ scope }">
+				<cl-upload
+					v-model="scope.imageUrls"
+					multiple
+					:limit="9"
+					:size="72"
+					:text="$t('上传图片')"
+				/>
+			</template>
+		</cl-upsert>
+	</cl-crud>
+</template>
+
+<script lang="ts" setup>
+defineOptions({
+	name: 'ledger-wish-ai-record'
+});
+
+import { computed, onMounted, ref } from 'vue';
+import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
+import { ElMessage } from 'element-plus';
+import dayjs from 'dayjs';
+import { useI18n } from 'vue-i18n';
+import { Plugins } from '/#/crud';
+import {
+	LEDGER_DICT_KEYS,
+	LEDGER_TAG_TYPE_MAPS,
+	refreshLedgerDict,
+	useLedgerDictOptions
+} from '../../hooks/dict';
+import {
+	wishAiRecordService,
+	wishService,
+	type LedgerWishAiRecordItem,
+	type LedgerWishAiRecordSummary,
+	type LedgerWishItem
+} from '../../service';
+
+const { t } = useI18n();
+
+const activeStatusTab = ref<string>('all');
+const summary = ref<LedgerWishAiRecordSummary>({
+	totalCount: 0,
+	needCount: 0,
+	comparingCount: 0,
+	inProgressCount: 0,
+	fullCount: 0,
+	achievedCount: 0,
+	cancelledCount: 0,
+	adoptedCount: 0,
+	successCount: 0
+});
+
+const categoryOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.wishCategory);
+const recognizeStatusOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.wishAiStatus, {
+	numeric: true,
+	tagTypeMap: LEDGER_TAG_TYPE_MAPS.wishAiStatus
+});
+const currencyOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.currencyCode);
+
+const adoptedOptions = [
+	{ label: t('已采纳'), value: true },
+	{ label: t('未采纳'), value: false }
+];
+
+const wishList = ref<LedgerWishItem[]>([]);
+const wishOptions = computed(() =>
+	wishList.value
+		.filter(item => item.id !== undefined)
+		.map(item => ({
+			label: `[#${item.id}] ${item.wishName || ''}`,
+			value: item.id!
+		}))
+);
+
+async function loadDictOptions() {
+	await refreshLedgerDict([
+		LEDGER_DICT_KEYS.wishCategory,
+		LEDGER_DICT_KEYS.wishAiStatus,
+		LEDGER_DICT_KEYS.currencyCode
+	]);
+}
+
+async function loadWishes() {
+	const list = await wishService.list();
+	wishList.value = list || [];
+}
+
+function getCategoryLabel(code?: string) {
+	if (!code) return '-';
+	const found = categoryOptions.value.find(item => item.value === code);
+	if (found) return found.label;
+	const legacyMap: Record<string, string> = {
+		digital: '数码3C',
+		life: '品质生活',
+		home: '居家改善',
+		travel: '户外旅行',
+		study: '知识资产',
+		desk: '桌面好物'
+	};
+	return legacyMap[code] || code;
+}
+
+function formatMoney(value?: number | null) {
+	const num = Number(value ?? 0);
+	if (Number.isNaN(num)) return '0.00';
+	return num.toLocaleString('zh-CN', {
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2
+	});
+}
+
+function formatDateTime(value?: string | null) {
+	if (!value) return '-';
+	const d = dayjs(value);
+	return d.isValid() ? d.format('YYYY-MM-DD HH:mm') : value;
+}
+
+function currentTabWishStatus(): number | undefined {
+	return activeStatusTab.value === 'all' ? undefined : Number(activeStatusTab.value);
+}
+
+function onTabChange() {
+	Crud.value?.refresh({
+		page: 1,
+		wishStatus: currentTabWishStatus()
+	});
+}
+
+// cl-crud
+const Crud = useCrud(
+	{
+		service: wishAiRecordService,
+		dict: {
+			label: {
+				add: t('新增'),
+				update: t('编辑')
+			}
+		},
+		onRefresh(params, { next }) {
+			const merged = {
+				...params,
+				wishStatus: currentTabWishStatus()
+			};
+			wishAiRecordService.summary(merged).then(res => {
+				if (res) summary.value = res;
+			});
+			return next(merged);
+		}
+	},
+	app => {
+		app.refresh();
+	}
+);
+
+// cl-table
+const Table = useTable({
+	columns: [
+		{
+			type: 'selection',
+			width: 55
+		},
+		{
+			prop: 'imageUrls',
+			label: t('上传图片'),
+			minWidth: 130,
+			fixed: 'left'
+		},
+		{
+			prop: 'recognizedName',
+			label: t('识别商品信息'),
+			align: 'left',
+			minWidth: 230
+		},
+		{
+			prop: 'recognizedAmount',
+			label: t('参考金额'),
+			align: 'right',
+			minWidth: 125,
+			sortable: 'custom'
+		},
+		{
+			prop: 'recognizedCategory',
+			label: t('识别分类'),
+			width: 105
+		},
+		{
+			prop: 'confidence',
+			label: t('置信度'),
+			width: 90,
+			sortable: 'custom'
+		},
+		{
+			prop: 'recognizeStatus',
+			label: t('识别状态'),
+			width: 100,
+			dict: recognizeStatusOptions,
+			sortable: 'custom'
+		},
+		{
+			prop: 'modelInfo',
+			label: t('视觉模型 / 耗时'),
+			minWidth: 155
+		},
+		{
+			prop: 'adoptedInfo',
+			label: t('采纳与心愿'),
+			minWidth: 150
+		},
+		{
+			prop: 'createdAt',
+			label: t('创建时间'),
+			minWidth: 150,
+			sortable: 'custom'
+		},
+		{
+			type: 'op',
+			width: 160
+		}
+	]
+});
+
+// cl-upsert
+const Upsert = useUpsert({
+	dialog: {
+		width: '860px',
+		draggable: true
+	},
+	props: {
+		labelWidth: '110px'
+	},
+	items: [
+		{
+			prop: 'imageUrls',
+			label: t('物品图片'),
+			value: [],
+			span: 24,
+			component: {
+				name: 'slot-imageUrls'
+			}
+		},
+		{
+			prop: 'recognizedName',
+			label: t('识别商品名称'),
+			span: 12,
+			component: {
+				name: 'el-input',
+				props: {
+					maxlength: 100,
+					placeholder: t('如：富士微单相机 X100V')
+				}
+			}
+		},
+		{
+			prop: 'recognizedAmount',
+			label: t('参考金额'),
+			span: 12,
+			component: {
+				name: 'el-input-number',
+				props: {
+					min: 0,
+					precision: 2,
+					step: 100,
+					'controls-position': 'right',
+					placeholder: t('选填'),
+					class: 'w-full'
+				}
+			}
+		},
+		{
+			prop: 'recognizedCategory',
+			label: t('识别分类'),
+			span: 12,
+			component: {
+				name: 'el-select',
+				options: categoryOptions,
+				props: {
+					filterable: true,
+					allowCreate: true,
+					clearable: true,
+					placeholder: t('请选择或输入分类编码')
+				}
+			}
+		},
+		{
+			prop: 'currencyCode',
+			label: t('币种'),
+			value: 'CNY',
+			span: 12,
+			component: {
+				name: 'el-select',
+				options: currencyOptions,
+				props: {
+					filterable: true,
+					allowCreate: true,
+					defaultFirstOption: true
+				}
+			}
+		},
+		{
+			prop: 'brand',
+			label: t('识别品牌'),
+			span: 12,
+			component: {
+				name: 'el-input',
+				props: {
+					maxlength: 64,
+					placeholder: t('如：富士 Fujifilm')
+				}
+			}
+		},
+		{
+			prop: 'modelSpec',
+			label: t('型号规格'),
+			span: 12,
+			component: {
+				name: 'el-input',
+				props: {
+					maxlength: 128,
+					placeholder: t('如：X100V 银色 单机')
+				}
+			}
+		},
+		{
+			prop: 'recognizedTags',
+			label: t('识别标签'),
+			value: [],
+			span: 24,
+			component: {
+				name: 'el-select',
+				props: {
+					multiple: true,
+					filterable: true,
+					allowCreate: true,
+					defaultFirstOption: true,
+					placeholder: t('输入标签后按回车添加，如：数码、微单、复古')
+				}
+			}
+		},
+		{
+			prop: 'recognizeStatus',
+			label: t('识别状态'),
+			value: 1,
+			span: 12,
+			component: {
+				name: 'el-select',
+				props: {
+					multiple: false,
+					class: 'w-full'
+				},
+				options: recognizeStatusOptions
+			}
+		},
+		{
+			prop: 'confidence',
+			label: t('置信度 (0~1)'),
+			span: 12,
+			component: {
+				name: 'el-input-number',
+				props: {
+					min: 0,
+					max: 1,
+					precision: 4,
+					step: 0.05,
+					'controls-position': 'right',
+					class: 'w-full'
+				}
+			}
+		},
+		{
+			prop: 'modelName',
+			label: t('视觉模型'),
+			span: 12,
+			component: {
+				name: 'el-input',
+				props: {
+					maxlength: 64,
+					placeholder: t('如：gemini-2.5-flash / qwen-vl-max')
+				}
+			}
+		},
+		{
+			prop: 'costMs',
+			label: t('耗时 (ms)'),
+			span: 6,
+			component: {
+				name: 'el-input-number',
+				props: {
+					min: 0,
+					precision: 0,
+					'controls-position': 'right',
+					class: 'w-full'
+				}
+			}
+		},
+		{
+			prop: 'totalTokens',
+			label: t('消耗 Token'),
+			span: 6,
+			component: {
+				name: 'el-input-number',
+				props: {
+					min: 0,
+					precision: 0,
+					'controls-position': 'right',
+					class: 'w-full'
+				}
+			}
+		},
+		{
+			prop: 'isAdopted',
+			label: t('是否已采纳'),
+			value: false,
+			span: 12,
+			flex: false,
+			component: {
+				name: 'el-switch'
+			}
+		},
+		{
+			prop: 'wishId',
+			label: t('关联心愿'),
+			span: 12,
+			component: {
+				name: 'el-select',
+				options: wishOptions,
+				props: {
+					filterable: true,
+					clearable: true,
+					placeholder: t('选填，采纳后关联的心愿商品')
+				}
+			}
+		},
+		{
+			prop: 'recognizedRemark',
+			label: t('综合备注摘要'),
+			span: 24,
+			component: {
+				name: 'el-input',
+				props: {
+					type: 'textarea',
+					rows: 2,
+					maxlength: 255,
+					showWordLimit: true
+				}
+			}
+		},
+		{
+			prop: 'errorMsg',
+			label: t('错误信息'),
+			span: 24,
+			hidden: ({ scope }) => scope.recognizeStatus !== 2,
+			component: {
+				name: 'el-input',
+				props: {
+					type: 'textarea',
+					rows: 2,
+					maxlength: 500,
+					showWordLimit: true
+				}
+			}
+		},
+		{
+			prop: 'rawResponseText',
+			label: t('AI原始JSON'),
+			value: '{}',
+			span: 24,
+			component: {
+				name: 'el-input',
+				props: {
+					type: 'textarea',
+					rows: 3,
+					placeholder: '{}'
+				}
+			}
+		}
+	],
+
+	async onOpen() {
+		await Promise.all([loadDictOptions(), loadWishes()]);
+		const form = Upsert.value?.form;
+		if (Upsert.value?.mode === 'add' && form && !form.rawResponseText) {
+			form.rawResponseText = '{}';
+		}
+	},
+
+	async onOpened(data) {
+		if (!Array.isArray(data.imageUrls)) {
+			data.imageUrls = [];
+		}
+		if (!Array.isArray(data.recognizedTags)) {
+			data.recognizedTags = [];
+		}
+		data.rawResponseText =
+			data?.rawResponse && typeof data.rawResponse === 'object'
+				? JSON.stringify(data.rawResponse, null, 2)
+				: '{}';
+	},
+
+	onSubmit(data, { next, done }) {
+		let rawResponse: Record<string, any> = {};
+		if (data.rawResponseText && data.rawResponseText.trim()) {
+			try {
+				const parsed = JSON.parse(data.rawResponseText.trim());
+				if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+					ElMessage.error(t('AI 原始 JSON 必须为合法的对象'));
+					done();
+					return;
+				}
+				rawResponse = parsed;
+			} catch {
+				ElMessage.error(t('AI 原始 JSON 格式不正确'));
+				done();
+				return;
+			}
+		}
+
+		const imageUrls = Array.isArray(data.imageUrls)
+			? data.imageUrls
+			: typeof data.imageUrls === 'string' && data.imageUrls
+				? data.imageUrls.split(',').filter(Boolean)
+				: [];
+
+		const payload: LedgerWishAiRecordItem = {
+			ledgerId: data.ledgerId ?? 0,
+			imageUrls,
+			imageCount: Math.max(1, imageUrls.length),
+			recognizedName: data.recognizedName?.trim() ?? '',
+			recognizedAmount: data.recognizedAmount ?? null,
+			currencyCode: (data.currencyCode || 'CNY').trim().toUpperCase(),
+			recognizedCategory: data.recognizedCategory?.trim() ?? '',
+			recognizedTags: Array.isArray(data.recognizedTags) ? data.recognizedTags : [],
+			brand: data.brand?.trim() ?? '',
+			modelSpec: data.modelSpec?.trim() ?? '',
+			recognizedRemark: data.recognizedRemark?.trim() ?? '',
+			confidence: data.confidence ?? null,
+			recognizeStatus: data.recognizeStatus ?? 1,
+			modelName: data.modelName?.trim() ?? '',
+			rawResponse,
+			errorMsg: data.recognizeStatus === 2 ? (data.errorMsg?.trim() ?? '') : '',
+			costMs: data.costMs ?? null,
+			totalTokens: data.totalTokens ?? null,
+			isAdopted: Boolean(data.isAdopted),
+			wishId: data.wishId || null
+		};
+
+		if (Upsert.value?.mode === 'update') {
+			payload.id = data.id;
+		}
+
+		next(payload);
+	},
+
+	plugins: [Plugins.Form.setFocus('recognizedName')]
+});
+
+onMounted(() => {
+	loadDictOptions();
+	loadWishes();
+});
+</script>
+
+<style lang="scss" scoped>
+.ai-tabs-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 10px;
+	border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.ai-tabs {
+	flex: 1;
+	min-width: 0;
+
+	:deep(.el-tabs__header) {
+		margin-bottom: 0;
+	}
+
+	:deep(.el-tabs__nav-wrap::after) {
+		display: none;
+	}
+}
+
+.ai-summary {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	padding-bottom: 6px;
+}
+
+.ai-images {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+
+	&__img {
+		width: 32px;
+		height: 32px;
+		border-radius: 6px;
+		cursor: pointer;
+	}
+
+	&__more {
+		font-size: 12px;
+		color: var(--el-text-color-secondary);
+	}
+}
+
+.ai-result {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	line-height: 1.35;
+
+	&__title {
+		font-weight: 600;
+	}
+
+	&__meta {
+		font-size: 12px;
+		color: var(--el-text-color-secondary);
+	}
+
+	&__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+}
+
+.ai-amount {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--el-color-primary);
+}
+
+.ai-model {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	line-height: 1.35;
+
+	&__name {
+		font-weight: 500;
+	}
+
+	&__stats {
+		font-size: 12px;
+		color: var(--el-text-color-secondary);
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.ai-adopted {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+
+	&__wish {
+		font-size: 12px;
+		color: var(--el-text-color-secondary);
+		max-width: 140px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+</style>

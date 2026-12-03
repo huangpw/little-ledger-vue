@@ -69,11 +69,11 @@ export const useMenuStore = defineStore('menu', function () {
 
 	// 设置视图
 	function setRoutes(list: Menu.List) {
-		// 获取第一个菜单路径
-		const fp = getPath(group.value);
+		// 优先匹配路径为 '/' 的首页菜单，找不到时再回退到第一个菜单路径
+		const fp = list.some(e => e.type == 1 && e.path == '/') ? '/' : getPath(group.value);
 
 		// 查找符合路由
-		const route = list.find(e => (e.meta!.isHome = e.path == fp));
+		const route = list.find(e => (e.meta!.isHome = e.type == 1 && e.path == fp));
 
 		// 过滤菜单
 		routes.value = list.filter(e => e.type == 1);

@@ -57,10 +57,34 @@
 								}"
 								>{{ node.label }}</span
 							>
+							<div
+								v-if="!browser.isMini && !isDrag"
+								class="dept-tree__node-actions"
+								@click.stop
+							>
+								<el-tooltip v-if="canAdd(node)" :content="t('新增')" placement="top">
+									<span class="dept-tree__node-action" @click="rowAdd(data)">
+										<cl-svg name="plus" />
+									</span>
+								</el-tooltip>
+								<el-tooltip v-if="canEdit()" :content="t('编辑')" placement="top">
+									<span class="dept-tree__node-action" @click="rowEdit(data)">
+										<cl-svg name="edit" />
+									</span>
+								</el-tooltip>
+								<el-tooltip v-if="canDelete(data)" :content="t('删除')" placement="top">
+									<span
+										class="dept-tree__node-action is-delete"
+										@click="rowDel(data)"
+									>
+										<cl-svg name="delete" />
+									</span>
+								</el-tooltip>
+							</div>
 							<span
 								v-if="browser.isMini"
 								class="dept-tree__node-icon"
-								@click="onContextMenu($event, data, node)"
+								@click.stop="onContextMenu($event, data, node)"
 							>
 								<el-icon>
 									<more-filled />
@@ -163,6 +187,31 @@ function rowClick(item?: Eps.BaseSysDepartmentEntity) {
 			emit('refresh', { page: 1, departmentIds: ids });
 		});
 	}
+}
+
+// 权限判断
+function canAdd(node?: any) {
+	return (
+		!(node && node.level >= props.level) &&
+		checkPerm(service.base.sys.department.permission.add)
+	);
+}
+
+function canEdit() {
+	return checkPerm(service.base.sys.department.permission.update);
+}
+
+function canDelete(item?: Eps.BaseSysDepartmentEntity) {
+	return Boolean(item?.parentId) && checkPerm(service.base.sys.department.permission.delete);
+}
+
+// 新增子部门
+function rowAdd(item: Eps.BaseSysDepartmentEntity) {
+	rowEdit({
+		name: '',
+		parentName: item.name,
+		parentId: item.id
+	});
 }
 
 // 编辑部门
@@ -343,19 +392,15 @@ function onContextMenu(e: any, d?: any, n?: any) {
 		list: [
 			{
 				label: t('新增'),
-				hidden: (n && n.level >= props.level) || !checkPerm(perm.add),
+				hidden: !canAdd(n),
 				callback(done) {
-					rowEdit({
-						name: '',
-						parentName: d.name,
-						parentId: d.id
-					});
+					rowAdd(d);
 					done();
 				}
 			},
 			{
 				label: t('编辑'),
-				hidden: !checkPerm(perm.update),
+				hidden: !canEdit(),
 				callback(done) {
 					rowEdit(d);
 					done();
@@ -363,7 +408,7 @@ function onContextMenu(e: any, d?: any, n?: any) {
 			},
 			{
 				label: t('删除'),
-				hidden: !d.parentId || !checkPerm(perm.delete),
+				hidden: !canDelete(d),
 				callback(done) {
 					rowDel(d);
 					done();
@@ -468,14 +513,17 @@ onMounted(function () {
 	&__node {
 		display: flex;
 		align-items: center;
+		flex: 1;
 		height: 100%;
-		width: 100%;
+		min-width: 0;
+		padding-right: 4px;
 		box-sizing: border-box;
 
 		&-label {
 			display: flex;
 			align-items: center;
 			flex: 1;
+			min-width: 0;
 			height: 100%;
 			font-size: 14px;
 			overflow: hidden;
@@ -484,6 +532,40 @@ onMounted(function () {
 
 			&.is-active {
 				color: var(--el-color-primary);
+			}
+		}
+
+		&-actions {
+			display: flex;
+			align-items: center;
+			flex-shrink: 0;
+			gap: 2px;
+			margin-left: 4px;
+		}
+
+		&-action {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 24px;
+			height: 24px;
+			border-radius: 4px;
+			font-size: 14px;
+			color: var(--el-text-color-secondary);
+			cursor: pointer;
+			transition: color 0.15s, background-color 0.15s;
+
+			.cl-svg {
+				outline: none;
+			}
+
+			&:hover {
+				color: var(--el-color-primary);
+				background-color: var(--el-fill-color-light);
+			}
+
+			&.is-delete:hover {
+				color: var(--el-color-danger);
 			}
 		}
 
