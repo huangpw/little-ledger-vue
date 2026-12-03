@@ -49,20 +49,16 @@
 								backgroundColor: scope.row.iconBgColor || '#FFF1F2'
 							}"
 						>
-							<img
-								v-if="isImageUrl(scope.row.icon)"
-								:src="scope.row.icon"
-								class="msg-icon__img"
-								alt=""
-							/>
-							<cl-svg
-								v-else-if="scope.row.icon"
-								:name="scope.row.icon"
+							<ledger-icon
+								:value="scope.row.icon"
+								:color="scope.row.iconColor || '#006A42'"
 								:size="15"
-							/>
-							<span v-else class="msg-icon__text">
-								{{ scope.row.title?.slice(0, 1) || '消' }}
-							</span>
+								:image-size="18"
+							>
+								<span class="msg-icon__text">
+									{{ scope.row.title?.slice(0, 1) || '消' }}
+								</span>
+							</ledger-icon>
 						</span>
 
 						<div class="msg-title-cell__body">
@@ -82,7 +78,11 @@
 						>
 							{{ getJumpTypeLabel(scope.row.jumpType) }}
 						</el-tag>
-						<div v-if="scope.row.jumpUrl" class="msg-jump__url" :title="scope.row.jumpUrl">
+						<div
+							v-if="scope.row.jumpUrl"
+							class="msg-jump__url"
+							:title="scope.row.jumpUrl"
+						>
 							{{ scope.row.jumpUrl }}
 						</div>
 					</div>
@@ -118,11 +118,28 @@
 				<div class="icon-field">
 					<cl-upload
 						:model-value="isImageUrl(scope.icon) ? scope.icon : ''"
-						:size="64"
-						:text="$t('上传图标')"
-						deletable
+						type="file"
+						accept="image/*"
+						:show-file-list="false"
+						:multiple="false"
+						:limit="1"
 						@update:model-value="val => onIconUploadChange(val, scope)"
-					/>
+					>
+						<span
+							class="msg-icon msg-icon--preview"
+							:title="$t('上传图标')"
+							:style="{ backgroundColor: scope.iconBgColor || '#FFF1F2' }"
+						>
+							<ledger-icon
+								:value="scope.icon"
+								:color="scope.iconColor || '#006A42'"
+								:size="28"
+								:image-size="48"
+							>
+								<span>{{ scope.title?.slice(0, 1) || '消' }}</span>
+							</ledger-icon>
+						</span>
+					</cl-upload>
 					<el-input
 						v-model="scope.icon"
 						clearable
@@ -173,6 +190,7 @@ import { ElMessage } from 'element-plus';
 import dayjs from 'dayjs';
 import { useI18n } from 'vue-i18n';
 import { Plugins } from '/#/crud';
+import LedgerIcon from '../../components/ledger-icon.vue';
 import {
 	LEDGER_DICT_KEYS,
 	LEDGER_TAG_TYPE_MAPS,
@@ -594,6 +612,12 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.msg-icon.msg-icon--preview {
+	width: 64px;
+	height: 64px;
+	flex-shrink: 0;
+}
+
 .msg-title-cell {
 	display: flex;
 	align-items: center;

@@ -148,6 +148,7 @@ import { ElMessage } from 'element-plus';
 import { PictureFilled, UploadFilled, CircleCloseFilled } from '@element-plus/icons-vue';
 import { useForm } from '@cool-vue/crud';
 import { useHpwtop } from '/@/hpwtop';
+import { useDeleteConfirm } from '/@/hpwtop/hooks/use-delete-confirm';
 import { useBase } from '/$/base';
 import { uuid, isPromise } from '/@/hpwtop/utils';
 import { getUrls, getType } from '../utils';
@@ -222,6 +223,7 @@ const { user } = useBase();
 const Form = useForm();
 const { options, toUpload } = useUpload();
 const { t } = useI18n();
+const confirmDelete = useDeleteConfirm();
 
 // 元素尺寸
 const size = computed(() => {
@@ -361,8 +363,12 @@ async function onBeforeUpload(file: any, item?: Upload.Item) {
 }
 
 // 移除
-function remove(index: number) {
-	list.value.splice(index, 1);
+async function remove(index: number) {
+	const item = list.value[index];
+	if (!item || !(await confirmDelete(t('确认从当前表单中移除此文件吗？')))) return;
+	const currentIndex = list.value.indexOf(item);
+	if (currentIndex < 0) return;
+	list.value.splice(currentIndex, 1);
 	update();
 }
 

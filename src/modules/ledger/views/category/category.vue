@@ -54,24 +54,19 @@
 								backgroundColor: scope.row.iconBgColor || '#FFF1F2'
 							}"
 						>
-							<cl-svg
-								v-if="
-									!isImageIcon(scope.row.icon, scope.row.iconType) &&
-									scope.row.iconType === 'svg' &&
-									scope.row.icon
-								"
-								:name="scope.row.icon"
+							<ledger-icon
+								:value="scope.row.icon"
+								:color="scope.row.iconColor || '#006A42'"
+								:type="scope.row.iconType"
 								:size="15"
-							/>
-							<img
-								v-else-if="isImageIcon(scope.row.icon, scope.row.iconType)"
-								:src="scope.row.icon"
-								class="category-icon__img"
-								alt=""
-							/>
-							<span v-else class="category-icon__text">
-								{{ scope.row.icon || scope.row.categoryName?.slice(0, 1) || '#' }}
-							</span>
+								:image-size="18"
+							>
+								<span class="category-icon__text">
+									{{
+										scope.row.icon || scope.row.categoryName?.slice(0, 1) || '#'
+									}}
+								</span>
+							</ledger-icon>
 						</span>
 
 						<div class="category-name__content">
@@ -86,18 +81,9 @@
 								>
 									{{ $t('预设') }}
 								</el-tag>
-								<el-tag
-									v-if="scope.row.badgeText"
-									size="small"
-									type="primary"
-									effect="plain"
-									class="ml-[6px]"
-								>
-									{{ scope.row.badgeText }}
-								</el-tag>
 							</div>
-							<div v-if="scope.row.keywords" class="category-name__sub">
-								{{ scope.row.keywords }}
+							<div class="category-name__sub">
+								{{ scope.row.badgeText?.trim() || '-' }}
 							</div>
 						</div>
 					</div>
@@ -105,7 +91,10 @@
 
 				<!-- 月度预算 -->
 				<template #column-monthlyBudget="{ scope }">
-					<div v-if="scope.row.direction === 1 && scope.row.monthlyBudget != null" class="budget-cell">
+					<div
+						v-if="scope.row.direction === 1 && scope.row.monthlyBudget != null"
+						class="budget-cell"
+					>
 						<span class="budget-cell__amount">
 							¥{{ Number(scope.row.monthlyBudget).toFixed(2) }}
 						</span>
@@ -135,7 +124,11 @@
 							{{ $t('固定') }}
 						</el-tag>
 						<span
-							v-if="!scope.row.includeInTotal && !scope.row.isPinned && !scope.row.isFixed"
+							v-if="
+								!scope.row.includeInTotal &&
+								!scope.row.isPinned &&
+								!scope.row.isFixed
+							"
 							class="text-[var(--el-text-color-secondary)]"
 						>
 							-
@@ -172,53 +165,19 @@
 				/>
 			</template>
 
-			<!-- 图标标识与实时预览 -->
-			<template #slot-icon="{ scope }">
-				<div class="icon-field">
-					<span
-						class="category-icon category-icon--lg"
-						:style="{
-							color: scope.iconColor || '#006A42',
-							backgroundColor: scope.iconBgColor || '#FFF1F2'
-						}"
-					>
-						<cl-svg
-							v-if="
-								!isImageIcon(scope.icon, scope.iconType) &&
-								scope.iconType === 'svg' &&
-								scope.icon
-							"
-							:name="scope.icon"
-							:size="18"
-						/>
-						<img
-							v-else-if="isImageIcon(scope.icon, scope.iconType)"
-							:src="scope.icon"
-							class="category-icon__img"
-							alt=""
-						/>
-						<span v-else class="category-icon__text">
-							{{ scope.icon || scope.categoryName?.slice(0, 1) || '#' }}
-						</span>
-					</span>
+			<template #slot-iconType="{ scope }">
+				<el-input :model-value="getIconTypeLabel(scope.iconType)" readonly />
+			</template>
 
-					<cl-upload
-						v-model="scope.icon"
-						:size="42"
-						:text="$t('上传')"
-						class="shrink-0"
-					/>
-					<el-input
-						v-model="scope.icon"
-						clearable
-						maxlength="128"
-						:placeholder="
-							scope.iconType === 'url'
-								? $t('请输入图片链接或点击左侧上传')
-								: $t('请输入 SVG 链接或点击左侧上传')
-						"
-					/>
-				</div>
+			<!-- 点击预览从图标库选择 -->
+			<template #slot-icon="{ scope }">
+				<icon-library-picker
+					:model-value="scope.icon"
+					:icon-type="scope.iconType"
+					:color="scope.iconColor || '#006A42'"
+					:background-color="scope.iconBgColor || '#FFF1F2'"
+					@select="item => onIconSelect(item, scope)"
+				/>
 			</template>
 
 			<!-- 图标前景色 -->
@@ -260,15 +219,17 @@ import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import { ArrowDown, ArrowUp, Plus } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
 import { useI18n } from 'vue-i18n';
+import LedgerIcon from '../../components/ledger-icon.vue';
 import { Plugins } from '/#/crud';
-import { isImageIcon, normalizeIconType } from '../../hooks/icon';
+import { normalizeIconType } from '../../hooks/icon';
 import {
 	LEDGER_DICT_KEYS,
 	LEDGER_TAG_TYPE_MAPS,
 	refreshLedgerDict,
 	useLedgerDictOptions
 } from '../../hooks/dict';
-import { categoryService, type LedgerCategoryItem } from '../../service';
+import { categoryService, type LedgerCategoryItem, type LedgerIconItem } from '../../service';
+import IconLibraryPicker from '../../components/icon-library-picker.vue';
 
 const { t } = useI18n();
 
@@ -280,9 +241,6 @@ const nodeTypeOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.categoryNodeType, 
 	numeric: true,
 	tagTypeMap: LEDGER_TAG_TYPE_MAPS.categoryNodeType
 });
-const iconTypeOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.iconType, {
-	tagTypeMap: LEDGER_TAG_TYPE_MAPS.iconType
-});
 const statusOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.status, {
 	numeric: true,
 	tagTypeMap: LEDGER_TAG_TYPE_MAPS.status
@@ -292,9 +250,21 @@ async function loadDictOptions() {
 	await refreshLedgerDict([
 		LEDGER_DICT_KEYS.direction,
 		LEDGER_DICT_KEYS.categoryNodeType,
-		LEDGER_DICT_KEYS.iconType,
 		LEDGER_DICT_KEYS.status
 	]);
+}
+
+function getIconTypeLabel(value?: LedgerCategoryItem['iconType']) {
+	const labels = {
+		svg: t('SVG链接'),
+		url: t('图片链接')
+	};
+	return labels[normalizeIconType(value)];
+}
+
+function onIconSelect(item: LedgerIconItem, scope: LedgerCategoryItem) {
+	scope.icon = item.iconCode || '';
+	scope.iconType = normalizeIconType(item.iconType);
 }
 
 const parentTreeOptions = ref<LedgerCategoryItem[]>([]);
@@ -566,9 +536,21 @@ const Upsert = useUpsert({
 	},
 	items: [
 		{
+			prop: 'iconType',
+			label: t('图标类型'),
+			value: 'svg',
+			span: 12,
+			hook: {
+				bind: normalizeIconType
+			},
+			component: {
+				name: 'slot-iconType'
+			}
+		},
+		{
 			prop: 'icon',
-			label: t('图标标识'),
-			span: 24,
+			label: t('图标'),
+			span: 12,
 			component: {
 				name: 'slot-icon'
 			}
@@ -596,10 +578,7 @@ const Upsert = useUpsert({
 								form.overBudgetAlert = false;
 							}
 						}
-						loadParentTree(
-							val,
-							Upsert.value?.mode === 'update' ? form?.id : undefined
-						);
+						loadParentTree(val, Upsert.value?.mode === 'update' ? form?.id : undefined);
 					}
 				}
 			}
@@ -677,23 +656,7 @@ const Upsert = useUpsert({
 				}
 			}
 		},
-		{
-			prop: 'iconType',
-			label: t('图标类型'),
-			value: 'svg',
-			span: 12,
-			hook: {
-				bind: normalizeIconType
-			},
-			component: {
-				name: 'el-select',
-				props: {
-					multiple: false,
-					class: 'w-full'
-				},
-				options: iconTypeOptions
-			}
-		},
+
 		{
 			prop: 'iconColor',
 			label: t('图标前景色'),
@@ -783,6 +746,7 @@ const Upsert = useUpsert({
 		() => ({
 			prop: 'userId',
 			label: t('所属用户ID'),
+			hidden: true,
 			value: 0,
 			span: 12,
 			component: {
@@ -799,6 +763,7 @@ const Upsert = useUpsert({
 		{
 			prop: 'ledgerId',
 			label: t('所属账本ID'),
+			hidden: true,
 			value: 0,
 			span: 12,
 			component: {
@@ -838,6 +803,16 @@ const Upsert = useUpsert({
 					class: 'w-full'
 				},
 				options: statusOptions
+			}
+		},
+		{
+			prop: 'isSystem',
+			label: t('系统预设'),
+			value: true,
+			span: 12,
+			flex: false,
+			component: {
+				name: 'el-switch'
 			}
 		},
 		{
@@ -899,6 +874,7 @@ const Upsert = useUpsert({
 			isPinned: Boolean(data.isPinned),
 			isFixed: Boolean(data.isFixed),
 			isSelectable: data.isSelectable !== false,
+			isSystem: data.isSystem ?? true,
 			sortOrder: data.sortOrder ?? 0,
 			status: data.status ?? 1,
 			remark: data.remark ?? ''
@@ -934,6 +910,7 @@ function append(row: LedgerCategoryItem) {
 		isPinned: false,
 		isFixed: false,
 		isSelectable: true,
+		isSystem: true,
 		sortOrder: 0,
 		status: 1
 	});

@@ -102,6 +102,7 @@ defineOptions({
 
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useHpwtop } from '/@/hpwtop';
+import { useDeleteConfirm } from '/@/hpwtop/hooks/use-delete-confirm';
 import { deepTree } from '/@/hpwtop/utils';
 import { isEmpty, cloneDeep, isArray } from 'lodash-es';
 import { ElMessage } from 'element-plus';
@@ -137,6 +138,7 @@ const emit = defineEmits(['update:modelValue', 'change']);
 
 const { service, refs, setRefs } = useHpwtop();
 const { t } = useI18n();
+const confirmDelete = useDeleteConfirm();
 const Form = useForm();
 
 // 绑定值
@@ -251,7 +253,8 @@ function close() {
 }
 
 // 移除
-function remove() {
+async function remove() {
+	if (!(await confirmDelete(t('确认移除已选成员吗？')))) return;
 	value.value = [];
 	emit('update:modelValue', undefined);
 	emit('change', undefined);

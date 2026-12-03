@@ -16,20 +16,10 @@
 
 			<!-- 当前筛选汇总 -->
 			<div class="record-summary ml-[12px]">
-				<el-tag
-					v-if="fixedDirection !== 2"
-					type="danger"
-					effect="light"
-					class="mr-[6px]"
-				>
+				<el-tag v-if="fixedDirection !== 2" type="danger" effect="light" class="mr-[6px]">
 					{{ $t('总支出') }} ¥{{ formatMoney(summary.totalExpense) }}
 				</el-tag>
-				<el-tag
-					v-if="fixedDirection !== 1"
-					type="success"
-					effect="light"
-					class="mr-[6px]"
-				>
+				<el-tag v-if="fixedDirection !== 1" type="success" effect="light" class="mr-[6px]">
 					{{ $t('总收入') }} ¥{{ formatMoney(summary.totalIncome) }}
 				</el-tag>
 				<el-tag type="info" effect="plain">
@@ -84,28 +74,21 @@
 								backgroundColor: scope.row.categoryIconBgColor || '#FFF1F2'
 							}"
 						>
-							<cl-svg
-								v-if="
-									scope.row.categoryIconType === 'svg' && scope.row.categoryIcon
-								"
-								:name="scope.row.categoryIcon"
+							<ledger-icon
+								:value="scope.row.categoryIcon"
+								:color="scope.row.categoryIconColor || '#006A42'"
+								:type="scope.row.categoryIconType"
 								:size="15"
-							/>
-							<img
-								v-else-if="
-									scope.row.categoryIconType === 'url' && scope.row.categoryIcon
-								"
-								:src="scope.row.categoryIcon"
-								class="record-icon__img"
-								alt=""
-							/>
-							<span v-else class="record-icon__text">
-								{{
-									scope.row.categoryIcon ||
-									scope.row.categoryName?.slice(0, 1) ||
-									'#'
-								}}
-							</span>
+								:image-size="18"
+							>
+								<span class="record-icon__text">
+									{{
+										scope.row.categoryIcon ||
+										scope.row.categoryName?.slice(0, 1) ||
+										'#'
+									}}
+								</span>
+							</ledger-icon>
 						</span>
 
 						<div class="record-category__content">
@@ -157,10 +140,7 @@
 
 				<!-- 凭证附件 -->
 				<template #column-attachmentUrls="{ scope }">
-					<div
-						v-if="scope.row.attachmentUrls?.length"
-						class="record-attachments"
-					>
+					<div v-if="scope.row.attachmentUrls?.length" class="record-attachments">
 						<el-image
 							v-for="(url, idx) in scope.row.attachmentUrls.slice(0, 3)"
 							:key="url + idx"
@@ -251,6 +231,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import dayjs from 'dayjs';
 import { useI18n } from 'vue-i18n';
+import LedgerIcon from '../../components/ledger-icon.vue';
 import { Plugins } from '/#/crud';
 import {
 	LEDGER_DICT_KEYS,
@@ -273,7 +254,6 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
-
 
 const directionOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.direction, {
 	numeric: true,

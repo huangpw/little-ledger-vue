@@ -198,6 +198,26 @@
 
 		<!-- 新增、编辑弹窗 -->
 		<cl-upsert ref="Upsert">
+			<template #slot-saveDraft>
+				<el-button
+					:loading="savingMode === 'draft'"
+					:disabled="recognizing || savingMode !== null || adoptingId !== null"
+					@click="Upsert?.submit()"
+				>
+					{{ $t('保存草稿') }}
+				</el-button>
+			</template>
+			<template #slot-saveAndSync>
+				<el-button
+					v-if="recordAiLogService._permission.adopt"
+					type="success"
+					:loading="savingMode === 'sync'"
+					:disabled="recognizing || savingMode !== null || adoptingId !== null"
+					@click="saveAndSync"
+				>
+					{{ $t('保存并同步记账') }}
+				</el-button>
+			</template>
 			<!-- 小票截图上传（仅限单张，归类至 space_type = AI，上传后自动调用 AI 识别） -->
 			<template #slot-imageUrl="{ scope }">
 				<div class="upload-field">
@@ -211,7 +231,9 @@
 						@update:model-value="val => onImageUploadChange(val, scope)"
 					/>
 					<div v-if="recognizing" class="ai-recognizing-tip">
-						<el-tag type="primary" effect="light">{{ $t('AI 正在识别小票内容...') }}</el-tag>
+						<el-tag type="primary" effect="light">{{
+							$t('AI 正在识别小票内容...')
+						}}</el-tag>
 					</div>
 				</div>
 			</template>
@@ -271,6 +293,7 @@ const { t } = useI18n();
 const adoptingId = ref<number | null>(null);
 const recognizing = ref(false);
 const autoSavedLogId = ref<number | null>(null);
+const savingMode = ref<'draft' | 'sync' | null>(null);
 const directionOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.direction, {
 	numeric: true,
 	tagTypeMap: LEDGER_TAG_TYPE_MAPS.direction
@@ -568,6 +591,10 @@ const Upsert = useUpsert({
 	props: {
 		labelWidth: '110px'
 	},
+	op: {
+		saveButtonText: t('保存草稿'),
+		buttons: ['close', 'slot-saveDraft', 'slot-saveAndSync']
+	},
 	items: [
 		{
 			prop: 'imageUrl',
@@ -858,20 +885,56 @@ const Upsert = useUpsert({
 				: '{}';
 	},
 
-	onSubmit(data, { next, done }) {
+	onClose(action, done) {
+		if (savingMode.value !== null && action !== 'save') return;
+		done();
+	},
+
+	onSubmit(data, { close, done }) {
+		return persistDraft(data, { close, done });
+	},
+
+	plugins: [Plugins.Form.setFocus('merchantName')]
+});
+
+function saveAndSync() {
+	if (recognizing.value || savingMode.value !== null || adoptingId.value !== null) return;
+	Upsert.value?.submit(data =>
+		persistDraft(
+			data,
+			{
+				close: () => Upsert.value?.close('save'),
+				done: () => Upsert.value?.done()
+			},
+			true
+		)
+	);
+}
+
+async function persistDraft(
+	data: any,
+	{ close, done }: { close: () => void; done: () => void },
+	sync = false
+) {
+	if (savingMode.value !== null) return;
+	if (recognizing.value || adoptingId.value !== null) {
+		done();
+		return;
+	}
+	savingMode.value = sync ? 'sync' : 'draft';
+	let draftSaved = false;
+	try {
 		let rawResponse: Record<string, any> = {};
 		if (data.rawResponseText && data.rawResponseText.trim()) {
 			try {
 				const parsed = JSON.parse(data.rawResponseText.trim());
 				if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
 					ElMessage.error(t('AI 原始 JSON 必须为合法的对象'));
-					done();
 					return;
 				}
 				rawResponse = parsed;
 			} catch {
 				ElMessage.error(t('AI 原始 JSON 格式不正确'));
-				done();
 				return;
 			}
 		}
@@ -913,33 +976,62 @@ const Upsert = useUpsert({
 			totalTokens: data.totalTokens ?? null
 		};
 
-		if (Upsert.value?.mode === 'update') {
-			payload.id = data.id;
-			next(payload);
-			return;
+		if (sync) {
+			if (!recordAiLogService._permission.adopt) {
+				ElMessage.warning(t('无保存记账权限'));
+				return;
+			}
+			if (payload.recognizeStatus !== 1) {
+				ElMessage.warning(t('请先完成识别并核对账单信息'));
+				return;
+			}
+			if (
+				!payload.recognizedAmount ||
+				payload.recognizedAmount <= 0 ||
+				!payload.matchedCategoryId ||
+				!payload.matchedAccountId
+			) {
+				ElMessage.warning(t('请填写大于 0 的金额并选择分类和账户'));
+				return;
+			}
+			if (!recognizedDate && !recognizedTime) {
+				ElMessage.warning(t('请填写账单日期或交易时间'));
+				return;
+			}
 		}
 
-		if (autoSavedLogId.value) {
-			payload.id = autoSavedLogId.value;
-			recordAiLogService
-				.update(payload)
-				.then(() => {
-					ElMessage.success(t('保存成功'));
-					Upsert.value?.close();
-					Crud.value?.refresh();
-				})
-				.catch(err => {
-					ElMessage.error((err as Error).message || t('保存失败'));
-					done();
-				});
-			return;
+		let id = Upsert.value?.mode === 'update' ? data.id : autoSavedLogId.value;
+		if (id) {
+			payload.id = id;
+			await recordAiLogService.update(payload);
+		} else {
+			const result = await recordAiLogService.add(payload);
+			id = result.id;
+			if (!id) throw new Error(t('保存草稿未返回记录ID，请刷新列表后重试'));
+			autoSavedLogId.value = id;
+			Upsert.value?.setForm('id', id);
 		}
+		draftSaved = true;
 
-		next(payload);
-	},
-
-	plugins: [Plugins.Form.setFocus('merchantName')]
-});
+		if (sync) {
+			const result = await recordAiLogService.adopt(id);
+			ElMessage.success(t('已保存并同步记账') + ` #${result.recordId}`);
+		} else {
+			ElMessage.success(t('草稿已保存'));
+		}
+		close();
+		Crud.value?.refresh();
+	} catch (error) {
+		const message = (error as Error).message || t('请重试');
+		ElMessage.error(
+			draftSaved && sync ? `${t('草稿已保存，同步记账失败')}：${message}` : message
+		);
+		if (draftSaved) Crud.value?.refresh();
+	} finally {
+		savingMode.value = null;
+		done();
+	}
+}
 
 onMounted(() => {
 	loadDictOptions();

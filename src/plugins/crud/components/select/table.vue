@@ -148,12 +148,14 @@ defineOptions({
 import { useI18n } from 'vue-i18n';
 import { useCrud, useForm, useSearch, useTable } from '@cool-vue/crud';
 import { useHpwtop } from '/@/hpwtop';
+import { useDeleteConfirm } from '/@/hpwtop/hooks/use-delete-confirm';
 import { type PropType, computed, nextTick, reactive, ref, watch } from 'vue';
 import { cloneDeep, isArray, isEmpty, merge } from 'lodash-es';
 import { CircleClose } from '@element-plus/icons-vue';
 import { CrudProps } from '../../comm';
 
 const { t } = useI18n();
+const confirmDelete = useDeleteConfirm();
 
 // 替换你的类型
 type Item = {
@@ -357,20 +359,18 @@ async function selectAll() {
 }
 
 // 移除
-function remove() {
-	if (props.pickerType == 'table') {
-		const ids = ((refs.table?.selection || []) as any[]).map(e => e[dict.id]);
-
-		list.value = list.value.filter(e => {
-			// 清空选择状态
-			refs.table?.toggleRowSelection(e, false);
-
-			// 移除已选的
-			return !ids.find(id => id == e[dict.id]);
-		});
-	} else {
-		list.value = [];
-	}
+async function remove() {
+	const ids =
+		props.pickerType == 'table'
+			? ((refs.table?.selection || []) as any[]).map(e => e[dict.id])
+			: list.value.map(e => e[dict.id]);
+	if (!ids.length) return;
+	if (!(await confirmDelete(t('确认移除选中的数据吗？')))) return;
+	list.value = list.value.filter(e => {
+		if (!ids.includes(e[dict.id])) return true;
+		refs.table?.toggleRowSelection(e, false);
+		return false;
+	});
 }
 
 // 监听已选列表，返回 ids/id

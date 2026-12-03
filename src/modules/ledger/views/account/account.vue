@@ -37,26 +37,26 @@
 						<span
 							class="account-icon"
 							:style="{
-								color: scope.row.themeColor || '#006A42',
+								color:
+									scope.row.themeColor ||
+									getTypeIconColor(scope.row.accountTypeId),
 								backgroundColor: getIconBg(scope.row)
 							}"
 						>
-							<img
-								v-if="isImageUrl(getRowIcon(scope.row))"
-								:src="getRowIcon(scope.row)"
-								class="account-icon__img"
-								alt=""
-							/>
-							<cl-svg
-								v-else-if="
-									getIconType(scope.row) === 'svg' && getRowIcon(scope.row)
+							<ledger-icon
+								:value="getRowIcon(scope.row)"
+								:color="
+									scope.row.themeColor ||
+									getTypeIconColor(scope.row.accountTypeId)
 								"
-								:name="getRowIcon(scope.row)"
+								:type="getIconType(scope.row)"
 								:size="15"
-							/>
-							<span v-else class="account-icon__text">
-								{{ scope.row.accountName?.slice(0, 1) || '#' }}
-							</span>
+								:image-size="18"
+							>
+								<span class="account-icon__text">
+									{{ scope.row.accountName?.slice(0, 1) || '#' }}
+								</span>
+							</ledger-icon>
 						</span>
 
 						<div class="account-cell__content">
@@ -92,6 +92,11 @@
 							</div>
 						</div>
 					</div>
+				</template>
+
+				<!-- 用户姓名 -->
+				<template #column-userName="{ scope }">
+					<span>{{ scope.row.userName || scope.row.userId || '-' }}</span>
 				</template>
 
 				<!-- 账户类型 -->
@@ -190,7 +195,7 @@
 
 			<template #slot-section-balance>
 				<div class="form-section-title">
-					<span>{{ $t('资金与归属') }}</span>
+					<span>{{ $t('资金设置') }}</span>
 				</div>
 			</template>
 
@@ -232,27 +237,21 @@
 					<span
 						class="account-icon account-icon--lg"
 						:style="{
-							color: getTypeIconColor(scope.accountTypeId),
+							color: scope.themeColor || getTypeIconColor(scope.accountTypeId),
 							backgroundColor: getTypeIconBg(scope.accountTypeId)
 						}"
 					>
-						<img
-							v-if="isImageUrl(getTypeIcon(scope.accountTypeId))"
-							:src="getTypeIcon(scope.accountTypeId)"
-							class="account-icon__img"
-							alt=""
-						/>
-						<cl-svg
-							v-else-if="
-								getTypeIconType(scope.accountTypeId) === 'svg' &&
-								getTypeIcon(scope.accountTypeId)
-							"
-							:name="getTypeIcon(scope.accountTypeId)"
+						<ledger-icon
+							:value="getTypeIcon(scope.accountTypeId)"
+							:color="scope.themeColor || getTypeIconColor(scope.accountTypeId)"
+							:type="getTypeIconType(scope.accountTypeId)"
 							:size="20"
-						/>
-						<span v-else class="account-icon__text">
-							{{ getTypeInfo(scope.accountTypeId)?.typeName?.slice(0, 1) || '#' }}
-						</span>
+							:image-size="22"
+						>
+							<span class="account-icon__text">
+								{{ getTypeInfo(scope.accountTypeId)?.typeName?.slice(0, 1) || '#' }}
+							</span>
+						</ledger-icon>
 					</span>
 					<span class="icon-preview__tip">
 						{{
@@ -289,6 +288,8 @@ import { onMounted, ref } from 'vue';
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import dayjs from 'dayjs';
 import { useI18n } from 'vue-i18n';
+import LedgerIcon from '../../components/ledger-icon.vue';
+import { useBase } from '/$/base';
 import { Plugins } from '/#/crud';
 import { normalizeIconType } from '../../hooks/icon';
 import {
@@ -300,6 +301,7 @@ import {
 import { accountService, type LedgerAccountItem, type LedgerAccountTypeItem } from '../../service';
 
 const { t } = useI18n();
+const { user } = useBase();
 
 const statusOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.status, {
 	numeric: true,
@@ -374,10 +376,6 @@ function getParentTypeName(row: LedgerAccountItem) {
 	return row.parentTypeName || getTypeInfo(row.parentTypeId)?.typeName || '';
 }
 
-function isImageUrl(value?: string) {
-	return Boolean(value && /^(https?:\/\/|\/|data:image\/)/i.test(value.trim()));
-}
-
 function getTypeIcon(typeId?: number) {
 	return getTypeInfo(typeId)?.icon || '';
 }
@@ -426,6 +424,8 @@ function onAccountTypeChange(typeId: number, scope: LedgerAccountItem) {
 	const type = getTypeInfo(typeId);
 	if (!type) return;
 
+	scope.subtitle = type.subtitle ?? '';
+
 	if (Upsert.value?.mode === 'add') {
 		if (type.defaultIncludeNetWorth !== undefined) {
 			scope.includeInNetWorth = type.defaultIncludeNetWorth;
@@ -433,12 +433,6 @@ function onAccountTypeChange(typeId: number, scope: LedgerAccountItem) {
 		if (type.iconColor) {
 			scope.themeColor = type.iconColor;
 		}
-	}
-
-	if (!type.isCredit) {
-		scope.creditLimit = 0;
-		scope.billDay = null;
-		scope.repayDay = null;
 	}
 }
 
@@ -478,9 +472,10 @@ const Table = useTable({
 			fixed: 'left'
 		},
 		{
-			prop: 'userId',
-			label: t('用户ID'),
-			width: 95
+			prop: 'userName',
+			label: t('用户姓名'),
+			minWidth: 110,
+			showOverflowTooltip: true
 		},
 		{
 			prop: 'accountTypeName',
@@ -727,14 +722,14 @@ const Upsert = useUpsert({
 		{
 			prop: 'ledgerId',
 			label: t('所属账本ID'),
-			value: 0,
+			value: 1,
 			span: 12,
+			hidden: true,
 			component: {
 				name: 'el-input-number',
 				props: {
 					min: 0,
 					'controls-position': 'right',
-					placeholder: t('0 表示全局共享账户'),
 					class: 'w-full'
 				}
 			}
@@ -743,20 +738,19 @@ const Upsert = useUpsert({
 			prop: 'userId',
 			label: t('所属用户ID'),
 			span: 12,
+			hidden: true,
 			component: {
 				name: 'el-input-number',
 				props: {
 					min: 1,
 					disabled: Upsert.value?.mode === 'update',
 					'controls-position': 'right',
-					placeholder: t('留空默认当前用户'),
 					class: 'w-full'
 				}
 			}
 		}),
 		{
 			span: 24,
-			hidden: ({ scope }) => !isCreditTypeId(scope.accountTypeId),
 			props: {
 				labelWidth: '0'
 			},
@@ -769,7 +763,6 @@ const Upsert = useUpsert({
 			label: t('信用额度'),
 			value: 0,
 			span: 8,
-			hidden: ({ scope }) => !isCreditTypeId(scope.accountTypeId),
 			component: {
 				name: 'el-input-number',
 				props: {
@@ -785,7 +778,6 @@ const Upsert = useUpsert({
 			prop: 'billDay',
 			label: t('每月账单日'),
 			span: 8,
-			hidden: ({ scope }) => !isCreditTypeId(scope.accountTypeId),
 			component: {
 				name: 'el-input-number',
 				props: {
@@ -801,7 +793,6 @@ const Upsert = useUpsert({
 			prop: 'repayDay',
 			label: t('每月还款日'),
 			span: 8,
-			hidden: ({ scope }) => !isCreditTypeId(scope.accountTypeId),
 			component: {
 				name: 'el-input-number',
 				props: {
@@ -855,7 +846,7 @@ const Upsert = useUpsert({
 			prop: 'status',
 			label: t('状态'),
 			value: 1,
-			span: 6,
+			span: 12,
 			component: {
 				name: 'el-select',
 				props: {
@@ -869,7 +860,7 @@ const Upsert = useUpsert({
 			prop: 'sortOrder',
 			label: t('排序号'),
 			value: 0,
-			span: 6,
+			span: 12,
 			component: {
 				name: 'el-input-number',
 				props: {
@@ -899,12 +890,19 @@ const Upsert = useUpsert({
 
 	async onOpen() {
 		await Promise.all([loadDictOptions(), loadTypeTree()]);
+		const form = Upsert.value?.form;
+		if (Upsert.value?.mode === 'add' && form) {
+			form.ledgerId = 1;
+			if (user.info?.id) {
+				form.userId = user.info.id;
+			}
+		}
 	},
 
 	onSubmit(data, { next }) {
-		const isCredit = isCreditTypeId(data.accountTypeId);
+		const currentUserId = user.info?.id;
 		const payload: LedgerAccountItem = {
-			ledgerId: data.ledgerId ?? 0,
+			ledgerId: 1,
 			accountTypeId: data.accountTypeId,
 			accountName: data.accountName?.trim(),
 			institutionName: data.institutionName ?? '',
@@ -918,9 +916,9 @@ const Upsert = useUpsert({
 			dailyProfit:
 				data.dailyProfit === '' || data.dailyProfit === undefined ? null : data.dailyProfit,
 			includeInNetWorth: data.includeInNetWorth !== false,
-			creditLimit: isCredit ? (data.creditLimit ?? 0) : 0,
-			billDay: isCredit && data.billDay ? data.billDay : null,
-			repayDay: isCredit && data.repayDay ? data.repayDay : null,
+			creditLimit: data.creditLimit ?? 0,
+			billDay: data.billDay || null,
+			repayDay: data.repayDay || null,
 			icon: '',
 			themeColor: data.themeColor || '#006A42',
 			isDefault: Boolean(data.isDefault),
@@ -931,8 +929,8 @@ const Upsert = useUpsert({
 
 		if (Upsert.value?.mode === 'update') {
 			payload.id = data.id;
-		} else if (data.userId) {
-			payload.userId = data.userId;
+		} else if (currentUserId ?? data.userId) {
+			payload.userId = currentUserId ?? data.userId;
 		}
 
 		next(payload);
@@ -1116,41 +1114,50 @@ onMounted(() => {
 </style>
 
 <style lang="scss">
-.account-upsert-dialog {
+.cl-dialog:has(.form-section-title) {
 	.cl-dialog__container {
-		padding: 12px 26px 8px;
+		padding: 10px 24px 6px !important;
 	}
 
 	.cl-form__container .el-row {
-		margin-left: -12px !important;
-		margin-right: -12px !important;
+		margin-left: -10px !important;
+		margin-right: -10px !important;
 	}
 
 	.cl-form__container .el-col {
-		padding-left: 12px !important;
-		padding-right: 12px !important;
+		padding-left: 10px !important;
+		padding-right: 10px !important;
 	}
+}
 
+.cl-form .el-form.el-form--label-top:has(.form-section-title) {
 	.el-form-item {
-		margin-bottom: 10px;
+		margin-bottom: 10px !important;
 
 		&:has(.form-section-title) {
-			margin-bottom: 8px;
+			margin-top: 2px !important;
+			margin-bottom: 6px !important;
+
+			> .el-form-item__label {
+				display: none !important;
+			}
 
 			.el-form-item__content {
-				min-height: auto;
-				line-height: 1.4;
+				min-height: auto !important;
+				line-height: 1.35 !important;
 			}
 		}
 	}
 
 	.el-form-item__label {
-		height: auto;
-		line-height: 1.3;
+		height: auto !important;
+		min-height: 18px !important;
+		margin: 0 0 3px !important;
+		padding-bottom: 0 !important;
+		line-height: 1.3 !important;
 		font-size: 13px;
 		font-weight: 500;
 		color: var(--el-text-color-regular);
-		padding-bottom: 4px;
 	}
 
 	.el-input-number .el-input__inner {

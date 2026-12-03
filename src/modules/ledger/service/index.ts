@@ -32,6 +32,7 @@ export interface LedgerAccountTypeItem {
 export interface LedgerAccountItem {
 	id?: number;
 	userId?: number;
+	userName?: string;
 	ledgerId?: number;
 	accountTypeId?: number;
 	parentTypeId?: number;

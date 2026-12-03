@@ -143,6 +143,7 @@ import { reactive, type PropType, computed } from 'vue';
 import * as XLSX from 'xlsx';
 import chardet from 'chardet';
 import { extname } from '/@/hpwtop/utils';
+import { useDeleteConfirm } from '/@/hpwtop/hooks/use-delete-confirm';
 import { has } from 'lodash-es';
 import { useI18n } from 'vue-i18n';
 
@@ -172,6 +173,8 @@ const props = defineProps({
 			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel,text/csv'
 	}
 });
+
+const confirmDelete = useDeleteConfirm();
 
 const emit = defineEmits(['change']);
 
@@ -208,13 +211,22 @@ const table = reactive({
 	selection: [] as any[],
 
 	// 删除行
-	del(index?: number) {
+	async del(index?: number) {
+		const row = index === undefined ? undefined : list.value[index];
+		const selected = upload.list.filter(item => table.selection.includes(item._index));
+		const targets = row ? [row] : index === undefined ? selected : [];
+		if (!targets.length) return;
+		if (
+			!(await confirmDelete(
+				t('确认删除这 {count} 条待导入数据吗？', { count: targets.length })
+			))
+		)
+			return;
 		if (index !== undefined) {
-			upload.list.splice(index, 1);
+			const currentIndex = upload.list.indexOf(row);
+			if (currentIndex >= 0) upload.list.splice(currentIndex, 1);
 		} else {
-			upload.list = upload.list.filter(a => {
-				return !table.selection.includes(a._index);
-			});
+			upload.list = upload.list.filter(item => !targets.includes(item));
 		}
 	},
 

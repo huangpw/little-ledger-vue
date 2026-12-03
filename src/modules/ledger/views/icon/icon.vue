@@ -133,7 +133,7 @@
 					text
 					type="danger"
 					size="small"
-					@click.prevent="scope.iconCode = ''"
+					@click.prevent="removeIcon(scope)"
 				>
 					{{ $t('移除图标') }}
 				</el-button>
@@ -162,6 +162,7 @@ import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import dayjs from 'dayjs';
 import { useI18n } from 'vue-i18n';
 import { Plugins } from '/#/crud';
+import { useDeleteConfirm } from '/@/hpwtop/hooks/use-delete-confirm';
 import { isImageIcon, normalizeIconType } from '../../hooks/icon';
 import {
 	LEDGER_DICT_KEYS,
@@ -173,6 +174,14 @@ import { iconService, type LedgerIconItem } from '../../service';
 
 const { t } = useI18n();
 const iconUploading = ref(false);
+const confirmDelete = useDeleteConfirm();
+
+async function removeIcon(scope: { iconCode?: string }) {
+	const icon = scope.iconCode;
+	if (await confirmDelete(t('确认移除当前图标吗？'))) {
+		if (scope.iconCode === icon) scope.iconCode = '';
+	}
+}
 
 const sceneOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.iconScene, {
 	tagTypeMap: LEDGER_TAG_TYPE_MAPS.iconScene

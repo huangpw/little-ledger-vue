@@ -170,6 +170,7 @@ const tag = computed(() => {
 
 // 移除
 function remove() {
+	if (props.disabled && !props.deletable) return;
 	emit('remove', props.item);
 }
 
@@ -212,6 +213,7 @@ function onContextMenu(e: any) {
 			// },
 			{
 				label: t('删除'),
+				hidden: props.disabled && !props.deletable,
 				callback(done) {
 					remove();
 					done();

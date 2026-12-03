@@ -105,8 +105,8 @@ defineOptions({
 	name: 'dept-list'
 });
 
-import { nextTick, onMounted, ref } from 'vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { h, nextTick, onMounted, ref } from 'vue';
+import { ElCheckbox, ElMessage, ElMessageBox } from 'element-plus';
 import { useHpwtop } from '/@/hpwtop';
 import { deepTree, revDeepTree } from '/@/hpwtop/utils';
 import { isArray } from 'lodash-es';
@@ -133,6 +133,7 @@ const { service, browser } = useHpwtop();
 const Form = useForm();
 const { ViewGroup } = useViewGroup();
 const { t } = useI18n();
+const deletingDepartment = ref(false);
 
 // 树形列表
 const list = ref<Eps.BaseSysDepartmentEntity[]>([]);
@@ -282,53 +283,51 @@ function rowEdit(item: Eps.BaseSysDepartmentEntity) {
 }
 
 // 删除部门
-function rowDel(item: Eps.BaseSysDepartmentEntity) {
-	async function del(f: boolean) {
-		await service.base.sys.department
-			.delete({
-				ids: [item.id],
-				deleteUser: f
-			})
-			.then(() => {
-				// 删除当前
-				if (ViewGroup.value?.selected?.id == item.id) {
-					rowClick();
+async function rowDel(item: Eps.BaseSysDepartmentEntity) {
+	if (deletingDepartment.value) return;
+	deletingDepartment.value = true;
+	const deleteUsers = ref(false);
+	try {
+		try {
+			await ElMessageBox.confirm(
+				() =>
+					h('div', [
+						h(
+							'p',
+							t('确认删除 “{name}” 部门吗？默认将用户转移到上级部门。', {
+								name: item.name
+							})
+						),
+						h(ElCheckbox, {
+							modelValue: deleteUsers.value,
+							'onUpdate:modelValue': (value: boolean | string | number) => {
+								deleteUsers.value = value === true;
+							},
+							label: t('同时删除部门内的所有用户')
+						})
+					]),
+				t('删除确认'),
+				{
+					type: 'warning',
+					confirmButtonText: t('确认删除'),
+					cancelButtonText: t('取消'),
+					closeOnClickModal: false
 				}
-
-				if (f) {
-					ElMessage.success(t('删除成功'));
-				} else {
-					ElMessageBox.confirm(
-						t('“{name}” 部门的用户已成功转移到 “{parentName}” 部门。', {
-							name: item.name,
-							parentName: item.parentName
-						}),
-						t('删除成功')
-					);
-				}
-			});
-
-		refresh();
-	}
-
-	ElMessageBox.confirm(
-		t('此操作将会删除 “{name}” 部门的所有用户，是否确认？', { name: item.name }),
-		t('提示'),
-		{
-			type: 'warning',
-			confirmButtonText: t('直接删除'),
-			cancelButtonText: t('保留用户'),
-			distinguishCancelAndClose: true
+			);
+		} catch {
+			return;
 		}
-	)
-		.then(() => {
-			del(true);
-		})
-		.catch(action => {
-			if (action == 'cancel') {
-				del(false);
-			}
-		});
+		await service.base.sys.department.delete({ ids: [item.id], deleteUser: deleteUsers.value });
+		if (ViewGroup.value?.selected?.id == item.id) rowClick();
+		ElMessage.success(
+			deleteUsers.value ? t('删除成功') : t('部门已删除，用户已转移到上级部门')
+		);
+		await refresh();
+	} catch (error) {
+		ElMessage.error((error as Error).message || t('删除失败'));
+	} finally {
+		deletingDepartment.value = false;
+	}
 }
 
 // 部门排序

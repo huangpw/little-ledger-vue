@@ -16,10 +16,16 @@
 			@progress="onProgress"
 		>
 			<div class="icon-upload__card" :class="{ 'has-image': modelValue }">
-				<div class="icon-upload__preview">
-					<img v-if="isImageIcon(modelValue, iconType)" :src="modelValue" alt="" />
-					<cl-svg v-else-if="modelValue" :name="modelValue" :size="36" />
-					<el-icon v-else :size="30"><picture-icon /></el-icon>
+				<div class="icon-upload__preview" :style="{ color, backgroundColor }">
+					<ledger-icon
+						:value="modelValue"
+						:type="iconType"
+						:size="36"
+						:image-size="52"
+						:color="color"
+					>
+						<el-icon :size="30"><picture-icon /></el-icon>
+					</ledger-icon>
 				</div>
 				<div class="icon-upload__text">
 					<strong>{{
@@ -42,13 +48,16 @@ import { computed, ref } from 'vue';
 import { Picture as PictureIcon, Upload as UploadIcon } from '@element-plus/icons-vue';
 import { ElMessage } from 'element-plus';
 import { useI18n } from 'vue-i18n';
-import { isImageIcon, type LedgerIconType } from '../hooks/icon';
+import { type LedgerIconType } from '../hooks/icon';
+import LedgerIcon from './ledger-icon.vue';
 
 defineOptions({ name: 'ledger-icon-upload' });
 const props = withDefaults(
 	defineProps<{
 		modelValue?: string;
 		iconType?: LedgerIconType;
+		color?: string;
+		backgroundColor?: string;
 	}>(),
 	{ modelValue: '', iconType: 'svg' }
 );

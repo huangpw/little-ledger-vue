@@ -48,20 +48,17 @@
 								backgroundColor: scope.row.iconBgColor || '#FFF1F2'
 							}"
 						>
-							<img
-								v-if="isImageUrl(scope.row.icon)"
-								:src="scope.row.icon"
-								class="account-type-icon__img"
-								alt=""
-							/>
-							<cl-svg
-								v-else-if="scope.row.iconType === 'svg' && scope.row.icon"
-								:name="scope.row.icon"
+							<ledger-icon
+								:value="scope.row.icon"
+								:color="scope.row.iconColor || '#006A42'"
+								:type="scope.row.iconType"
 								:size="15"
-							/>
-							<span v-else class="account-type-icon__text">
-								{{ scope.row.typeName?.slice(0, 1) || '#' }}
-							</span>
+								:image-size="18"
+							>
+								<span class="account-type-icon__text">
+									{{ scope.row.typeName?.slice(0, 1) || '#' }}
+								</span>
+							</ledger-icon>
 						</span>
 
 						<div class="account-type-name__content">
@@ -200,6 +197,7 @@ import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import { ArrowDown, ArrowUp, Plus } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
 import { useI18n } from 'vue-i18n';
+import LedgerIcon from '../../components/ledger-icon.vue';
 import { Plugins } from '/#/crud';
 import { normalizeIconType } from '../../hooks/icon';
 import {
@@ -298,10 +296,6 @@ function isLeafRow(
 
 function canAppendChild(row: AccountTypeItem) {
 	return !isChildRow(row);
-}
-
-function isImageUrl(value?: string) {
-	return Boolean(value && /^(https?:\/\/|\/|data:image\/)/i.test(value.trim()));
 }
 
 function getIconTypeLabel(value?: AccountTypeItem['iconType']) {

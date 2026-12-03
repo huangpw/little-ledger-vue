@@ -14,14 +14,15 @@
 				:aria-label="$t('从图标库选择')"
 				:title="$t('从图标库选择')"
 			>
-				<img v-if="isImage(modelValue, iconType)" :src="modelValue" alt="" />
-				<cl-svg
-					v-else-if="iconType === 'svg' && modelValue"
-					:name="modelValue"
+				<ledger-icon
+					:value="modelValue"
+					:color="color"
+					:type="iconType"
 					:size="28"
-				/>
-				<span v-else-if="modelValue">{{ modelValue }}</span>
-				<el-icon v-else :size="28"><picture-icon /></el-icon>
+					:image-size="48"
+				>
+					<el-icon :size="28"><picture-icon /></el-icon>
+				</ledger-icon>
 			</button>
 		</template>
 
@@ -59,18 +60,18 @@
 							:title="item.iconName || item.iconCode"
 							@click="selectIcon(item)"
 						>
-							<img
-								v-if="isImage(item.iconCode, item.iconType)"
-								:src="item.iconCode"
-								alt=""
-								loading="lazy"
-							/>
-							<cl-svg
-								v-else-if="item.iconType === 'svg'"
-								:name="item.iconCode"
-								:size="24"
-							/>
-							<span v-else>{{ item.iconCode }}</span>
+							<span class="icon-library-picker__icon">
+								<ledger-icon
+									:value="item.iconCode"
+									:color="color"
+									:background-color="backgroundColor"
+									:type="item.iconType"
+									:size="24"
+								/>
+							</span>
+							<span class="icon-library-picker__label">
+								{{ item.iconName || item.iconCode }}
+							</span>
 						</button>
 					</div>
 				</el-scrollbar>
@@ -92,6 +93,7 @@ import { Picture as PictureIcon } from '@element-plus/icons-vue';
 import { useI18n } from 'vue-i18n';
 import { iconService, type LedgerIconItem } from '../service';
 import { normalizeIconType } from '../hooks/icon';
+import LedgerIcon from './ledger-icon.vue';
 
 defineOptions({ name: 'ledger-icon-library-picker' });
 
@@ -136,12 +138,6 @@ const filteredIcons = computed(() => {
 					.includes(search))
 	);
 });
-
-function isImage(value?: string, type?: LedgerIconItem['iconType']) {
-	return Boolean(
-		value && (type === 'url' || /^(https?:\/\/|\/|data:image\/)/i.test(value.trim()))
-	);
-}
 
 async function loadIcons() {
 	if (loading.value) return;
@@ -189,6 +185,8 @@ function selectIcon(item: LedgerIconItem) {
 		display: grid;
 		grid-template-columns: repeat(6, minmax(0, 1fr));
 		gap: 8px;
+		padding: 4px;
+		box-sizing: border-box;
 	}
 	&__preview,
 	&__item {
@@ -221,14 +219,41 @@ function selectIcon(item: LedgerIconItem) {
 	}
 	&__item {
 		width: 100%;
-		height: 44px;
+		height: 72px;
+		flex-direction: column;
+		gap: 6px;
+		padding: 8px 6px;
 		background: var(--el-fill-color-light);
 		color: var(--el-text-color-primary);
 		&:hover,
 		&.is-selected {
 			background: var(--el-color-primary-light-9);
 			outline: 1px solid var(--el-color-primary);
+			outline-offset: -1px;
+
+			.icon-library-picker__label {
+				color: var(--el-color-primary);
+			}
 		}
+	}
+	&__icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 28px;
+		height: 28px;
+		flex-shrink: 0;
+		img {
+			width: 24px;
+			height: 24px;
+			object-fit: contain;
+		}
+	}
+	&__label {
+		max-width: 100%;
+		font-size: 12px;
+		line-height: 1.2;
+		color: var(--el-text-color-regular);
 	}
 	&__empty {
 		min-height: min(420px, calc(100dvh - 160px));
