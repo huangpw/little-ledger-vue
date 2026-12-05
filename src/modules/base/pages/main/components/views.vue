@@ -2,7 +2,7 @@
 	<div class="app-views">
 		<router-view v-slot="{ Component }">
 			<transition :name="app.info.router.transition || 'none'">
-				<keep-alive :key="key" :include="caches">
+				<keep-alive :key="`${key}:${bookStore.generation}`" :include="caches">
 					<component :is="Component" />
 				</keep-alive>
 			</transition>
@@ -18,6 +18,8 @@ defineOptions({
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useBase } from '/$/base';
 import { useHpwtop } from '/@/hpwtop';
+import { useFamilyStore } from '/$/ledger/family/store';
+const bookStore = useFamilyStore();
 
 const { mitt } = useHpwtop();
 const { process, app } = useBase();

@@ -44,19 +44,19 @@
 				v-if="!fixedDirection"
 				:options="directionOptions"
 				prop="direction"
-				:width="95"
+				:width="160"
 				:placeholder="$t('方向')"
 			/>
 			<cl-select
 				:options="accountFilterOptions"
 				prop="accountId"
-				:width="135"
+				:width="160"
 				:placeholder="$t('资金账户')"
 			/>
 			<cl-select
 				:options="sourceTypeOptions"
 				prop="sourceType"
-				:width="110"
+				:width="160"
 				:placeholder="$t('录入来源')"
 			/>
 			<cl-search-key :placeholder="$t('搜索备注')" />
@@ -148,6 +148,7 @@
 							:preview-src-list="scope.row.attachmentUrls"
 							:initial-index="idx"
 							preview-teleported
+							hide-on-click-modal
 							fit="cover"
 							class="record-attachments__img"
 						/>
@@ -407,7 +408,15 @@ const Table = useTable({
 	columns: [
 		{
 			type: 'selection',
-			width: 55
+			width: 55,
+			fixed: 'left'
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center',
+			fixed: 'left'
 		},
 		{
 			prop: 'categoryName',
@@ -490,7 +499,7 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '780px',
+		width: '50%',
 		draggable: true
 	},
 	props: {

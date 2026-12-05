@@ -111,6 +111,12 @@ const Table = useTable({
 			width: 60
 		},
 		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center'
+		},
+		{
 			prop: 'headImg',
 			label: t('头像'),
 			component: {
@@ -188,7 +194,7 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '800px',
+		width: '50%',
 		draggable: true
 	},
 

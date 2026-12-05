@@ -6,6 +6,7 @@
 			:url-list="[img.url]"
 			infinite
 			teleported
+			hide-on-click-modal
 			@close="close"
 		/>
 	</div>

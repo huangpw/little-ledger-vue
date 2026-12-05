@@ -20,19 +20,19 @@
 			<cl-select
 				:options="directionOptions"
 				prop="direction"
-				:width="110"
+				:width="160"
 				:placeholder="$t('收支方向')"
 			/>
 			<cl-select
 				:options="nodeTypeOptions"
 				prop="nodeType"
-				:width="115"
+				:width="160"
 				:placeholder="$t('节点类型')"
 			/>
 			<cl-select
 				:options="statusOptions"
 				prop="status"
-				:width="105"
+				:width="160"
 				:placeholder="$t('状态')"
 			/>
 			<cl-search-key :placeholder="$t('搜索名称、编码、标签、关键字')" />
@@ -384,11 +384,22 @@ const Crud = useCrud(
 				update: t('编辑分类')
 			}
 		},
-		onRefresh(params, { render }) {
-			categoryService.list(params).then(res => {
-				isTreeExpanded.value = false;
-				render(res || []);
-			});
+		onRefresh(params, { render, done }) {
+			categoryService
+				.list(params)
+				.then(res => {
+					isTreeExpanded.value = false;
+					const rows = (res || []).map((item: LedgerCategoryItem) => ({
+						...item,
+						id: item.id != null ? Number(item.id) : item.id,
+						parentId: item.parentId != null ? Number(item.parentId) : 0,
+						level: item.level != null ? Number(item.level) : 1
+					}));
+					render(rows);
+				})
+				.catch(() => {
+					done();
+				});
 		}
 	},
 	app => {
@@ -528,7 +539,7 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '860px',
+		width: '50%',
 		draggable: true
 	},
 	props: {

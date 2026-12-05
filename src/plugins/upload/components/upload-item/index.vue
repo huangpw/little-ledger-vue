@@ -96,6 +96,10 @@
 							</el-icon>
 						</template>
 
+						<el-icon v-if="editable" class="action-edit" @click.stop="edit">
+							<edit-pen />
+						</el-icon>
+
 						<el-icon
 							v-if="!disabled || deletable"
 							class="action-delete"
@@ -119,7 +123,7 @@ defineOptions({
 });
 
 import { computed, type PropType, onMounted, watch, reactive } from 'vue';
-import { ZoomIn, Delete, VideoPause, VideoPlay } from '@element-plus/icons-vue';
+import { ZoomIn, Delete, EditPen, VideoPause, VideoPlay } from '@element-plus/icons-vue';
 import { ContextMenu } from '@cool-vue/crud';
 import { useHpwtop } from '/@/hpwtop';
 import { extname } from '/@/hpwtop/utils';
@@ -142,6 +146,8 @@ const props = defineProps({
 	disabled: Boolean,
 	// 是否可以删除
 	deletable: Boolean,
+	// 是否可以编辑信息
+	editable: Boolean,
 	// 显示角标
 	showTag: {
 		type: Boolean,
@@ -149,7 +155,7 @@ const props = defineProps({
 	}
 });
 
-const emit = defineEmits(['remove']);
+const emit = defineEmits(['remove', 'edit']);
 
 const { refs, setRefs } = useHpwtop();
 const { copy } = useClipboard();
@@ -179,6 +185,12 @@ function preview() {
 	refs.viewer.open(props.item);
 }
 
+// 编辑
+function edit() {
+	if (!props.editable) return;
+	emit('edit', props.item);
+}
+
 // 右键菜单
 function onContextMenu(e: any) {
 	ContextMenu.open(e, {
@@ -190,6 +202,14 @@ function onContextMenu(e: any) {
 				label: t('预览'),
 				callback(done) {
 					preview();
+					done();
+				}
+			},
+			{
+				label: t('编辑'),
+				hidden: !props.editable,
+				callback(done) {
+					edit();
 					done();
 				}
 			},

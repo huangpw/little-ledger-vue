@@ -226,8 +226,8 @@ router.beforeEach(async (to, from, next) => {
 
 	// 如果用户已登录
 	if (user.token) {
-		if (to.path.includes('/login')) {
-			// 如果在登录页且 Token 未过期，重定向到首页
+		if (to.path.includes('/login') || to.path.includes('/register')) {
+			// 如果在登录/注册页且 Token 未过期，重定向到首页
 			if (!storage.isExpired('token')) {
 				next('/');
 				return;

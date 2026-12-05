@@ -7,7 +7,7 @@
 		}"
 	>
 		<!-- 左上角Logo -->
-		<div class="app-slider__logo">
+		<div class="app-slider__logo" @click="toHome">
 			<img src="/logo.png" alt="Logo" />
 			<span v-if="!app.isFold || browser.isMini">{{ app.info.name }}</span>
 		</div>
@@ -37,6 +37,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { useTheme } from '/#/theme';
 import { useBase } from '/$/base';
@@ -48,11 +49,16 @@ defineOptions({
 	name: 'app-slider'
 });
 
+const router = useRouter();
 const { browser } = useBrowser();
 const { app } = useBase();
 const themeStore = useTheme();
 
 const keyWord = ref('');
+
+function toHome() {
+	router.push('/');
+}
 </script>
 
 <style lang="scss">
@@ -83,6 +89,7 @@ const keyWord = ref('');
 		display: flex;
 		align-items: center;
 		height: 66px;
+		cursor: pointer;
 		padding: 0 21px;
 		user-select: none;
 

@@ -3,6 +3,8 @@ import { checkPerm } from '/$/base';
 
 export interface LedgerAccountTypeItem {
 	id?: number;
+	userId?: number;
+	userName?: string;
 	parentId?: number;
 	ancestors?: string;
 	level?: number;
@@ -485,6 +487,7 @@ export interface LedgerWishItem {
 	coverUrl?: string;
 	sourceType?: 'manual' | 'link_parse' | 'ai_photo';
 	categoryCode?: string;
+	wishTag?: string;
 	priority?: 1 | 2 | 3;
 	currencyCode?: string;
 	targetAmount?: number;
@@ -495,13 +498,62 @@ export interface LedgerWishItem {
 	targetDate?: string | null;
 	autoTransferSurplus?: boolean;
 	isPinnedHome?: boolean;
+	isPriority?: boolean;
 	declaration?: string;
 	status?: 1 | 2 | 3 | 4 | 5 | 6;
 	achievedAt?: string | null;
 	purchasedAt?: string | null;
 	sortOrder?: number;
+	links?: LedgerWishLinkItem[];
 	createdAt?: string;
 	updatedAt?: string;
+}
+
+export interface LedgerWishLinkItem {
+	id?: number;
+	userId?: number;
+	wishId?: number;
+	platformCode?: string;
+	platformName?: string;
+	productUrl?: string;
+	shareText?: string;
+	productTitle?: string;
+	shopName?: string;
+	specDesc?: string;
+	currencyCode?: string;
+	price?: number | null;
+	originalPrice?: number | null;
+	lowestPrice?: number | null;
+	priceUpdatedAt?: string | null;
+	isPrimary?: boolean;
+	sortOrder?: number;
+	status?: 0 | 1;
+	remark?: string;
+	createdAt?: string;
+	updatedAt?: string;
+}
+
+export interface LedgerWishLinkParseResult {
+	platformCode?: string;
+	platformName?: string;
+	productUrl?: string;
+	resolvedUrl?: string;
+	shareText?: string;
+	wishName?: string;
+	productTitle?: string;
+	coverUrl?: string;
+	targetAmount?: number | null;
+	originalPrice?: number | null;
+	currencyCode?: string;
+	categoryCode?: string;
+	wishTag?: string;
+	priority?: 1 | 2 | 3;
+	shopName?: string;
+	specDesc?: string;
+	declaration?: string;
+	sourceType?: 'link_parse';
+	parseMode?: 'full' | 'html_only' | 'ai_text' | 'text_only';
+	parseMessage?: string;
 }
 
 export interface LedgerWishSummary {
@@ -526,7 +578,10 @@ class LedgerWishService extends BaseService {
 		info: 'ledger:wish:info',
 		list: 'ledger:wish:list',
 		page: 'ledger:wish:page',
-		summary: 'ledger:wish:summary'
+		summary: 'ledger:wish:summary',
+		infoWithLinks: 'ledger:wish:info-with-links',
+		saveWithLinks: 'ledger:wish:save-with-links',
+		parseLink: 'ledger:wish:add'
 	};
 
 	_permission = createPermissionProxy(this.permission);
@@ -541,6 +596,52 @@ class LedgerWishService extends BaseService {
 			method: 'POST',
 			data
 		});
+	}
+
+	async infoWithLinks(params: { id: number }): Promise<LedgerWishItem> {
+		return this.request({
+			url: '/info-with-links',
+			method: 'GET',
+			params
+		});
+	}
+
+	async saveWithLinks(data: LedgerWishItem): Promise<{ id: number }> {
+		return this.request({
+			url: '/save-with-links',
+			method: 'POST',
+			data
+		});
+	}
+
+	async parseLink(data: {
+		rawText: string;
+		categoryOptions?: string[];
+		wishTagOptions?: string[];
+		saveCoverToCos?: boolean;
+	}): Promise<LedgerWishLinkParseResult> {
+		return this.request({
+			url: '/parse-link',
+			method: 'POST',
+			data
+		});
+	}
+}
+
+class LedgerWishLinkService extends BaseService {
+	permission = {
+		add: 'ledger:wish-link:add',
+		update: 'ledger:wish-link:update',
+		delete: 'ledger:wish-link:delete',
+		info: 'ledger:wish-link:info',
+		list: 'ledger:wish-link:list',
+		page: 'ledger:wish-link:page'
+	};
+
+	_permission = createPermissionProxy(this.permission);
+
+	constructor() {
+		super('ledger/wish-link');
 	}
 }
 
@@ -662,7 +763,8 @@ class LedgerWishAiRecordService extends BaseService {
 		info: 'ledger:wish-ai-record:info',
 		list: 'ledger:wish-ai-record:list',
 		page: 'ledger:wish-ai-record:page',
-		summary: 'ledger:wish-ai-record:summary'
+		summary: 'ledger:wish-ai-record:summary',
+		recognize: 'ledger:wish-ai-record:add'
 	};
 
 	_permission = createPermissionProxy(this.permission);
@@ -674,6 +776,20 @@ class LedgerWishAiRecordService extends BaseService {
 	async summary(data?: Record<string, any>): Promise<LedgerWishAiRecordSummary> {
 		return this.request({
 			url: '/summary',
+			method: 'POST',
+			data
+		});
+	}
+
+	async recognize(data: {
+		id?: number;
+		imageUrls: string[];
+		ledgerId?: number;
+		promptCode?: string;
+		modelName?: string;
+	}): Promise<LedgerWishAiRecordItem> {
+		return this.request({
+			url: '/recognize',
 			method: 'POST',
 			data
 		});
@@ -741,7 +857,9 @@ class LedgerRecordAiLogService extends BaseService {
 	}
 
 	async recognize(data: {
-		imageUrl: string;
+		id?: number;
+		imageUrl?: string;
+		imageUrls?: string[];
 		ledgerId?: number;
 		promptCode?: string;
 	}): Promise<LedgerRecordAiLogItem> {
@@ -820,6 +938,281 @@ class LedgerAiPromptService extends BaseService {
 	}
 }
 
+export interface LedgerDashboardKpi {
+	totalUserCount: number;
+	activeUserCount: number;
+	accountCount: number;
+	totalNetWorth: number;
+	totalAssets: number;
+	totalLiabilities: number;
+	monthExpense: number;
+	monthIncome: number;
+	monthNet: number;
+	lastMonthExpense: number;
+	lastMonthIncome: number;
+	totalRecordCount: number;
+	monthRecordCount: number;
+	todayRecordCount: number;
+	wishTotalCount: number;
+	wishInProgressCount: number;
+	wishAchievedCount: number;
+	wishPriorityCount: number;
+	wishTargetTotal: number;
+	wishSavedTotal: number;
+	aiTotalCalls: number;
+	aiAdoptedCount: number;
+	activeReminderCount: number;
+	unreadMessageCount: number;
+}
+
+export interface LedgerDashboardTrendItem {
+	month: string;
+	expense: number;
+	income: number;
+	net: number;
+	recordCount: number;
+}
+
+export interface LedgerDashboardDailyTrendItem {
+	date: string;
+	expense: number;
+	income: number;
+	recordCount: number;
+}
+
+export interface LedgerDashboardSourceStatItem {
+	sourceType: string;
+	label: string;
+	count: number;
+	amount: number;
+	ratio: number;
+}
+
+export interface LedgerDashboardCategoryItem {
+	categoryId: number;
+	categoryName: string;
+	amount: number;
+	count: number;
+	ratio: number;
+	color: string;
+}
+
+export interface LedgerDashboardWishStatusItem {
+	status: number;
+	label: string;
+	count: number;
+	targetAmount: number;
+	savedAmount: number;
+}
+
+export interface LedgerDashboardAccountItem {
+	id: number;
+	accountName: string;
+	institutionName?: string;
+	subtitle?: string;
+	badgeText?: string;
+	currentBalance: number;
+	currencyCode: string;
+	themeColor: string;
+	isDefault: boolean;
+	includeInNetWorth: boolean;
+}
+
+export interface LedgerDashboardWishItem {
+	id: number;
+	wishName: string;
+	coverUrl?: string;
+	wishTag?: string;
+	categoryCode?: string;
+	status: number;
+	priority?: number;
+	isPriority: boolean;
+	isPinnedHome: boolean;
+	targetAmount: number;
+	savedAmount: number;
+	progress: number;
+}
+
+export interface LedgerDashboardUserRankItem {
+	userId: number;
+	userName: string;
+	recordCount: number;
+	monthExpense: number;
+	monthIncome: number;
+	wishCount: number;
+	netWorth: number;
+}
+
+export interface LedgerDashboardRecentRecordItem {
+	id: number;
+	userId: number;
+	userName: string;
+	direction: number;
+	amount: number;
+	currencyCode: string;
+	categoryName: string;
+	accountName: string;
+	recordDate: string;
+	recordTime: string;
+	sourceType: string;
+	remark: string;
+}
+
+export interface LedgerDashboardAiSummary {
+	billOcrTotal: number;
+	billOcrSuccess: number;
+	billOcrAdopted: number;
+	wishAiTotal: number;
+	wishAiSuccess: number;
+	wishAiAdopted: number;
+	avgCostMs: number;
+}
+
+export interface LedgerDashboardOverview {
+	viewType: 'admin' | 'personal';
+	currentUserName: string;
+	roleNames: string[];
+	statMonth: string;
+	kpi: LedgerDashboardKpi;
+	monthlyTrend: LedgerDashboardTrendItem[];
+	dailyTrend?: LedgerDashboardDailyTrendItem[];
+	expenseCategories: LedgerDashboardCategoryItem[];
+	incomeCategories: LedgerDashboardCategoryItem[];
+	recordSourceStats?: LedgerDashboardSourceStatItem[];
+	wishStatusDistribution: LedgerDashboardWishStatusItem[];
+	accounts: LedgerDashboardAccountItem[];
+	featuredWishes: LedgerDashboardWishItem[];
+	userRanking: LedgerDashboardUserRankItem[];
+	recentRecords: LedgerDashboardRecentRecordItem[];
+	aiSummary: LedgerDashboardAiSummary;
+}
+
+export interface LedgerFamilyBookMeta {
+	ledgerId: number;
+	bookName: string;
+	status: 'active' | 'archived' | string;
+	currencyCode: string;
+	ownerName: string;
+	myRole: string;
+	memberCount: number;
+	activeMemberCount: number;
+}
+
+export interface LedgerFamilyBookOption {
+	ledgerId: number;
+	bookName: string;
+	status: string;
+	myRole: string;
+}
+
+export interface LedgerFamilyKpi {
+	memberCount: number;
+	activeMemberCount: number;
+	accountCount: number;
+	totalNetWorth: number;
+	totalAssets: number;
+	totalLiabilities: number;
+	monthExpense: number;
+	monthIncome: number;
+	monthNet: number;
+	lastMonthExpense: number;
+	lastMonthIncome: number;
+	savingRate: number;
+	avgExpensePerMember: number;
+	monthRecordCount: number;
+	todayRecordCount: number;
+	totalRecordCount: number;
+	wishTotalCount: number;
+	wishInProgressCount: number;
+	wishAchievedCount: number;
+	wishTargetTotal: number;
+	wishSavedTotal: number;
+}
+
+export interface LedgerFamilyMemberStatItem {
+	userId: number;
+	memberName: string;
+	role: string;
+	isGuardian: boolean;
+	monthExpense: number;
+	expenseRatio: number;
+	monthIncome: number;
+	incomeRatio: number;
+	monthNet: number;
+	monthRecordCount: number;
+	totalRecordCount: number;
+	accountCount: number;
+	wishCount: number;
+}
+
+export interface LedgerFamilyAccountItem {
+	id: number;
+	accountName: string;
+	ownerName: string;
+	institutionName?: string;
+	subtitle?: string;
+	currentBalance: number;
+	currencyCode: string;
+	themeColor: string;
+	isDefault: boolean;
+	includeInNetWorth: boolean;
+}
+
+export interface LedgerFamilyWishItem {
+	id: number;
+	wishName: string;
+	ownerName: string;
+	coverUrl?: string;
+	status: number;
+	targetAmount: number;
+	savedAmount: number;
+	progress: number;
+	isPriority: boolean;
+	isPinnedHome: boolean;
+}
+
+export interface LedgerFamilyDashboardOverview {
+	hasFamilyBook: boolean;
+	statMonth: string;
+	book?: LedgerFamilyBookMeta | null;
+	availableBooks: LedgerFamilyBookOption[];
+	kpi?: LedgerFamilyKpi | null;
+	monthlyTrend: LedgerDashboardTrendItem[];
+	dailyTrend: LedgerDashboardDailyTrendItem[];
+	memberStats: LedgerFamilyMemberStatItem[];
+	expenseCategories: LedgerDashboardCategoryItem[];
+	incomeCategories: LedgerDashboardCategoryItem[];
+	recordSourceStats: LedgerDashboardSourceStatItem[];
+	accounts: LedgerFamilyAccountItem[];
+	featuredWishes: LedgerFamilyWishItem[];
+	recentRecords: LedgerDashboardRecentRecordItem[];
+}
+
+class LedgerDashboardService extends BaseService {
+	constructor() {
+		super('ledger/dashboard');
+	}
+
+	async overview(params?: { month?: string }): Promise<LedgerDashboardOverview> {
+		return this.request({
+			url: '/overview',
+			method: 'GET',
+			params
+		});
+	}
+
+	async familyOverview(params?: {
+		ledgerId?: number | string;
+		month?: string;
+	}): Promise<LedgerFamilyDashboardOverview> {
+		return this.request({
+			url: '/family-overview',
+			method: 'GET',
+			params
+		});
+	}
+}
+
 export const accountTypeService = new LedgerAccountTypeService();
 export const accountService = new LedgerAccountService();
 export const categoryService = new LedgerCategoryService();
@@ -830,10 +1223,12 @@ export const reminderService = new LedgerReminderService();
 export const messageService = new LedgerMessageService();
 export const messageUserService = new LedgerMessageUserService();
 export const wishService = new LedgerWishService();
+export const wishLinkService = new LedgerWishLinkService();
 export const wishVaultService = new LedgerWishVaultService();
 export const wishAiRecordService = new LedgerWishAiRecordService();
 export const recordAiLogService = new LedgerRecordAiLogService();
 export const aiPromptService = new LedgerAiPromptService();
+export const dashboardService = new LedgerDashboardService();
 
 export default class LedgerService extends BaseService {
 	constructor() {

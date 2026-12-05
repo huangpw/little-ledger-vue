@@ -64,6 +64,11 @@
 							{{ $t('登录') }}
 						</el-button>
 					</div>
+
+					<div class="auth-switch">
+						<span>{{ $t('还没有账号？') }}</span>
+						<router-link to="/register" class="link">{{ $t('立即注册') }}</router-link>
+					</div>
 				</el-form>
 			</div>
 		</div>
@@ -310,6 +315,24 @@ $color: #2c3142;
 				font-size: 16px;
 				border-radius: 8px;
 				letter-spacing: 1px;
+			}
+		}
+
+		.auth-switch {
+			margin-top: 18px;
+			text-align: center;
+			font-size: 13px;
+			color: var(--el-text-color-secondary);
+			user-select: none;
+
+			.link {
+				margin-left: 4px;
+				color: var(--el-color-primary);
+				text-decoration: none;
+
+				&:hover {
+					text-decoration: underline;
+				}
 			}
 		}
 	}

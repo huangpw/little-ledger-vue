@@ -57,6 +57,12 @@ const Table = useTable({
 		{
 			type: 'selection'
 		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center'
+		},
 		{ label: t('操作人'), prop: 'userName', minWidth: 120 },
 		{
 			label: t('被删除的数据'),

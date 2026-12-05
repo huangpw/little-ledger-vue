@@ -9,7 +9,7 @@ export default (): ModuleConfig => {
 		onLoad({ hasToken }) {
 			const { dict } = useDict();
 			hasToken(() => {
-				dict.refresh();
+				dict.refresh().catch(() => null);
 			});
 		}
 	};

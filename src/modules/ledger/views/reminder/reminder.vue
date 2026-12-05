@@ -19,19 +19,19 @@
 			<cl-select
 				:options="enabledOptions"
 				prop="isEnabled"
-				:width="110"
+				:width="160"
 				:placeholder="$t('提醒开关')"
 			/>
 			<cl-select
 				:options="repeatModeOptions"
 				prop="repeatMode"
-				:width="115"
+				:width="160"
 				:placeholder="$t('重复周期')"
 			/>
 			<cl-select
 				:options="soundCodeOptions"
 				prop="soundCode"
-				:width="115"
+				:width="160"
 				:placeholder="$t('提示音')"
 			/>
 			<cl-search-key :placeholder="$t('搜索通知标题、正文、时区')" />
@@ -370,7 +370,15 @@ const Table = useTable({
 	columns: [
 		{
 			type: 'selection',
-			width: 55
+			width: 55,
+			fixed: 'left'
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center',
+			fixed: 'left'
 		},
 		{
 			prop: 'userId',
@@ -453,7 +461,7 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '820px',
+		width: '50%',
 		draggable: true
 	},
 	props: {

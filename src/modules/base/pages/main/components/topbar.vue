@@ -11,6 +11,8 @@
 
 		<div class="flex1"></div>
 
+		<FamilyBookSwitcher />
+
 		<!-- 工具栏 -->
 		<ul class="app-topbar__tools">
 			<li v-for="(item, index) in toolbarComponents" :key="index">
@@ -70,6 +72,7 @@ import { ElMessageBox } from 'element-plus';
 import { useI18n } from 'vue-i18n';
 import RouteNav from './route-nav.vue';
 import AMenu from './amenu.vue';
+import FamilyBookSwitcher from '/$/ledger/family/book-switcher.vue';
 
 const { router, service, browser } = useHpwtop();
 const { user, app } = useBase();

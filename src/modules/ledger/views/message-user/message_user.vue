@@ -19,13 +19,13 @@
 			<cl-select
 				:options="messageFilterOptions"
 				prop="messageId"
-				:width="180"
+				:width="160"
 				:placeholder="$t('所属消息')"
 			/>
 			<cl-select
 				:options="readStatusOptions"
 				prop="isRead"
-				:width="110"
+				:width="160"
 				:placeholder="$t('阅读状态')"
 			/>
 			<cl-search-key :placeholder="$t('搜索消息标题、用户ID')" />
@@ -168,7 +168,15 @@ const Table = useTable({
 	columns: [
 		{
 			type: 'selection',
-			width: 55
+			width: 55,
+			fixed: 'left'
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center',
+			fixed: 'left'
 		},
 		{
 			prop: 'messageTitle',

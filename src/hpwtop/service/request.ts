@@ -27,7 +27,7 @@ let isRefreshing = false;
 
 // 请求拦截器
 request.interceptors.request.use(
-	(req: any) => {
+	async (req: any) => {
 		const { user } = useBase(); // 获取用户信息
 
 		if (req.url) {
@@ -41,7 +41,7 @@ request.interceptors.request.use(
 		}
 
 		// 在开发环境中打印请求信息
-		if (isDev) {
+		if (isDev && !req.url?.match(/\/ledger\/book\//) && !req.url?.match(/\/base\/open\/(register|registerSmsCode)(?:$|\?)/)) {
 			console.group(req.url);
 			console.log('method:', req.method);
 			console.table('data:', req.method == 'get' ? req.params : req.data);
@@ -52,6 +52,16 @@ request.interceptors.request.use(
 			req.headers = {};
 		}
 
+		// 每次请求携带当前账本，未选择家庭时由后端解析本人的默认个人账本。
+		if (
+			req.url?.match(
+				/\/ledger\/(?!book(?:\/|$)|icon(?:\/|$)|aiPrompt(?:\/|$))/
+			)
+		) {
+			const { useFamilyStore } = await import('/$/ledger/family/store');
+			const books = useFamilyStore();
+			req.headers['X-Ledger-Id'] = books.currentId || books.personalBook?.id || '0';
+		}
 		// 设置请求头中的语言
 		if (req.headers['language'] !== null) {
 			req.headers['language'] = config.i18n.locale;

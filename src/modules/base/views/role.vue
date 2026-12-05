@@ -57,7 +57,7 @@ defineOptions({
 	name: 'sys-role'
 });
 
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useTable, useUpsert, useCrud } from '@cool-vue/crud';
 import { useHpwtop } from '/@/hpwtop';
 import { useI18n } from 'vue-i18n';
@@ -71,10 +71,22 @@ import {
 const { t } = useI18n();
 const { service } = useHpwtop();
 
-const dataScopeOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.roleDataScope, {
+const allDataScopeOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.roleDataScope, {
 	numeric: true,
 	tagTypeMap: LEDGER_TAG_TYPE_MAPS.roleDataScope
 });
+
+// 暂先隐藏 2=部门及子部门数据、3=本部门数据、5=自定义部门数据，仅保留 1=全部数据 与 4=本人数据
+const ENABLED_DATA_SCOPES = new Set([
+	1,
+	// 2, // 部门及子部门数据
+	// 3, // 本部门数据
+	4
+	// 5  // 自定义部门数据
+]);
+const dataScopeOptions = computed(() =>
+	allDataScopeOptions.value.filter(item => ENABLED_DATA_SCOPES.has(Number(item.value)))
+);
 
 // cl-crud
 const Crud = useCrud({ service: service.base.sys.role }, app => {
@@ -187,6 +199,12 @@ const Table = useTable({
 			selectable(row: Eps.BaseSysRoleEntity) {
 				return row.id != 1 && row.label !== 'SUPER_ADMIN';
 			}
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center'
 		},
 		{
 			prop: 'name',

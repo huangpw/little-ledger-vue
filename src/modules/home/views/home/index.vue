@@ -1,35 +1,36 @@
 <template>
 	<el-scrollbar>
-		<div class="home-dashboard">
-			<el-row :gutter="10">
-				<el-col :lg="6" :md="12" :xs="24">
-					<count-user />
-				</el-col>
-				<el-col :lg="6" :md="12" :xs="24">
-					<count-views />
-				</el-col>
-				<el-col :lg="6" :md="12" :xs="24">
-					<count-paid />
-				</el-col>
-				<el-col :lg="6" :md="12" :xs="24">
-					<count-effect />
-				</el-col>
-			</el-row>
+		<div v-loading="loading" class="home-dashboard">
+			<!-- 家庭账本首页（右上角选中家庭账本时自动展示） -->
+			<FamilyHome
+				v-if="isFamilyMode"
+				:data="familyOverview"
+				:month="selectedMonth"
+				:loading="loading"
+				@change-month="onMonthChange"
+				@change-book="onFamilyBookChange"
+				@refresh="loadActiveView"
+			/>
 
-			<el-row :gutter="10">
-				<el-col :lg="24" :xs="24">
-					<tab-chart />
-				</el-col>
-			</el-row>
+			<!-- 个人账本首页（右上角选中个人账本时展示） -->
+			<PersonalHome
+				v-else-if="overview && overview.viewType === 'personal'"
+				:data="overview"
+				:month="selectedMonth"
+				:loading="loading"
+				@change-month="onMonthChange"
+				@refresh="loadActiveView"
+			/>
 
-			<el-row :gutter="10">
-				<el-col :lg="14" :sm="24">
-					<hot-goods />
-				</el-col>
-				<el-col :lg="10" :sm="24">
-					<category-ratio />
-				</el-col>
-			</el-row>
+			<!-- 管理驾驶舱首页 -->
+			<AdminHome
+				v-else-if="overview"
+				:data="overview"
+				:month="selectedMonth"
+				:loading="loading"
+				@change-month="onMonthChange"
+				@refresh="loadActiveView"
+			/>
 		</div>
 	</el-scrollbar>
 </template>
@@ -39,68 +40,74 @@ defineOptions({
 	name: 'home'
 });
 
-import CategoryRatio from './components/category-ratio.vue';
-import CountUser from './components/count-user.vue';
-import CountViews from './components/count-views.vue';
-import CountPaid from './components/count-paid.vue';
-import CountEffect from './components/count-effect.vue';
-import TabChart from './components/tab-chart.vue';
-import HotGoods from './components/hot-goods.vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import dayjs from 'dayjs';
+import { ElMessage } from 'element-plus';
+import {
+	dashboardService,
+	type LedgerDashboardOverview,
+	type LedgerFamilyDashboardOverview
+} from '/$/ledger/service';
+import { useFamilyStore } from '/$/ledger/family/store';
+import AdminHome from './components/AdminHome.vue';
+import PersonalHome from './components/PersonalHome.vue';
+import FamilyHome from './components/FamilyHome.vue';
+
+const familyStore = useFamilyStore();
+
+const loading = ref(false);
+const selectedMonth = ref(dayjs().format('YYYY-MM'));
+
+const overview = ref<LedgerDashboardOverview | null>(null);
+const familyOverview = ref<LedgerFamilyDashboardOverview | null>(null);
+
+// 右上角账本选择器选中了家庭账本（currentId 非空）时自动进入家庭账本首页
+const isFamilyMode = computed(() => Boolean(familyStore.currentId));
+
+async function loadActiveView() {
+	loading.value = true;
+	try {
+		if (isFamilyMode.value) {
+			familyOverview.value = await dashboardService.familyOverview({
+				ledgerId: Number(familyStore.currentId),
+				month: selectedMonth.value
+			});
+		} else {
+			overview.value = await dashboardService.overview({ month: selectedMonth.value });
+		}
+	} catch (error) {
+		ElMessage.error((error as Error).message || '加载首页统计数据失败');
+	} finally {
+		loading.value = false;
+	}
+}
+
+function onMonthChange(val: string) {
+	if (!val) return;
+	selectedMonth.value = val;
+	loadActiveView();
+}
+
+function onFamilyBookChange(ledgerId: number) {
+	familyStore.select(String(ledgerId));
+}
+
+// 监听右上角账本切换器变化，自动切换个人/家庭首页并重新拉取数据
+watch(
+	() => familyStore.currentId,
+	() => {
+		loadActiveView();
+	}
+);
+
+onMounted(() => {
+	loadActiveView();
+});
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .home-dashboard {
+	min-height: 360px;
 	overflow-x: hidden;
-
-	.card {
-		border-radius: 10px;
-		margin-bottom: 10px;
-		border: 1px solid var(--el-border-color-extra-light);
-		background-color: var(--el-bg-color);
-		color: var(--el-text-color-primary);
-		user-select: none;
-
-		&__header {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			padding: 10px 20px;
-			min-height: 50px;
-
-			.label {
-				font-size: 15px;
-			}
-
-			.icon {
-				font-size: 30px;
-				background-color: var(--el-fill-color-light);
-				padding: 5px;
-				border-radius: 6px;
-			}
-		}
-
-		&__container {
-			padding: 0 20px;
-			min-height: 50px;
-
-			.num {
-				font-size: 32px;
-			}
-		}
-
-		&__footer {
-			display: flex;
-			align-items: center;
-			height: 50px;
-			margin: 0 5px;
-			padding: 0 15px;
-			box-sizing: border-box;
-			font-size: 12px;
-
-			.label {
-				margin-right: 10px;
-			}
-		}
-	}
 }
 </style>

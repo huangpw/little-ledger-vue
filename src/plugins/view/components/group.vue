@@ -48,6 +48,7 @@
 									<el-tree
 										:ref="setRefs('tree')"
 										class="tree"
+										node-key="id"
 										highlight-current
 										auto-expand-parent
 										:expand-on-click-node="false"
@@ -287,18 +288,19 @@ function select(data?: ClViewGroup.Item) {
 
 // 编辑
 function edit(item?: ClViewGroup.Item) {
+	const isEdit = item?.id !== undefined && item?.id !== null;
 	Form.value?.open({
-		title: (item ? t('编辑') : t('添加')) + config.label,
+		title: (isEdit ? t('编辑') : t('添加')) + config.label,
 		form: {
 			...item
 		},
 		on: {
 			submit(data, { close, done }) {
-				config.service[item ? 'update' : 'add'](data)
+				config.service[isEdit ? 'update' : 'add'](data)
 					.then(() => {
 						ElMessage.success(t('保存成功'));
 
-						if (item) {
+						if (isEdit && item) {
 							assign(item, data);
 						}
 
@@ -399,14 +401,33 @@ async function refresh(params?: any) {
 		});
 	}
 
+	const findTreeItem = (items: ClViewGroup.Item[], id: any): ClViewGroup.Item | undefined => {
+		for (const node of items || []) {
+			if (node.id === id) return node;
+			const child = findTreeItem(node[tree.props.children], id);
+			if (child) return child;
+		}
+		return undefined;
+	};
+
 	await req
-		.then(() => {
-			const item = selected.value || list.value[0];
+		.then(async () => {
+			const matched =
+				selected.value?.id != null
+					? tree.visible
+						? findTreeItem(list.value, selected.value.id)
+						: list.value.find(e => e.id === selected.value?.id)
+					: undefined;
+			const item = matched || list.value[0];
 
 			if (item) {
 				if (tree.visible) {
-					const node = refs.tree.getNode(item);
-					node.expand();
+					await nextTick();
+					const node = refs.tree?.getNode(item.id ?? item);
+					node?.expand();
+					if (item.id != null) {
+						refs.tree?.setCurrentKey(item.id);
+					}
 				}
 
 				select(item);

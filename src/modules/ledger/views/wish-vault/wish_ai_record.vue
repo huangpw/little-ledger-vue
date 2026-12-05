@@ -90,19 +90,19 @@
 			<cl-select
 				:options="recognizeStatusOptions"
 				prop="recognizeStatus"
-				:width="115"
+				:width="160"
 				:placeholder="$t('识别状态')"
 			/>
 			<cl-select
 				:options="adoptedOptions"
 				prop="isAdopted"
-				:width="110"
+				:width="160"
 				:placeholder="$t('采纳状态')"
 			/>
 			<cl-select
 				:options="categoryOptions"
 				prop="recognizedCategory"
-				:width="120"
+				:width="160"
 				:placeholder="$t('识别分类')"
 			/>
 			<cl-search-key :placeholder="$t('搜索名称、品牌、型号、模型')" />
@@ -120,6 +120,7 @@
 							:preview-src-list="scope.row.imageUrls"
 							:initial-index="idx"
 							preview-teleported
+							hide-on-click-modal
 							fit="cover"
 							class="ai-images__img"
 						/>
@@ -237,15 +238,64 @@
 
 		<!-- 新增、编辑弹窗 -->
 		<cl-upsert ref="Upsert">
-			<!-- 上传图片列表 -->
+			<!-- 底部按钮：AI识物解析（位于取消和保存并采纳之间） -->
+			<template #slot-aiParse>
+				<el-button
+					type="primary"
+					plain
+					:loading="recognizing"
+					@click="handleAiRecognize"
+				>
+					<cl-svg v-if="!recognizing" name="icon-light" class="mr-[5px]" />
+					{{ $t('AI识物解析') }}
+				</el-button>
+			</template>
+
+			<!-- 物品图片上传 + 右侧多图列表（支持预览和删除） -->
 			<template #slot-imageUrls="{ scope }">
-				<cl-upload
-					v-model="scope.imageUrls"
-					multiple
-					:limit="9"
-					:size="72"
-					:text="$t('上传图片')"
-				/>
+				<div class="ai-upload-wrap">
+					<cl-upload
+						:model-value="normalizeImageUrls(scope.imageUrls)"
+						multiple
+						:limit="9"
+						:size="72"
+						:show-file-list="false"
+						:data="{ spaceType: 'AI' }"
+						:text="$t('上传图片')"
+						@update:model-value="val => onImageUrlsChange(val, scope)"
+					/>
+					<div
+						v-if="normalizeImageUrls(scope.imageUrls).length"
+						class="ai-upload-list"
+					>
+						<div
+							v-for="(url, idx) in normalizeImageUrls(scope.imageUrls)"
+							:key="`${url}-${idx}`"
+							class="ai-upload-item"
+						>
+							<el-image
+								:src="url"
+								:preview-src-list="normalizeImageUrls(scope.imageUrls)"
+								:initial-index="idx"
+								fit="cover"
+								preview-teleported
+							hide-on-click-modal
+								class="ai-upload-item__img"
+							/>
+							<button
+								type="button"
+								class="ai-upload-item__remove"
+								:title="$t('删除图片')"
+								@click.stop="removeImageUrl(scope, idx)"
+							>
+								×
+							</button>
+						</div>
+					</div>
+					<div v-else class="ai-upload-empty">
+						{{ $t('支持上传多张物品图片（最多 9 张），上传后点击底部「AI识物解析」综合识别') }}
+					</div>
+				</div>
 			</template>
 		</cl-upsert>
 	</cl-crud>
@@ -277,6 +327,7 @@ import {
 } from '../../service';
 
 const { t } = useI18n();
+const recognizing = ref(false);
 
 const activeStatusTab = ref<string>('all');
 const summary = ref<LedgerWishAiRecordSummary>({
@@ -367,14 +418,91 @@ function onTabChange() {
 	});
 }
 
+function normalizeImageUrls(val: unknown): string[] {
+	if (Array.isArray(val)) {
+		return val.map(item => String(item || '').trim()).filter(Boolean);
+	}
+	if (typeof val === 'string' && val.trim()) {
+		return val
+			.split(',')
+			.map(item => item.trim())
+			.filter(Boolean);
+	}
+	return [];
+}
+
+function onImageUrlsChange(val: unknown, scope: LedgerWishAiRecordItem) {
+	const list = normalizeImageUrls(val);
+	scope.imageUrls = list.slice(0, 9);
+	scope.imageCount = scope.imageUrls.length;
+}
+
+function removeImageUrl(scope: LedgerWishAiRecordItem, idx: number) {
+	const list = [...normalizeImageUrls(scope.imageUrls)];
+	list.splice(idx, 1);
+	scope.imageUrls = list;
+	scope.imageCount = list.length;
+}
+
+async function handleAiRecognize() {
+	const form = Upsert.value?.form;
+	if (!form) return;
+	const urls = normalizeImageUrls(form.imageUrls);
+	if (!urls.length) {
+		ElMessage.warning(t('请先上传至少一张物品图片'));
+		return;
+	}
+	recognizing.value = true;
+	try {
+		const res = await wishAiRecordService.recognize({
+			id: form.id || undefined,
+			imageUrls: urls,
+			ledgerId: form.ledgerId ?? 0,
+			modelName: form.modelName?.trim() || undefined
+		});
+		if (res.id) {
+			form.id = res.id;
+		}
+		form.imageUrls = normalizeImageUrls(res.imageUrls?.length ? res.imageUrls : urls);
+		form.imageCount = form.imageUrls.length;
+		form.recognizedName = res.recognizedName ?? form.recognizedName ?? '';
+		form.recognizedAmount = res.recognizedAmount ?? form.recognizedAmount ?? null;
+		form.currencyCode = res.currencyCode || form.currencyCode || 'CNY';
+		form.recognizedCategory = res.recognizedCategory ?? form.recognizedCategory ?? '';
+		form.brand = res.brand ?? form.brand ?? '';
+		form.modelSpec = res.modelSpec ?? form.modelSpec ?? '';
+		form.recognizedTags = Array.isArray(res.recognizedTags) ? res.recognizedTags : [];
+		form.recognizedRemark = res.recognizedRemark ?? form.recognizedRemark ?? '';
+		form.confidence = res.confidence ?? null;
+		form.recognizeStatus = res.recognizeStatus ?? 1;
+		form.modelName = res.modelName || form.modelName || '';
+		form.costMs = res.costMs ?? null;
+		form.totalTokens = res.totalTokens ?? null;
+		form.errorMsg = res.errorMsg ?? '';
+		form.rawResponse = res.rawResponse ?? {};
+		form.rawResponseText = JSON.stringify(res.rawResponse ?? {}, null, 2);
+
+		Crud.value?.refresh();
+		if (res.recognizeStatus === 2) {
+			ElMessage.warning(res.errorMsg || t('AI识物解析失败，已记录失败日志'));
+		} else {
+			ElMessage.success(t('AI识物解析完成，已自动填充表单并保存记录'));
+		}
+	} catch (error) {
+		ElMessage.error((error as Error).message || t('AI识物解析失败'));
+	} finally {
+		recognizing.value = false;
+	}
+}
+
 // cl-crud
 const Crud = useCrud(
 	{
 		service: wishAiRecordService,
 		dict: {
 			label: {
-				add: t('新增'),
-				update: t('编辑')
+				add: t('新增AI识物'),
+				update: t('编辑AI识物')
 			}
 		},
 		onRefresh(params, { next }) {
@@ -398,7 +526,15 @@ const Table = useTable({
 	columns: [
 		{
 			type: 'selection',
-			width: 55
+			width: 55,
+			fixed: 'left'
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center',
+			fixed: 'left'
 		},
 		{
 			prop: 'imageUrls',
@@ -463,11 +599,15 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '860px',
+		width: '50%',
 		draggable: true
 	},
 	props: {
 		labelWidth: '110px'
+	},
+	op: {
+		saveButtonText: t('保存并采纳'),
+		buttons: ['close', 'slot-aiParse', 'save']
 	},
 	items: [
 		{
@@ -610,6 +750,7 @@ const Upsert = useUpsert({
 		{
 			prop: 'modelName',
 			label: t('视觉模型'),
+			value: 'deepseek-flash',
 			span: 12,
 			component: {
 				name: 'el-input',
@@ -653,6 +794,7 @@ const Upsert = useUpsert({
 			value: false,
 			span: 12,
 			flex: false,
+			hidden: true,
 			component: {
 				name: 'el-switch'
 			}
@@ -661,6 +803,7 @@ const Upsert = useUpsert({
 			prop: 'wishId',
 			label: t('关联心愿'),
 			span: 12,
+			hidden: true,
 			component: {
 				name: 'el-select',
 				options: wishOptions,
@@ -737,7 +880,7 @@ const Upsert = useUpsert({
 				: '{}';
 	},
 
-	onSubmit(data, { next, done }) {
+	async onSubmit(data, { next, close, done }) {
 		let rawResponse: Record<string, any> = {};
 		if (data.rawResponseText && data.rawResponseText.trim()) {
 			try {
@@ -786,6 +929,22 @@ const Upsert = useUpsert({
 
 		if (Upsert.value?.mode === 'update') {
 			payload.id = data.id;
+			next(payload);
+			return;
+		}
+
+		if (data.id) {
+			payload.id = data.id;
+			try {
+				await wishAiRecordService.update(payload);
+				ElMessage.success(t('保存成功'));
+				close();
+				Crud.value?.refresh();
+			} catch (error) {
+				ElMessage.error((error as Error).message || t('保存失败'));
+				done();
+			}
+			return;
 		}
 
 		next(payload);
@@ -907,5 +1066,69 @@ onMounted(() => {
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+}
+
+.ai-upload-wrap {
+	display: flex;
+	align-items: flex-start;
+	flex-wrap: wrap;
+	gap: 10px;
+	width: 100%;
+}
+
+.ai-upload-list {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	flex: 1;
+	min-width: 0;
+}
+
+.ai-upload-item {
+	position: relative;
+	width: 72px;
+	height: 72px;
+	border-radius: 6px;
+	overflow: hidden;
+	border: 1px solid var(--el-border-color-lighter);
+	background-color: var(--el-fill-color-lighter);
+
+	&__img {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+
+	&__remove {
+		position: absolute;
+		top: 2px;
+		right: 2px;
+		width: 18px;
+		height: 18px;
+		border: 0;
+		border-radius: 50%;
+		background-color: rgba(0, 0, 0, 0.58);
+		color: #fff;
+		font-size: 13px;
+		line-height: 18px;
+		text-align: center;
+		cursor: pointer;
+		padding: 0;
+		transition: background-color 0.15s ease;
+
+		&:hover {
+			background-color: var(--el-color-danger);
+		}
+	}
+}
+
+.ai-upload-empty {
+	flex: 1;
+	min-height: 72px;
+	display: flex;
+	align-items: center;
+	font-size: 12px;
+	color: var(--el-text-color-secondary);
 }
 </style>

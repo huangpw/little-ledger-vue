@@ -19,19 +19,19 @@
 			<cl-select
 				:options="msgTypeOptions"
 				prop="msgType"
-				:width="115"
+				:width="160"
 				:placeholder="$t('消息类型')"
 			/>
 			<cl-select
 				:options="targetScopeOptions"
 				prop="targetScope"
-				:width="115"
+				:width="160"
 				:placeholder="$t('发送范围')"
 			/>
 			<cl-select
 				:options="publishStatusOptions"
 				prop="publishStatus"
-				:width="110"
+				:width="160"
 				:placeholder="$t('发布状态')"
 			/>
 			<cl-search-key :placeholder="$t('搜索标题、正文、跳转路径')" />
@@ -281,7 +281,15 @@ const Table = useTable({
 	columns: [
 		{
 			type: 'selection',
-			width: 55
+			width: 55,
+			fixed: 'left'
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center',
+			fixed: 'left'
 		},
 		{
 			prop: 'title',
@@ -343,7 +351,7 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '820px',
+		width: '50%',
 		draggable: true
 	},
 	props: {

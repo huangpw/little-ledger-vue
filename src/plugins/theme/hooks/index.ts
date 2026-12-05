@@ -36,12 +36,16 @@ export const useTheme = defineStore('theme', () => {
 		return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
 	}
 
-	// 与 Tauri 桌面端原生窗口同步浅色/深色主题
-	function syncTauriWindowTheme(dark: boolean) {
+	// 与 Tauri 桌面端原生窗口同步主题（auto 时传 null 恢复窗口跟随系统，避免锁死 NSWindow 外观）
+	function syncTauriWindowTheme(targetMode: 'auto' | 'light' | 'dark'): Promise<void> {
 		const tauri = (window as any).__TAURI__;
-		if (tauri?.core?.invoke) {
-			tauri.core.invoke('set_window_theme', { theme: dark ? 'dark' : 'light' }).catch(() => {});
+		if (!tauri?.core?.invoke) {
+			return Promise.resolve();
 		}
+		const payloadTheme = targetMode === 'auto' ? null : targetMode;
+		return tauri.core
+			.invoke('set_window_theme', { theme: payloadTheme })
+			.catch(() => {});
 	}
 
 	// 设置主题
@@ -61,8 +65,9 @@ export const useTheme = defineStore('theme', () => {
 				dark = getSystemDark();
 				const tauri = (window as any).__TAURI__;
 				if (tauri?.core?.invoke) {
-					tauri.core
-						.invoke('get_system_theme')
+					// 先解除原生窗口固定主题（传 null 恢复跟随系统），再读取当前真实系统主题
+					syncTauriWindowTheme('auto')
+						.then(() => tauri.core.invoke('get_system_theme'))
 						.then((sysMode: string) => {
 							if (theme.mode === 'auto') {
 								setTheme({ color: theme.color, dark: sysMode === 'dark' }, false);
@@ -81,7 +86,9 @@ export const useTheme = defineStore('theme', () => {
 			theme.dark = dark;
 			cachedTheme.dark = dark;
 			if (syncNative) {
-				syncTauriWindowTheme(dark);
+				const effectiveMode: 'auto' | 'light' | 'dark' =
+					theme.mode === 'auto' ? 'auto' : dark ? 'dark' : 'light';
+				syncTauriWindowTheme(effectiveMode);
 			}
 		}
 
@@ -220,11 +227,15 @@ export const useTheme = defineStore('theme', () => {
 			return;
 		}
 
-		tauri.core
-			.invoke('get_system_theme')
-			.then((mode: string) => applySystemMode(mode))
+		const initialMode: 'auto' | 'light' | 'dark' = theme.mode || 'auto';
+		syncTauriWindowTheme(initialMode)
+			.then(() => {
+				if ((theme.mode || 'auto') === 'auto') {
+					return tauri.core.invoke('get_system_theme').then((mode: string) => applySystemMode(mode));
+				}
+			})
 			.catch((err: unknown) => {
-				console.warn('[Tauri Theme] get_system_theme failed:', err);
+				console.warn('[Tauri Theme] sync/get_system_theme failed:', err);
 			});
 
 		if (tauri.event?.listen) {

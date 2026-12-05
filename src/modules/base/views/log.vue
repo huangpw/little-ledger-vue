@@ -68,7 +68,7 @@ const Table = useTable({
 	columns: [
 		{
 			type: 'index',
-			label: '#',
+			label: t('序号'),
 			width: 60
 		},
 		{

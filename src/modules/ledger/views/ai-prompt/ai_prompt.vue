@@ -133,7 +133,7 @@ import {
 
 const { t } = useI18n();
 
-const BUILTIN_PROMPT_CODES = new Set(['bill_ocr', 'wish_item_recognize']);
+const BUILTIN_PROMPT_CODES = new Set(['bill_ocr', 'wish_item_recognize', 'wish_link_parse']);
 const activeTab = ref<string>('all');
 const summary = ref<LedgerAiPromptSummary>({
 	totalCount: 0,
@@ -197,7 +197,15 @@ const Table = useTable({
 			width: 55,
 			selectable(row: LedgerAiPromptItem) {
 				return !BUILTIN_PROMPT_CODES.has(row.promptCode || '');
-			}
+			},
+			fixed: 'left'
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center',
+			fixed: 'left'
 		},
 		{
 			prop: 'promptName',
@@ -252,7 +260,7 @@ const Table = useTable({
 		{
 			type: 'op',
 			width: 160,
-			buttons({ scope }) {
+			buttons({ scope }: { scope: any }) {
 				return BUILTIN_PROMPT_CODES.has(scope.row.promptCode || '')
 					? ['edit']
 					: ['edit', 'delete'];

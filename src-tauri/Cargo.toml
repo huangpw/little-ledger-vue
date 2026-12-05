@@ -1,7 +1,7 @@
 [package]
-name = "app"
+name = "little-ledger"
 version = "0.1.0"
-description = "A Tauri App"
+description = "拾账记"
 authors = ["you"]
 license = ""
 repository = ""

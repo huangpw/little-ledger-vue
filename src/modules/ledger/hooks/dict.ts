@@ -21,7 +21,9 @@ export const LEDGER_DICT_KEYS = {
 	msgJumpType: 'msg_jump_type',
 	msgPublishStatus: 'msg_publish_status',
 	wishCategory: 'wish_category',
+	wishTag: 'wish_tag',
 	wishStatus: 'wish_status',
+	shopPlatform: 'shop_platform',
 	wishPriorityLevel: 'wish_priority_level',
 	wishSourceType: 'wish_source_type',
 	wishPlanMode: 'wish_plan_mode',
@@ -29,7 +31,8 @@ export const LEDGER_DICT_KEYS = {
 	wishVaultSourceType: 'wish_vault_source_type',
 	wishAiStatus: 'wish_ai_status',
 	includeInTotal: 'include_in_total',
-	roleDataScope: 'role_data_scope'
+	roleDataScope: 'role_data_scope',
+	ledgerBookType: 'ledger_book_type'
 } as const;
 
 export const LEDGER_TAG_TYPE_MAPS = {
@@ -123,6 +126,10 @@ export const LEDGER_TAG_TYPE_MAPS = {
 		'5': 'success',
 		'6': 'info'
 	},
+	wishLinkStatus: {
+		'1': 'success',
+		'0': 'info'
+	},
 	wishPriorityLevel: {
 		'1': 'danger',
 		'2': 'primary',
@@ -158,10 +165,14 @@ export const LEDGER_TAG_TYPE_MAPS = {
 	},
 	roleDataScope: {
 		'1': 'danger',
-		'2': 'primary',
-		'3': 'success',
-		'4': 'info',
-		'5': 'warning'
+		// '2': 'primary', // 部门及子部门数据（暂先注释）
+		// '3': 'success', // 本部门数据（暂先注释）
+		'4': 'info'
+		// '5': 'warning'  // 自定义部门数据（暂先注释）
+	},
+	ledgerBookType: {
+		personal: 'info',
+		family: 'primary'
 	}
 } as const;
 
@@ -207,5 +218,9 @@ export function useLedgerDictOptions(
 
 export async function refreshLedgerDict(keys: string[]) {
 	const { dict } = useDict();
-	await dict.refresh(keys);
+	try {
+		await dict.refresh(keys);
+	} catch {
+		// 忽略字典刷新异常，避免阻塞业务页面初始化
+	}
 }

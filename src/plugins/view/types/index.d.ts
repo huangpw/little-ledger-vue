@@ -9,6 +9,7 @@ declare namespace ClViewGroup {
 	type M<T> = T & Item;
 
 	interface Ref<T = Item> {
+		list: M<T>[];
 		selected: M<T> | undefined;
 		isExpand: boolean;
 		select(data?: any): void;
@@ -44,6 +45,7 @@ declare namespace ClViewGroup {
 			[key: string]: any;
 		};
 		tree: {
+			visible?: boolean;
 			lazy?: boolean;
 			props?: {
 				label?: string | ((node: Node, data: any) => string);

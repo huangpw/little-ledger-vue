@@ -101,19 +101,19 @@
 			<cl-select
 				:options="wishFilterOptions"
 				prop="wishId"
-				:width="155"
+				:width="160"
 				:placeholder="$t('关联心愿')"
 			/>
 			<cl-select
 				:options="directionOptions"
 				prop="direction"
-				:width="110"
+				:width="160"
 				:placeholder="$t('流向')"
 			/>
 			<cl-select
 				:options="sourceTypeOptions"
 				prop="sourceType"
-				:width="135"
+				:width="160"
 				:placeholder="$t('资金来源')"
 			/>
 			<cl-search-key :placeholder="$t('搜索心愿名称、便签')" />
@@ -402,7 +402,15 @@ const Table = useTable({
 	columns: [
 		{
 			type: 'selection',
-			width: 55
+			width: 55,
+			fixed: 'left'
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center',
+			fixed: 'left'
 		},
 		{
 			prop: 'wishName',
@@ -473,7 +481,7 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '760px',
+		width: '50%',
 		draggable: true
 	},
 	props: {

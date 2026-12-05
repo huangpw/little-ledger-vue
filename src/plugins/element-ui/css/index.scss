@@ -164,6 +164,11 @@ $border-radius: () !default;
 	}
 }
 
+// 统一所有列表页搜索区域关键字输入框宽度为 160px
+.cl-search-key .el-input {
+	width: 160px;
+}
+
 // CRUD 的关键字搜索按钮没有内置图标。
 .cl-search-key__wrap > .el-button {
 	&:not(:has(.el-icon, .cl-svg))::before {
@@ -171,20 +176,20 @@ $border-radius: () !default;
 	}
 }
 
-// CRUD 表单底部的内置取消、保存按钮没有提供图标属性。
-.cl-form__footer {
-	.el-button:not(.el-button--success):not(:has(.el-icon, .cl-svg))::before {
-		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='m9 9 6 6m0-6-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
-	}
-
-	.el-button--success:not(:has(.el-icon, .cl-svg))::before {
-		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h10l4 4v14H5V3zm10 0v4h4M8 14l2.5 2.5L16 11' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-	}
-}
-
+// 统一所有表单/弹窗底部的取消、保存/确认按钮图标（覆盖 cl-form、el-dialog、cl-dialog 及消息框）
+.cl-form__footer,
+.el-dialog__footer,
+.cl-dialog__footer,
 .el-message-box__btns {
-	.el-button:not(.el-button--primary):not(:has(.el-icon, .cl-svg))::before {
+	// 取消按钮：圆形关闭图标
+	.el-button:not(.el-button--success):not(.el-button--primary):not(.el-button--danger):not(:has(.el-icon, .cl-svg))::before {
 		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='m9 9 6 6m0-6-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+	}
+
+	// 保存 / 确定按钮：保存勾选图标
+	.el-button--success:not(:has(.el-icon, .cl-svg))::before,
+	.el-button--primary:not(:has(.el-icon, .cl-svg))::before {
+		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3h11l3 3v15H5V3zm3 0v5h7V3M8 15l2.5 2.5L16 12' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 	}
 }
 

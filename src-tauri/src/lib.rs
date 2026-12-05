@@ -47,6 +47,7 @@ pub fn run() {
       if let Some(window) = app.get_webview_window("main") {
         let current = window.theme().unwrap_or(Theme::Light);
         let _ = window.set_background_color(Some(bg_color_for_theme(&current)));
+        let _ = window.maximize();
       }
       if cfg!(debug_assertions) {
         app.handle().plugin(

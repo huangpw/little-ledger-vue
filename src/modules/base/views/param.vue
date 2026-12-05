@@ -17,7 +17,7 @@
 			<cl-select
 				:options="options.dataType"
 				prop="dataType"
-				:width="120"
+				:width="160"
 				:placeholder="$t('数据类型')"
 			/>
 			<cl-search-key :placeholder="$t('搜索名称、keyName')" />
@@ -81,6 +81,12 @@ const Table = useTable({
 		{
 			type: 'selection',
 			width: 60
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center'
 		},
 		{
 			label: t('名称'),

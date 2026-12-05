@@ -9,7 +9,7 @@
 				</cl-refresh-btn>
 				<!-- 状态 -->
 				<cl-filter :label="$t('状态')">
-					<cl-select :options="options.status" prop="status" :width="120" />
+					<cl-select :options="options.status" prop="status" :width="160" />
 				</cl-filter>
 			</cl-row>
 
@@ -67,7 +67,7 @@ const Table = useTable({
 	autoHeight: false,
 	columns: [
 		{
-			label: '#',
+			label: t('序号'),
 			type: 'index'
 		},
 		{

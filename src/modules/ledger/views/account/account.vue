@@ -17,13 +17,13 @@
 			<cl-select
 				:options="parentCategoryOptions"
 				prop="parentTypeId"
-				:width="140"
+				:width="160"
 				:placeholder="$t('账户大类')"
 			/>
 			<cl-select
 				:options="statusOptions"
 				prop="status"
-				:width="110"
+				:width="160"
 				:placeholder="$t('状态')"
 			/>
 			<cl-search-key :placeholder="$t('搜索名称、机构、副标题')" />
@@ -284,6 +284,7 @@ defineOptions({
 	name: 'ledger-account'
 });
 
+import { useFamilyStore } from '../../family/store';
 import { onMounted, ref } from 'vue';
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import dayjs from 'dayjs';
@@ -462,7 +463,15 @@ const Table = useTable({
 	columns: [
 		{
 			type: 'selection',
-			width: 55
+			width: 55,
+			fixed: 'left'
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center',
+			fixed: 'left'
 		},
 		{
 			prop: 'accountName',
@@ -543,7 +552,7 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '880px',
+		width: '50%',
 		draggable: true,
 		class: 'account-upsert-dialog'
 	},
@@ -892,7 +901,7 @@ const Upsert = useUpsert({
 		await Promise.all([loadDictOptions(), loadTypeTree()]);
 		const form = Upsert.value?.form;
 		if (Upsert.value?.mode === 'add' && form) {
-			form.ledgerId = 1;
+			form.ledgerId = useFamilyStore().currentId || useFamilyStore().personalBook?.id;
 			if (user.info?.id) {
 				form.userId = user.info.id;
 			}
@@ -902,7 +911,9 @@ const Upsert = useUpsert({
 	onSubmit(data, { next }) {
 		const currentUserId = user.info?.id;
 		const payload: LedgerAccountItem = {
-			ledgerId: 1,
+			ledgerId:
+				Number(useFamilyStore().currentId || useFamilyStore().personalBook?.id) ||
+				undefined,
 			accountTypeId: data.accountTypeId,
 			accountName: data.accountName?.trim(),
 			institutionName: data.institutionName ?? '',

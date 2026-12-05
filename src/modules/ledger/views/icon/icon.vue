@@ -17,25 +17,25 @@
 			<cl-select
 				:options="sceneOptions"
 				prop="scene"
-				:width="110"
+				:width="160"
 				:placeholder="$t('适用场景')"
 			/>
 			<cl-select
 				:options="groupOptions"
 				prop="groupName"
-				:width="120"
+				:width="160"
 				:placeholder="$t('分组标签')"
 			/>
 			<cl-select
 				:options="iconTypeOptions"
 				prop="iconType"
-				:width="110"
+				:width="160"
 				:placeholder="$t('图标类型')"
 			/>
 			<cl-select
 				:options="statusOptions"
 				prop="status"
-				:width="100"
+				:width="160"
 				:placeholder="$t('状态')"
 			/>
 			<cl-search-key :placeholder="$t('搜索名称、标识、分组')" />
@@ -61,6 +61,7 @@
 								:src="scope.row.iconCode"
 								:preview-src-list="[scope.row.iconCode]"
 								preview-teleported
+							hide-on-click-modal
 								fit="contain"
 								class="icon-preview__img"
 							/>
@@ -238,6 +239,12 @@ const Table = useTable({
 		{
 			type: 'selection',
 			width: 55
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center'
 		},
 		{
 			prop: 'preview',

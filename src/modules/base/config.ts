@@ -20,10 +20,15 @@ export default (): ModuleConfig => {
 				'/base/comm/upload',
 				'/base/comm/uploadMode'
 			],
-			token: ['/login', '/401', '/403', '/404', '/500', '/502']
+			token: ['/login', '/register', '/401', '/403', '/404', '/500', '/502']
 		},
 		components: Object.values(import.meta.glob('./components/**/*.{vue,tsx}')),
 		views: [
+            {
+                path: '/sys/send-record',
+                meta: { label: t('发送记录') },
+                component: () => import('./views/send-record.vue')
+            },
 			{
 				path: '/my/info',
 				meta: {
@@ -36,6 +41,10 @@ export default (): ModuleConfig => {
 			{
 				path: '/login',
 				component: () => import('./pages/login/index.vue')
+			},
+			{
+				path: '/register',
+				component: () => import('./pages/register/index.vue')
 			},
 			...['401', '403', '404', '500', '502'].map(code => {
 				return {

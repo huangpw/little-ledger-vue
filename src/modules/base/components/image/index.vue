@@ -15,6 +15,7 @@
 				width: style.w
 			}"
 			preview-teleported
+							hide-on-click-modal
 		>
 			<template #error>
 				<div class="cl-image__slot">

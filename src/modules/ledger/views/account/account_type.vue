@@ -20,13 +20,13 @@
 			<cl-select
 				:options="accountNatureOptions"
 				prop="accountNature"
-				:width="120"
+				:width="160"
 				:placeholder="$t('账户性质')"
 			/>
 			<cl-select
 				:options="statusOptions"
 				prop="status"
-				:width="110"
+				:width="160"
 				:placeholder="$t('状态')"
 			/>
 			<cl-search-key :placeholder="$t('搜索名称、编码、副标题')" />
@@ -87,6 +87,11 @@
 							</div>
 						</div>
 					</div>
+				</template>
+
+				<!-- 所属用户 -->
+				<template #column-userName="{ scope }">
+					<span>{{ scope.row.userName || (scope.row.userId === 0 ? $t('系统预设') : scope.row.userId || '-') }}</span>
 				</template>
 
 				<!-- 账户属性标签 -->
@@ -212,6 +217,7 @@ import {
 	type LedgerIconItem
 } from '../../service';
 import IconLibraryPicker from '../../components/icon-library-picker.vue';
+import { familyService } from '../../family/service';
 
 const { t } = useI18n();
 
@@ -227,6 +233,28 @@ const statusOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.status, {
 	numeric: true,
 	tagTypeMap: LEDGER_TAG_TYPE_MAPS.status
 });
+
+const presetBookOptions = ref<{ label: string; value: number; bookType?: string }[]>([]);
+const defaultPresetBookId = ref<number>(1);
+
+async function loadPresetBooks() {
+	try {
+		const rows = await familyService.presets();
+		const list = (rows || []).map(row => ({
+			label: row.name,
+			value: Number(row.id),
+			bookType: row.book_type
+		}));
+		presetBookOptions.value = list;
+		const personal =
+			list.find(item => item.bookType === 'personal' || item.label === '个人账本') || list[0];
+		if (personal) {
+			defaultPresetBookId.value = personal.value;
+		}
+	} catch {
+		// 保持现有选项
+	}
+}
 
 async function loadDictOptions() {
 	await refreshLedgerDict([
@@ -434,6 +462,12 @@ const Table = useTable({
 			dict: levelOptions
 		},
 		{
+			prop: 'userName',
+			label: t('所属用户'),
+			minWidth: 110,
+			showOverflowTooltip: true
+		},
+		{
 			prop: 'accountNature',
 			label: t('账户性质'),
 			width: 100,
@@ -507,7 +541,7 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '890px',
+		width: '50%',
 		draggable: true,
 		class: 'account-type-upsert-dialog'
 	},
@@ -555,6 +589,21 @@ const Upsert = useUpsert({
 				options: accountNatureOptions,
 				props: {
 					placeholder: t('请选择账户性质'),
+					class: 'w-full'
+				}
+			}
+		},
+		{
+			prop: 'ledgerId',
+			label: t('账本预设'),
+			value: 1,
+			span: 12,
+			required: true,
+			component: {
+				name: 'el-select',
+				options: presetBookOptions,
+				props: {
+					placeholder: t('请选择预设账本'),
 					class: 'w-full'
 				}
 			}
@@ -727,16 +776,24 @@ const Upsert = useUpsert({
 		}
 		await Promise.all([
 			loadDictOptions(),
+			loadPresetBooks(),
 			loadParentTree(Upsert.value?.mode === 'update' ? Upsert.value?.form?.id : undefined)
 		]);
+		if (Upsert.value?.mode === 'add') {
+			Upsert.value?.setForm('ledgerId', defaultPresetBookId.value);
+		}
 	},
 
 	async onOpened(data) {
+		if (!data?.ledgerId || Number(data.ledgerId) <= 0) {
+			Upsert.value?.setForm('ledgerId', defaultPresetBookId.value);
+		}
 		await loadParentTree(Upsert.value?.mode === 'update' ? data?.id : undefined);
 	},
 
 	onSubmit(data, { next }) {
-		const payload: AccountTypeItem = {
+		const payload: AccountTypeItem & { ledgerId?: number } = {
+			ledgerId: data.ledgerId ?? defaultPresetBookId.value,
 			parentId: data.parentId ?? 0,
 			typeCode: data.typeCode?.trim(),
 			typeName: data.typeName?.trim(),
@@ -792,6 +849,10 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+:deep(.cl-search-key .el-input) {
+	width: 160px;
+}
+
 :deep(.el-table__indent) {
 	display: none !important;
 }

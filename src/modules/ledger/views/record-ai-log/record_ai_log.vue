@@ -19,13 +19,13 @@
 			<cl-select
 				:options="directionOptions"
 				prop="direction"
-				:width="105"
+				:width="160"
 				:placeholder="$t('收支方向')"
 			/>
 			<cl-select
 				:options="accountFilterOptions"
 				prop="matchedAccountId"
-				:width="145"
+				:width="160"
 				:placeholder="$t('匹配账户')"
 			/>
 			<cl-search-key :placeholder="$t('搜索商家、分类、账户、备注、模型')" />
@@ -40,6 +40,7 @@
 						:src="scope.row.imageUrl"
 						:preview-src-list="[scope.row.imageUrl]"
 						preview-teleported
+							hide-on-click-modal
 						fit="cover"
 						class="rec-ai-img"
 					/>
@@ -198,13 +199,16 @@
 
 		<!-- 新增、编辑弹窗 -->
 		<cl-upsert ref="Upsert">
-			<template #slot-saveDraft>
+			<template #slot-aiParse>
 				<el-button
-					:loading="savingMode === 'draft'"
-					:disabled="recognizing || savingMode !== null || adoptingId !== null"
-					@click="Upsert?.submit()"
+					type="primary"
+					plain
+					:loading="recognizing"
+					:disabled="savingMode !== null || adoptingId !== null"
+					@click="handleAiRecognize"
 				>
-					{{ $t('保存草稿') }}
+					<cl-svg v-if="!recognizing" name="icon-light" class="mr-[5px]" />
+					{{ $t('AI识图解析') }}
 				</el-button>
 			</template>
 			<template #slot-saveAndSync>
@@ -218,7 +222,7 @@
 					{{ $t('保存并同步记账') }}
 				</el-button>
 			</template>
-			<!-- 小票截图上传（仅限单张，归类至 space_type = AI，上传后自动调用 AI 识别） -->
+			<!-- 小票截图上传（仅限单张，归类至 space_type = AI，上传后需点击「AI识图解析」触发识别） -->
 			<template #slot-imageUrl="{ scope }">
 				<div class="upload-field">
 					<cl-upload
@@ -360,16 +364,23 @@ function formatDateTime(value?: string | null) {
 	return d.isValid() ? d.format('YYYY-MM-DD HH:mm') : value;
 }
 
-async function onImageUploadChange(value: string | string[], scope: any) {
+function onImageUploadChange(value: string | string[], scope: any) {
 	const url = Array.isArray(value) ? value[0] || '' : value || '';
-	const prevUrl = scope.imageUrl || '';
 	scope.imageUrl = url;
-	if (!url || url === prevUrl || recognizing.value) {
+}
+
+async function handleAiRecognize() {
+	const scope = Upsert.value?.form;
+	if (!scope || recognizing.value) return;
+	const url = String(scope.imageUrl || '').trim();
+	if (!url) {
+		ElMessage.warning(t('请先上传小票或账单图片'));
 		return;
 	}
 	recognizing.value = true;
 	try {
 		const res = await recordAiLogService.recognize({
+			id: scope.id || autoSavedLogId.value || undefined,
 			imageUrl: url,
 			ledgerId: scope.ledgerId ?? 0
 		});
@@ -406,13 +417,13 @@ async function onImageUploadChange(value: string | string[], scope: any) {
 
 			Crud.value?.refresh();
 			if (res.recognizeStatus === 1) {
-				ElMessage.success(t('AI 识别完成，已自动填充表单并保存记录'));
+				ElMessage.success(t('AI识图解析完成，已自动填充表单并保存记录'));
 			} else {
-				ElMessage.warning(res.errorMsg || t('AI 识别失败，已记录失败日志'));
+				ElMessage.warning(res.errorMsg || t('AI识图解析失败，已记录失败日志'));
 			}
 		}
 	} catch (error) {
-		ElMessage.error((error as Error).message || t('AI 识别请求失败'));
+		ElMessage.error((error as Error).message || t('AI识图解析请求失败'));
 	} finally {
 		recognizing.value = false;
 	}
@@ -461,8 +472,8 @@ const Crud = useCrud(
 		service: recordAiLogService,
 		dict: {
 			label: {
-				add: t('新增'),
-				update: t('编辑')
+				add: t('新增AI识图记账'),
+				update: t('编辑AI识图记账')
 			}
 		}
 	},
@@ -476,7 +487,15 @@ const Table = useTable({
 	columns: [
 		{
 			type: 'selection',
-			width: 55
+			width: 55,
+			fixed: 'left'
+		},
+		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center',
+			fixed: 'left'
 		},
 		{
 			prop: 'imageUrl',
@@ -585,15 +604,14 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '860px',
+		width: '50%',
 		draggable: true
 	},
 	props: {
 		labelWidth: '110px'
 	},
 	op: {
-		saveButtonText: t('保存草稿'),
-		buttons: ['close', 'slot-saveDraft', 'slot-saveAndSync']
+		buttons: ['close', 'slot-aiParse', 'slot-saveAndSync']
 	},
 	items: [
 		{

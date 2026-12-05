@@ -107,6 +107,12 @@ const Table = useTable({
 			width: 60
 		},
 		{
+			type: 'index',
+			label: t('序号'),
+			width: 60,
+			align: 'center'
+		},
+		{
 			label: t('昵称'),
 			prop: 'nickName',
 			minWidth: 150

@@ -324,7 +324,7 @@ const Table = useTable({
 // cl-upsert
 const Upsert = useUpsert({
 	dialog: {
-		width: '800px',
+		width: '50%',
 		draggable: true
 	},
 	onOpen() {
