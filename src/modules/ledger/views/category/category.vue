@@ -89,6 +89,11 @@
 					</div>
 				</template>
 
+				<!-- 所属用户 -->
+				<template #column-userName="{ scope }">
+					<span>{{ scope.row.userName || (scope.row.userId === 0 ? $t('系统预设') : scope.row.userId || '-') }}</span>
+				</template>
+
 				<!-- 月度预算 -->
 				<template #column-monthlyBudget="{ scope }">
 					<div
@@ -463,6 +468,12 @@ const Table = useTable({
 			prop: 'categoryCode',
 			label: t('分类编码'),
 			minWidth: 150,
+			showOverflowTooltip: true
+		},
+		{
+			prop: 'userName',
+			label: t('所属用户'),
+			minWidth: 110,
 			showOverflowTooltip: true
 		},
 		{

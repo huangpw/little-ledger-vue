@@ -69,6 +69,7 @@ export interface LedgerAccountItem {
 export interface LedgerCategoryItem {
 	id?: number;
 	userId?: number;
+	userName?: string;
 	ledgerId?: number;
 	parentId?: number;
 	ancestors?: string;
