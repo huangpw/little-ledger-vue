@@ -2,27 +2,33 @@
 	<div class="app-shell" :class="{ 'is-tauri': isTauri }">
 		<header v-if="isTauri" class="tauri-titlebar" data-tauri-drag-region>
 			<div class="tauri-titlebar__brand" data-tauri-drag-region>
-				<img src="/logo.png" alt="拾账记" class="tauri-titlebar__logo" />
-				<span class="tauri-titlebar__title">拾账记</span>
+				<img src="/logo.png" :alt="$t('拾账记')" class="tauri-titlebar__logo" />
+				<span class="tauri-titlebar__title">{{ $t('拾账记') }}</span>
 			</div>
 		</header>
 		<div class="app-shell__body">
 			<router-view />
 			<hpwtop />
+			<update-dialog />
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import Hpwtop from '/@/hpwtop/index.vue';
+import UpdateDialog from '/$/base/components/update-dialog.vue';
+import { checkAppUpdate, isTauriEnv } from '/$/base/hooks/updater';
 
-const isTauri = computed(() =>
-	Boolean(
-		typeof window !== 'undefined' &&
-			((window as any).__TAURI_INTERNALS__ || (window as any).__TAURI__)
-	)
-);
+const isTauri = computed(() => isTauriEnv());
+
+onMounted(() => {
+	if (isTauri.value) {
+		setTimeout(() => {
+			checkAppUpdate({ silent: true });
+		}, 2000);
+	}
+});
 </script>
 
 <style lang="scss">

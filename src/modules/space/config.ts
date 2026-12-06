@@ -18,6 +18,13 @@ export default (): ModuleConfig => {
 				},
 				path: '/space/list',
 				component: () => import('./views/list.vue')
+			},
+			{
+				meta: {
+					label: '图源预览'
+				},
+				path: '/space/source-frame',
+				component: () => import('./views/source-frame.vue')
 			}
 		]
 	};

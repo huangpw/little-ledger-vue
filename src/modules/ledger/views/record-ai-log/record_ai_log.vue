@@ -33,6 +33,14 @@
 
 		<cl-row>
 			<cl-table ref="Table">
+				<!-- 账本简称 -->
+				<template #column-ledgerShortName="{ scope }">
+					<el-tag v-if="scope.row.ledgerShortName" size="small" type="success" effect="plain">
+						{{ scope.row.ledgerShortName }}
+					</el-tag>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
 				<!-- 小票截图 -->
 				<template #column-imageUrl="{ scope }">
 					<el-image
@@ -201,10 +209,11 @@
 		<cl-upsert ref="Upsert">
 			<template #slot-aiParse>
 				<el-button
+					v-if="!isInfoMode"
 					type="primary"
 					plain
 					:loading="recognizing"
-					:disabled="savingMode !== null || adoptingId !== null"
+					:disabled="savingMode !== null"
 					@click="handleAiRecognize"
 				>
 					<cl-svg v-if="!recognizing" name="icon-light" class="mr-[5px]" />
@@ -213,10 +222,10 @@
 			</template>
 			<template #slot-saveAndSync>
 				<el-button
-					v-if="recordAiLogService._permission.adopt"
+					v-if="!isInfoMode && recordAiLogService._permission.adopt"
 					type="success"
 					:loading="savingMode === 'sync'"
-					:disabled="recognizing || savingMode !== null || adoptingId !== null"
+					:disabled="recognizing || savingMode !== null"
 					@click="saveAndSync"
 				>
 					{{ $t('保存并同步记账') }}
@@ -231,13 +240,27 @@
 						:data="{ spaceType: 'AI' }"
 						:size="72"
 						:text="$t('上传小票')"
-						deletable
+						:disabled="isInfoMode"
+						:deletable="!isInfoMode"
 						@update:model-value="val => onImageUploadChange(val, scope)"
 					/>
-					<div v-if="recognizing" class="ai-recognizing-tip">
-						<el-tag type="primary" effect="light">{{
-							$t('AI 正在识别小票内容...')
-						}}</el-tag>
+					<div v-if="!isInfoMode || recognizing" class="upload-field__actions">
+						<el-button
+							v-if="!isInfoMode"
+							type="primary"
+							plain
+							:loading="recognizing"
+							:disabled="savingMode !== null"
+							@click="handleAiRecognize"
+						>
+							<cl-svg v-if="!recognizing" name="icon-light" class="mr-[5px]" />
+							{{ $t('AI识图解析') }}
+						</el-button>
+						<div v-if="recognizing" class="ai-recognizing-tip">
+							<el-tag type="primary" effect="light">{{
+								$t('AI 正在识别小票内容...')
+							}}</el-tag>
+						</div>
 					</div>
 				</div>
 			</template>
@@ -258,6 +281,7 @@
 					default-expand-all
 					filterable
 					clearable
+					:disabled="isInfoMode"
 					class="w-full"
 					:placeholder="$t('选填，选择系统内匹配的分类')"
 				/>
@@ -273,7 +297,7 @@ defineOptions({
 
 import { computed, onMounted, ref } from 'vue';
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage } from 'element-plus';
 import dayjs from 'dayjs';
 import { useI18n } from 'vue-i18n';
 import { Plugins } from '/#/crud';
@@ -294,8 +318,8 @@ import {
 
 const { t } = useI18n();
 
-const adoptingId = ref<number | null>(null);
 const recognizing = ref(false);
+const isInfoMode = computed(() => Upsert.value?.mode === 'info');
 const autoSavedLogId = ref<number | null>(null);
 const savingMode = ref<'draft' | 'sync' | null>(null);
 const directionOptions = useLedgerDictOptions(LEDGER_DICT_KEYS.direction, {
@@ -394,7 +418,7 @@ async function handleAiRecognize() {
 			await loadCategories(dir);
 			scope.recognizedAmount = res.recognizedAmount ?? null;
 			scope.currencyCode = res.currencyCode || 'CNY';
-			scope.merchantName = res.merchantName || '';
+			scope.merchantName = res.merchantName || scope.merchantName || '';
 			scope.recognizedCategoryName = res.recognizedCategoryName || '';
 			scope.matchedCategoryId = res.matchedCategoryId ?? null;
 			scope.recognizedAccountName = res.recognizedAccountName || '';
@@ -429,43 +453,6 @@ async function handleAiRecognize() {
 	}
 }
 
-async function adoptRecord(row: LedgerRecordAiLogItem) {
-	if (!row.id || adoptingId.value != null) return;
-	if (
-		!row.recognizedAmount ||
-		row.recognizedAmount <= 0 ||
-		!row.matchedCategoryId ||
-		!row.matchedAccountId
-	) {
-		ElMessage.warning(t('请先编辑草稿，填写大于 0 的金额并选择分类和账户'));
-		return;
-	}
-	if (!row.recognizedDate && !row.recognizedTime) {
-		ElMessage.warning(t('请先编辑草稿，填写账单日期或交易时间'));
-		return;
-	}
-	try {
-		await ElMessageBox.confirm(
-			t('将按当前草稿创建正式流水并更新账户余额，请确认账单信息。'),
-			t('保存记账'),
-			{ confirmButtonText: t('保存记账'), cancelButtonText: t('取消'), type: 'warning' }
-		);
-	} catch {
-		return;
-	}
-	if (adoptingId.value != null) return;
-	adoptingId.value = row.id;
-	try {
-		const result = await recordAiLogService.adopt(row.id);
-		ElMessage.success(t('已保存记账') + ` #${result.recordId}`);
-		Crud.value?.refresh();
-	} catch (error) {
-		ElMessage.error((error as Error).message || t('保存失败，请重试'));
-	} finally {
-		adoptingId.value = null;
-	}
-}
-
 // cl-crud
 const Crud = useCrud(
 	{
@@ -473,7 +460,8 @@ const Crud = useCrud(
 		dict: {
 			label: {
 				add: t('新增AI识图记账'),
-				update: t('编辑AI识图记账')
+				update: t('编辑AI识图记账'),
+				info: t('查看AI识图记账详情')
 			}
 		}
 	},
@@ -502,6 +490,12 @@ const Table = useTable({
 			label: t('小票截图'),
 			width: 85,
 			fixed: 'left'
+		},
+		{
+			prop: 'ledgerShortName',
+			label: t('账本简称'),
+			minWidth: 100,
+			showOverflowTooltip: true
 		},
 		{
 			prop: 'direction',
@@ -574,26 +568,10 @@ const Table = useTable({
 		},
 		{
 			type: 'op',
-			width: 240,
+			width: 170,
 			buttons({ scope }) {
 				return [
-					{
-						label: t('保存记账'),
-						type: 'success',
-						hidden:
-							!recordAiLogService._permission.adopt ||
-							scope.row.isAdopted ||
-							!!scope.row.recordId ||
-							scope.row.recognizeStatus !== 1,
-						props: {
-							loading: adoptingId.value === scope.row.id,
-							disabled: adoptingId.value != null
-						},
-						onClick({ scope }) {
-							adoptRecord(scope.row);
-						}
-					},
-					...(scope.row.isAdopted || scope.row.recordId ? [] : ['edit']),
+					scope.row.isAdopted || scope.row.recordId ? 'info' : 'edit',
 					'delete'
 				];
 			}
@@ -915,17 +893,17 @@ const Upsert = useUpsert({
 	plugins: [Plugins.Form.setFocus('merchantName')]
 });
 
-function saveAndSync() {
-	if (recognizing.value || savingMode.value !== null || adoptingId.value !== null) return;
-	Upsert.value?.submit(data =>
-		persistDraft(
-			data,
-			{
-				close: () => Upsert.value?.close('save'),
-				done: () => Upsert.value?.done()
-			},
-			true
-		)
+async function saveAndSync() {
+	if (recognizing.value || savingMode.value !== null) return;
+	const form = Upsert.value?.form;
+	if (!form) return;
+	await persistDraft(
+		form,
+		{
+			close: () => Upsert.value?.close('save'),
+			done: () => Upsert.value?.done()
+		},
+		true
 	);
 }
 
@@ -935,13 +913,17 @@ async function persistDraft(
 	sync = false
 ) {
 	if (savingMode.value !== null) return;
-	if (recognizing.value || adoptingId.value !== null) {
+	if (recognizing.value) {
 		done();
 		return;
 	}
 	savingMode.value = sync ? 'sync' : 'draft';
 	let draftSaved = false;
 	try {
+		if (!String(data.imageUrl || '').trim()) {
+			ElMessage.warning(t('请先上传小票或账单图片'));
+			return;
+		}
 		let rawResponse: Record<string, any> = {};
 		if (data.rawResponseText && data.rawResponseText.trim()) {
 			try {
@@ -964,14 +946,10 @@ async function persistDraft(
 			data.recognizedDate ||
 			(recognizedTime ? dayjs(recognizedTime).format('YYYY-MM-DD') : null);
 
+		const matchedAccount = accountList.value.find(item => item.id === data.matchedAccountId);
 		const payload: LedgerRecordAiLogItem = {
-			userId:
-				data.userId ??
-				accountList.value.find(item => item.id === data.matchedAccountId)?.userId,
-			ledgerId:
-				data.ledgerId ??
-				accountList.value.find(item => item.id === data.matchedAccountId)?.ledgerId ??
-				0,
+			userId: data.userId ?? matchedAccount?.userId,
+			ledgerId: matchedAccount?.ledgerId ?? (data.ledgerId || 0),
 			imageUrl: data.imageUrl?.trim(),
 			direction: data.direction ?? 1,
 			recognizedAmount: data.recognizedAmount ?? null,
@@ -1032,8 +1010,8 @@ async function persistDraft(
 		draftSaved = true;
 
 		if (sync) {
-			const result = await recordAiLogService.adopt(id);
-			ElMessage.success(t('已保存并同步记账') + ` #${result.recordId}`);
+			await recordAiLogService.adopt(id);
+			ElMessage.success(t('已保存并同步记账'));
 		} else {
 			ElMessage.success(t('草稿已保存'));
 		}
@@ -1156,5 +1134,12 @@ onMounted(() => {
 	align-items: center;
 	gap: 10px;
 	width: 100%;
+
+	&__actions {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 6px;
+	}
 }
 </style>

@@ -2,9 +2,9 @@
 	<div class="family-home">
 		<!-- 无家庭账本时的引导空态 -->
 		<div v-if="!data || !data.hasFamilyBook" class="family-empty-card">
-			<el-empty description="你尚未创建或加入任何家庭账本">
+			<el-empty :description="$t('你尚未创建或加入任何家庭账本')">
 				<el-button type="primary" @click="go('/ledger/book')">
-					前往账本管理（创建 / 加入家庭账本）
+					{{ $t('前往账本管理（创建 / 加入家庭账本）') }}
 				</el-button>
 			</el-empty>
 		</div>
@@ -15,7 +15,7 @@
 				<div class="family-hero__left">
 					<div class="family-hero__title-row">
 						<h2 class="family-hero__title">
-							{{ data.book.bookName }} · 家庭财务全景
+							{{ data.book.bookName }} · {{ $t('家庭财务全景') }}
 						</h2>
 						<el-tag v-if="data.book.bookName" type="success" effect="light" size="small">
 							{{ data.book.bookName }}
@@ -36,7 +36,7 @@
 						v-if="data.availableBooks.length > 0"
 						:model-value="data.book.ledgerId"
 						style="width: 190px"
-						placeholder="切换家庭账本"
+						:placeholder="$t('切换家庭账本')"
 						@change="val => emit('change-book', Number(val))"
 					>
 						<el-option
@@ -58,18 +58,21 @@
 
 					<el-button :loading="loading" @click="emit('refresh')">
 						<cl-svg name="refresh" class="mr-[5px]" />
-						刷新
+						{{ $t('刷新') }}
 					</el-button>
 
-					<el-button plain @click="go('/ledger/book')">账本管理</el-button>
+					<el-button plain @click="go('/ledger/book')">{{ $t('账本管理') }}</el-button>
 				</div>
 			</div>
+
+			<!-- Web端桌面客户端下载提醒卡片 -->
+			<DesktopDownloadBanner class="mb-[14px]" />
 
 			<!-- 第一排：6 张家庭核心 KPI 卡片 -->
 			<div class="kpi-grid">
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">家庭净资产</span>
+						<span class="kpi-card__label">{{ $t('家庭净资产') }}</span>
 						<el-tag size="small" type="info" effect="plain">
 							{{ data.kpi.accountCount }} 个账户
 						</el-tag>
@@ -85,7 +88,7 @@
 
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">本月家庭总支出</span>
+						<span class="kpi-card__label">{{ $t('本月家庭总支出') }}</span>
 						<el-tag
 							size="small"
 							:type="expenseMom.type"
@@ -105,7 +108,7 @@
 
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">本月家庭总收入</span>
+						<span class="kpi-card__label">{{ $t('本月家庭总收入') }}</span>
 						<el-tag
 							size="small"
 							:type="incomeMom.type"
@@ -125,7 +128,7 @@
 
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">本月家庭净结余</span>
+						<span class="kpi-card__label">{{ $t('本月家庭净结余') }}</span>
 						<el-tag
 							size="small"
 							:type="Number(data.kpi.monthNet || 0) >= 0 ? 'success' : 'danger'"
@@ -148,7 +151,7 @@
 
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">家庭成员与参与度</span>
+						<span class="kpi-card__label">{{ $t('家庭成员与参与度') }}</span>
 						<el-tag size="small" type="primary" effect="light">
 							活跃 {{ memberActivePct }}%
 						</el-tag>
@@ -164,7 +167,7 @@
 
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">家庭共同心愿</span>
+						<span class="kpi-card__label">{{ $t('家庭共同心愿') }}</span>
 						<el-tag size="small" type="warning" effect="light">
 							已圆梦 {{ data.kpi.wishAchievedCount }}
 						</el-tag>
@@ -185,7 +188,7 @@
 					<div class="panel-card">
 						<div class="panel-card__head">
 							<div>
-								<span class="panel-card__title">家庭收支与结余趋势</span>
+								<span class="panel-card__title">{{ $t('家庭收支与结余趋势') }}</span>
 								<span class="panel-card__sub">单位：{{ data.book.currencyCode }}</span>
 							</div>
 							<el-radio-group v-model="trendTab" size="small">
@@ -206,7 +209,7 @@
 					<div class="panel-card">
 						<div class="panel-card__head">
 							<span class="panel-card__title">
-								{{ catTab === 'expense' ? '家庭支出分类占比' : '家庭收入分类占比' }}
+								{{ catTab === 'expense' ? $t('家庭支出分类占比') : $t('家庭收入分类占比') }}
 							</span>
 							<el-radio-group v-model="catTab" size="small">
 								<el-radio-button value="expense">支出</el-radio-button>
@@ -226,7 +229,7 @@
 				<el-col :xs="24" :lg="11">
 					<div class="panel-card">
 						<div class="panel-card__head">
-							<span class="panel-card__title">家庭成员本月收支对比</span>
+							<span class="panel-card__title">{{ $t('家庭成员本月收支对比') }}</span>
 							<span class="panel-card__sub">
 								共 {{ data.memberStats.length }} 位成员
 							</span>
@@ -241,7 +244,7 @@
 				<el-col :xs="24" :lg="13">
 					<div class="panel-card">
 						<div class="panel-card__head">
-							<span class="panel-card__title">家庭成员财务贡献明细</span>
+							<span class="panel-card__title">{{ $t('家庭成员财务贡献明细') }}</span>
 							<span class="panel-card__sub">按本月支出降序</span>
 						</div>
 						<el-table
@@ -311,7 +314,7 @@
 				<el-col :xs="24" :lg="12">
 					<div class="panel-card">
 						<div class="panel-card__head">
-							<span class="panel-card__title">家庭资金账户余额分布</span>
+							<span class="panel-card__title">{{ $t('家庭资金账户余额分布') }}</span>
 							<el-button link type="primary" size="small" @click="go('/ledger/account')">
 								账户管理 →
 							</el-button>
@@ -355,7 +358,7 @@
 				<el-col :xs="24" :lg="12">
 					<div class="panel-card">
 						<div class="panel-card__head">
-							<span class="panel-card__title">家庭重点心愿进度墙</span>
+							<span class="panel-card__title">{{ $t('家庭重点心愿进度墙') }}</span>
 							<el-button link type="primary" size="small" @click="go('/ledger/wish')">
 								全部心愿 →
 							</el-button>
@@ -398,7 +401,7 @@
 			<!-- 第五排：家庭最近记账动态（含成员） -->
 			<div class="panel-card mt-[14px]">
 				<div class="panel-card__head">
-					<span class="panel-card__title">家庭最近记账动态（Top 12）</span>
+					<span class="panel-card__title">{{ $t('家庭最近记账动态（Top 12）') }}</span>
 					<el-button link type="primary" size="small" @click="go('/ledger/record/expense')">
 						查看全部流水 →
 					</el-button>
@@ -446,6 +449,7 @@
 </template>
 
 <script lang="ts" setup>
+import DesktopDownloadBanner from './DesktopDownloadBanner.vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useDark } from '@vueuse/core';

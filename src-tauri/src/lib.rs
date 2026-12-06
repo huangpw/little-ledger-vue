@@ -29,10 +29,48 @@ fn set_window_theme(window: tauri::WebviewWindow, theme: Option<String>) -> Resu
     .map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn get_app_version(app: tauri::AppHandle) -> String {
+  app.package_info().version.to_string()
+}
+
+#[tauri::command]
+fn get_platform_info() -> serde_json::Value {
+  serde_json::json!({
+    "os": std::env::consts::OS,
+    "arch": std::env::consts::ARCH
+  })
+}
+
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+  let trimmed = url.trim();
+  if !trimmed.starts_with("http://") && !trimmed.starts_with("https://") {
+    return Err("仅支持打开 http/https 链接".to_string());
+  }
+  #[cfg(target_os = "macos")]
+  let status = std::process::Command::new("open").arg(trimmed).status();
+  #[cfg(target_os = "windows")]
+  let status = std::process::Command::new("cmd")
+    .args(["/C", "start", "", trimmed])
+    .status();
+  #[cfg(target_os = "linux")]
+  let status = std::process::Command::new("xdg-open").arg(trimmed).status();
+  status
+    .map_err(|e| e.to_string())
+    .and_then(|s| if s.success() { Ok(()) } else { Err("打开外部链接失败".to_string()) })
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
-    .invoke_handler(tauri::generate_handler![get_system_theme, set_window_theme])
+    .invoke_handler(tauri::generate_handler![
+      get_system_theme,
+      set_window_theme,
+      get_app_version,
+      get_platform_info,
+      open_external_url
+    ])
     .on_window_event(|window, event| {
       if let WindowEvent::ThemeChanged(theme) = event {
         let _ = window.set_background_color(Some(bg_color_for_theme(theme)));

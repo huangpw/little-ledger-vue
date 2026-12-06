@@ -68,6 +68,14 @@
 
 		<cl-row>
 			<cl-table ref="Table">
+				<!-- 账本简称 -->
+				<template #column-ledgerShortName="{ scope }">
+					<el-tag v-if="scope.row.ledgerShortName" size="small" type="success" effect="plain">
+						{{ scope.row.ledgerShortName }}
+					</el-tag>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
 				<!-- 转出 -> 转入账户 -->
 				<template #column-accounts="{ scope }">
 					<div class="transfer-accounts">
@@ -417,6 +425,12 @@ const Table = useTable({
 			dict: transferTypeOptions,
 			sortable: 'custom',
 			fixed: 'left'
+		},
+		{
+			prop: 'ledgerShortName',
+			label: t('账本简称'),
+			minWidth: 100,
+			showOverflowTooltip: true
 		},
 		{
 			prop: 'accounts',

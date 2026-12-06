@@ -4,7 +4,7 @@
 		<div class="dash-hero">
 			<div class="dash-hero__left">
 				<div class="dash-hero__title-row">
-					<h2 class="dash-hero__title">拾账记 · 全平台管理驾驶舱</h2>
+					<h2 class="dash-hero__title">{{ $t('拾账记') }} · {{ $t('全平台管理驾驶舱') }}</h2>
 				</div>
 				<div class="dash-hero__sub">
 					欢迎回来，{{ data.currentUserName }} · 当前统计周期 {{ data.statMonth }} · 今日新增记账
@@ -24,20 +24,23 @@
 				/>
 				<el-button :loading="loading" @click="emit('refresh')">
 					<cl-svg name="refresh" class="mr-[4px]" />
-					刷新
+					{{ $t('刷新') }}
 				</el-button>
-				<el-button v-if="hasRoute('/ledger/record/expense')" type="primary" plain @click="go('/ledger/record/expense')">记账流水</el-button>
-				<el-button v-if="hasRoute('/ledger/wish')" type="success" plain @click="go('/ledger/wish')">心愿管理</el-button>
-				<el-button v-if="hasRoute('/ledger/record-ai-log')" type="warning" plain @click="go('/ledger/record-ai-log')">AI识图</el-button>
+				<el-button v-if="hasRoute('/ledger/record/expense')" type="primary" plain @click="go('/ledger/record/expense')">{{ $t('记账流水') }}</el-button>
+				<el-button v-if="hasRoute('/ledger/wish')" type="success" plain @click="go('/ledger/wish')">{{ $t('心愿管理') }}</el-button>
+				<el-button v-if="hasRoute('/ledger/record-ai-log')" type="warning" plain @click="go('/ledger/record-ai-log')">{{ $t('AI识图') }}</el-button>
 			</div>
 		</div>
+
+		<!-- Web端桌面客户端下载提醒卡片 -->
+		<DesktopDownloadBanner />
 
 		<!-- Row 1: 6 栏核心 KPI（4×6 = 24，网格基准线 4/8/12/16/20） -->
 		<el-row :gutter="12" class="dash-row">
 			<el-col :xl="4" :lg="8" :md="12" :xs="24">
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">全平台用户</span>
+						<span class="kpi-card__label">{{ $t('全平台用户') }}</span>
 						<span class="kpi-card__badge is-primary">月活 {{ data.kpi.activeUserCount }}</span>
 					</div>
 					<div class="kpi-card__val">{{ data.kpi.totalUserCount }}</div>
@@ -50,7 +53,7 @@
 			<el-col :xl="4" :lg="8" :md="12" :xs="24">
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">本月总支出</span>
+						<span class="kpi-card__label">{{ $t('本月总支出') }}</span>
 						<span class="kpi-card__badge" :class="expenseDeltaClass">
 							{{ formatDelta(data.kpi.monthExpense, data.kpi.lastMonthExpense) }}
 						</span>
@@ -65,7 +68,7 @@
 			<el-col :xl="4" :lg="8" :md="12" :xs="24">
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">本月总收入</span>
+						<span class="kpi-card__label">{{ $t('本月总收入') }}</span>
 						<span class="kpi-card__badge is-success">
 							{{ formatDelta(data.kpi.monthIncome, data.kpi.lastMonthIncome) }}
 						</span>
@@ -82,7 +85,7 @@
 			<el-col :xl="4" :lg="8" :md="12" :xs="24">
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">全平台净资产</span>
+						<span class="kpi-card__label">{{ $t('全平台净资产') }}</span>
 						<span class="kpi-card__badge is-info">实时汇总</span>
 					</div>
 					<div class="kpi-card__val">¥{{ fmtMoney(data.kpi.totalNetWorth) }}</div>
@@ -95,7 +98,7 @@
 			<el-col :xl="4" :lg="8" :md="12" :xs="24">
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">全平台心愿</span>
+						<span class="kpi-card__label">{{ $t('全平台心愿') }}</span>
 						<span class="kpi-card__badge is-warning">已圆梦 {{ data.kpi.wishAchievedCount }}</span>
 					</div>
 					<div class="kpi-card__val">{{ data.kpi.wishTotalCount }}</div>
@@ -108,7 +111,7 @@
 			<el-col :xl="4" :lg="8" :md="12" :xs="24">
 				<div class="kpi-card">
 					<div class="kpi-card__top">
-						<span class="kpi-card__label">AI 智能识别</span>
+						<span class="kpi-card__label">{{ $t('AI 智能识别') }}</span>
 						<span class="kpi-card__badge is-purple">采纳 {{ aiAdoptRate }}%</span>
 					</div>
 					<div class="kpi-card__val">{{ data.kpi.aiTotalCalls }}</div>
@@ -127,13 +130,13 @@
 					<div class="panel-card__header">
 						<div class="panel-card__title-group">
 							<span class="panel-card__title">
-								{{ trendTab === 'month' ? '近 6 个月全平台收支与结余趋势' : `${data.statMonth} 全平台每日收支波动` }}
+								{{ trendTab === 'month' ? $t('近 6 个月全平台收支与结余趋势') : `${data.statMonth} ${$t('全平台每日收支波动')}` }}
 							</span>
 							<span class="panel-card__meta">单位：元</span>
 						</div>
 						<el-radio-group v-model="trendTab" size="small">
-							<el-radio-button value="month">近 6 月</el-radio-button>
-							<el-radio-button value="day">本月每日</el-radio-button>
+							<el-radio-button value="month">{{ $t('近 6 月') }}</el-radio-button>
+							<el-radio-button value="day">{{ $t('本月每日') }}</el-radio-button>
 						</el-radio-group>
 					</div>
 					<div class="panel-card__chart">
@@ -144,7 +147,7 @@
 			<el-col :lg="8" :xs="24">
 				<div class="panel-card">
 					<div class="panel-card__header">
-						<span class="panel-card__title">全平台支出分类占比</span>
+						<span class="panel-card__title">{{ $t('全平台支出分类占比') }}</span>
 						<span class="panel-card__meta">Top {{ data.expenseCategories.length }}</span>
 					</div>
 					<div v-if="data.expenseCategories.length" class="panel-card__chart">
@@ -160,7 +163,7 @@
 			<el-col :lg="8" :xs="24">
 				<div class="panel-card">
 					<div class="panel-card__header">
-						<span class="panel-card__title">心愿清单状态分布</span>
+						<span class="panel-card__title">{{ $t('心愿清单状态分布') }}</span>
 						<span class="panel-card__meta">已存 {{ wishSavedRatio }}%</span>
 					</div>
 					<div class="panel-card__chart is-sm">
@@ -171,7 +174,7 @@
 			<el-col :lg="8" :xs="24">
 				<div class="panel-card">
 					<div class="panel-card__header">
-						<span class="panel-card__title">记账录入方式分布</span>
+						<span class="panel-card__title">{{ $t('记账录入方式分布') }}</span>
 						<span class="panel-card__meta">共 {{ data.kpi.totalRecordCount }} 笔</span>
 					</div>
 					<div v-if="sourceStats.length" class="panel-card__chart is-sm">
@@ -183,7 +186,7 @@
 			<el-col :lg="8" :xs="24">
 				<div class="panel-card">
 					<div class="panel-card__header">
-						<span class="panel-card__title">AI 识图 & 识物运营指标</span>
+						<span class="panel-card__title">{{ $t('AI 识图 & 识物运营指标') }}</span>
 						<el-button link type="primary" size="small" @click="go('/ledger/ai-prompt')">
 							提示词配置
 						</el-button>
@@ -240,7 +243,7 @@
 			<el-col :lg="12" :xs="24">
 				<div class="panel-card">
 					<div class="panel-card__header">
-						<span class="panel-card__title">全平台资金账户余额分布</span>
+						<span class="panel-card__title">{{ $t('全平台资金账户余额分布') }}</span>
 						<el-button link type="primary" size="small" @click="go('/ledger/account')">
 							账户管理
 						</el-button>
@@ -254,7 +257,7 @@
 			<el-col :lg="12" :xs="24">
 				<div class="panel-card">
 					<div class="panel-card__header">
-						<span class="panel-card__title">全平台重点心愿进度墙</span>
+						<span class="panel-card__title">{{ $t('全平台重点心愿进度墙') }}</span>
 						<el-button link type="primary" size="small" @click="go('/ledger/wish')">
 							全部心愿
 						</el-button>
@@ -300,7 +303,7 @@
 			<el-col :lg="12" :xs="24">
 				<div class="panel-card panel-card--table">
 					<div class="panel-card__header">
-						<span class="panel-card__title">用户记账活跃排行</span>
+						<span class="panel-card__title">{{ $t('用户记账活跃排行') }}</span>
 						<span class="panel-card__meta">按记账笔数排序</span>
 					</div>
 					<el-table :data="data.userRanking" size="small" stripe max-height="300">
@@ -334,7 +337,7 @@
 			<el-col :lg="12" :xs="24">
 				<div class="panel-card panel-card--table">
 					<div class="panel-card__header">
-						<span class="panel-card__title">全平台最新记账流水</span>
+						<span class="panel-card__title">{{ $t('全平台最新记账流水') }}</span>
 						<el-button link type="primary" size="small" @click="go('/ledger/record/expense')">
 							查看全部
 						</el-button>
@@ -367,6 +370,7 @@
 </template>
 
 <script lang="ts" setup>
+import DesktopDownloadBanner from './DesktopDownloadBanner.vue';
 import { computed, ref } from 'vue';
 import { useDark } from '@vueuse/core';
 import { ElMessage } from 'element-plus';

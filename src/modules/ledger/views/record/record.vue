@@ -64,6 +64,14 @@
 
 		<cl-row>
 			<cl-table ref="Table">
+				<!-- 账本简称 -->
+				<template #column-ledgerShortName="{ scope }">
+					<el-tag v-if="scope.row.ledgerShortName" size="small" type="success" effect="plain">
+						{{ scope.row.ledgerShortName }}
+					</el-tag>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
 				<!-- 收支分类 -->
 				<template #column-categoryName="{ scope }">
 					<div class="record-category">
@@ -424,6 +432,12 @@ const Table = useTable({
 			align: 'left',
 			minWidth: 185,
 			fixed: 'left'
+		},
+		{
+			prop: 'ledgerShortName',
+			label: t('账本简称'),
+			minWidth: 100,
+			showOverflowTooltip: true
 		},
 		...(props.fixedDirection
 			? []

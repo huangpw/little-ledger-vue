@@ -11,7 +11,7 @@
 					<img src="/logo.png" alt="Logo" />
 				</div>
 
-				<span>{{ app.info.name }}</span>
+				<span>{{ $t(app.info.name) }}</span>
 			</div>
 
 			<p class="desc">{{ $t('创建拾账记账号，开启智能记账体验') }}</p>

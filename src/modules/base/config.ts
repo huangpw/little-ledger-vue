@@ -58,7 +58,7 @@ export default (): ModuleConfig => {
 		],
 		install() {
 			// 设置标题
-			document.title = config.app.title;
+			document.title = t(config.app.title);
 
 			// 设置加载文案
 			const loading = document.querySelector('#Loading');
@@ -69,7 +69,7 @@ export default (): ModuleConfig => {
 				const subTitle = loading.querySelector('.preload__sub-title');
 
 				if (name) {
-					name.innerHTML = config.app.name;
+					name.innerHTML = t(config.app.name);
 				}
 				if (title) {
 					title.innerHTML = t('正在加载系统资源中...');

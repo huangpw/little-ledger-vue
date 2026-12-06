@@ -110,6 +110,14 @@
 
 		<cl-row>
 			<cl-table ref="Table">
+				<!-- 账本简称 -->
+				<template #column-ledgerShortName="{ scope }">
+					<el-tag v-if="scope.row.ledgerShortName" size="small" type="success" effect="plain">
+						{{ scope.row.ledgerShortName }}
+					</el-tag>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
 				<!-- 心愿商品（封面 + 名称 + 置顶标记 + 链接） -->
 				<template #column-wishName="{ scope }">
 					<div class="wish-item">
@@ -311,7 +319,7 @@
 				</div>
 			</template>
 
-			<!-- 心愿封面上传 -->
+			<!-- 心愿封面上传 + 从壁纸库选择 -->
 			<template #slot-coverUrl="{ scope }">
 				<div class="cover-field">
 					<cl-upload
@@ -321,6 +329,15 @@
 						deletable
 						@update:model-value="val => onCoverUploadChange(val, scope)"
 					/>
+					<el-button
+						type="primary"
+						plain
+						size="small"
+						:icon="Picture"
+						@click="openWallpaperPicker(scope)"
+					>
+						{{ $t('从壁纸库选择') }}
+					</el-button>
 				</div>
 			</template>
 
@@ -718,6 +735,13 @@
 				<el-button type="primary" @click="submitLinkDialog">{{ $t('确定') }}</el-button>
 			</template>
 		</el-dialog>
+
+		<!-- 壁纸库选择弹窗（文件管理 wallpaper 编码下级所有分类） -->
+		<WallpaperLibraryPicker
+			v-model="wallpaperPickerOpen"
+			:current-url="wallpaperTargetScope?.coverUrl"
+			@select="onWallpaperSelected"
+		/>
 	</cl-crud>
 </template>
 
@@ -729,7 +753,9 @@ defineOptions({
 import { onMounted, reactive, ref } from 'vue';
 import { useCrud, useTable, useUpsert } from '@cool-vue/crud';
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus';
+import { Picture } from '@element-plus/icons-vue';
 import dayjs from 'dayjs';
+import WallpaperLibraryPicker from '../../components/wallpaper-library-picker.vue';
 import { useI18n } from 'vue-i18n';
 import { Plugins } from '/#/crud';
 import {
@@ -1230,6 +1256,20 @@ function formatDateTime(value?: string | null) {
 	return d.isValid() ? d.format('YYYY-MM-DD HH:mm') : value;
 }
 
+const wallpaperPickerOpen = ref(false);
+const wallpaperTargetScope = ref<LedgerWishItem | null>(null);
+
+function openWallpaperPicker(scope: LedgerWishItem) {
+	wallpaperTargetScope.value = scope;
+	wallpaperPickerOpen.value = true;
+}
+
+function onWallpaperSelected(url: string) {
+	if (wallpaperTargetScope.value) {
+		wallpaperTargetScope.value.coverUrl = url;
+	}
+}
+
 function onCoverUploadChange(value: string | string[], scope: LedgerWishItem) {
 	scope.coverUrl = Array.isArray(value) ? value[0] || '' : value || '';
 }
@@ -1292,6 +1332,12 @@ const Table = useTable({
 			align: 'left',
 			minWidth: 250,
 			fixed: 'left'
+		},
+		{
+			prop: 'ledgerShortName',
+			label: t('账本简称'),
+			minWidth: 100,
+			showOverflowTooltip: true
 		},
 		{
 			prop: 'categoryCode',

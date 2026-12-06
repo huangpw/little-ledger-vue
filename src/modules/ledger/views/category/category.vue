@@ -40,6 +40,14 @@
 
 		<cl-row>
 			<cl-table ref="Table" :indent="12" @expand-change="onExpandChange">
+				<!-- 账本简称 -->
+				<template #column-ledgerShortName="{ scope }">
+					<el-tag v-if="scope.row.ledgerShortName" size="small" type="success" effect="plain">
+						{{ scope.row.ledgerShortName }}
+					</el-tag>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
 				<!-- 分类名称 + 图标预览 -->
 				<template #column-categoryName="{ scope }">
 					<div
@@ -474,6 +482,12 @@ const Table = useTable({
 			prop: 'userName',
 			label: t('所属用户'),
 			minWidth: 110,
+			showOverflowTooltip: true
+		},
+		{
+			prop: 'ledgerShortName',
+			label: t('账本简称'),
+			minWidth: 100,
 			showOverflowTooltip: true
 		},
 		{

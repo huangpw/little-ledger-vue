@@ -11,7 +11,7 @@
 					<img src="/logo.png" alt="Logo" />
 				</div>
 
-				<span>{{ app.info.name }}</span>
+				<span>{{ $t(app.info.name) }}</span>
 			</div>
 
 			<p class="desc">{{ $t('拾账记后台权限管理系统') }}</p>

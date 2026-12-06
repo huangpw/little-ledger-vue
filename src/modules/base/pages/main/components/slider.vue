@@ -9,7 +9,7 @@
 		<!-- 左上角Logo -->
 		<div class="app-slider__logo" @click="toHome">
 			<img src="/logo.png" alt="Logo" />
-			<span v-if="!app.isFold || browser.isMini">{{ app.info.name }}</span>
+			<span v-if="!app.isFold || browser.isMini">{{ $t(app.info.name) }}</span>
 		</div>
 
 		<!-- 搜索框 -->

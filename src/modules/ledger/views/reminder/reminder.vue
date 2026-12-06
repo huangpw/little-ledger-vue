@@ -39,6 +39,19 @@
 
 		<cl-row>
 			<cl-table ref="Table">
+				<!-- 用户名称 -->
+				<template #column-userName="{ scope }">
+					<span>{{ scope.row.userName || scope.row.userId || '-' }}</span>
+				</template>
+
+				<!-- 账本简称 -->
+				<template #column-ledgerShortName="{ scope }">
+					<el-tag v-if="scope.row.ledgerShortName" size="small" type="success" effect="plain">
+						{{ scope.row.ledgerShortName }}
+					</el-tag>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
 				<!-- 所属账本 -->
 				<template #column-ledgerId="{ scope }">
 					<el-tag v-if="!scope.row.ledgerId" size="small" type="info" effect="plain">
@@ -381,16 +394,22 @@ const Table = useTable({
 			fixed: 'left'
 		},
 		{
-			prop: 'userId',
-			label: t('用户ID'),
-			width: 90,
-			sortable: 'custom',
+			prop: 'userName',
+			label: t('所属用户'),
+			minWidth: 160,
+			showOverflowTooltip: true,
 			fixed: 'left'
 		},
 		{
 			prop: 'ledgerId',
 			label: t('账本'),
 			width: 95
+		},
+		{
+			prop: 'ledgerShortName',
+			label: t('账本简称'),
+			minWidth: 100,
+			showOverflowTooltip: true
 		},
 		{
 			prop: 'isEnabled',

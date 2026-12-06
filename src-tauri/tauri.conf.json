@@ -1,7 +1,7 @@
 {
 	"$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
 	"productName": "拾账记",
-	"version": "8.0.0",
+	"version": "1.0.0",
 	"identifier": "com.hpwtop.littleledger",
 	"build": {
 		"frontendDist": "../dist",

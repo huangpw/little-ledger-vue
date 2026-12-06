@@ -15,9 +15,23 @@
 
 		<!-- 工具栏 -->
 		<ul class="app-topbar__tools">
-			<li v-for="(item, index) in toolbarComponents" :key="index">
-				<component :is="item.component" />
-			</li>
+			<template v-for="(item, index) in toolbarComponents" :key="index">
+				<li>
+					<component :is="item.component" />
+				</li>
+				<li v-if="index === 0 && showTopbarDownload">
+					<el-tooltip :content="t('显示客户端下载提醒')" placement="bottom">
+						<button
+							type="button"
+							class="cl-comm__icon topbar-download-btn"
+							:aria-label="t('显示客户端下载提醒')"
+							@click="handleRestoreDownloadBanner"
+						>
+							<el-icon :size="16"><Download /></el-icon>
+						</button>
+					</el-tooltip>
+				</li>
+			</template>
 		</ul>
 
 		<!-- 用户信息 -->
@@ -48,6 +62,14 @@
 							<cl-svg name="my" />
 							<span>{{ t('个人中心') }}</span>
 						</el-dropdown-item>
+						<el-dropdown-item command="checkUpdate">
+							<cl-svg name="refresh" />
+							<span>{{ t('检查更新') }}</span>
+						</el-dropdown-item>
+						<el-dropdown-item command="downloadCenter">
+							<cl-svg name="link" />
+							<span>{{ t('客户端下载') }}</span>
+						</el-dropdown-item>
 						<el-dropdown-item command="exit">
 							<cl-svg name="exit" />
 							<span>{{ t('退出登录') }}</span>
@@ -69,14 +91,32 @@ import { isFunction, orderBy } from 'lodash-es';
 import { useBase } from '/$/base';
 import { module, useHpwtop } from '/@/hpwtop';
 import { ElMessageBox } from 'element-plus';
+import { Download } from '@element-plus/icons-vue';
 import { useI18n } from 'vue-i18n';
 import RouteNav from './route-nav.vue';
 import AMenu from './amenu.vue';
 import FamilyBookSwitcher from '/$/ledger/family/book-switcher.vue';
+import {
+	checkAppUpdate,
+	desktopBannerClosed,
+	isTauriEnv,
+	openDownloadCenter,
+	openExternalUrl,
+	restoreDesktopBanner
+} from '/$/base/hooks/updater';
+import { config } from '/@/config';
 
 const { router, service, browser } = useHpwtop();
 const { user, app } = useBase();
 const { t } = useI18n();
+
+// Web 端关闭首页下载横幅后，在右上角搜索图标后显示下载快捷图标；点击后重新展开提醒卡片并打开下载页面
+const showTopbarDownload = computed(() => !isTauriEnv() && desktopBannerClosed.value);
+
+function handleRestoreDownloadBanner() {
+	restoreDesktopBanner();
+	openDownloadCenter();
+}
 
 // 命令事件
 async function onCommand(name: string) {
@@ -84,6 +124,14 @@ async function onCommand(name: string) {
 		case 'my':
 			router.push('/my/info');
 			break;
+		case 'checkUpdate':
+			await checkAppUpdate({ silent: false });
+			break;
+		case 'downloadCenter': {
+			const base = (config.baseUrl || '/dev').replace(/\/+$/, '');
+			await openExternalUrl(`${base}/download`);
+			break;
+		}
 		case 'exit':
 			ElMessageBox.confirm(t('确定退出登录吗？'), t('提示'), {
 				type: 'warning'

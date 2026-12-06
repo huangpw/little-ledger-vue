@@ -6,9 +6,9 @@ const proxy = {
 	},
 
 	'/prod/': {
-		target: 'https://show.cool-admin.com',
+		target: 'https://ledger.hpwtop.com',
 		changeOrigin: true,
-		rewrite: (path: string) => path.replace(/^\/prod/, '/api')
+		rewrite: (path: string) => path.replace(/^\/prod/, '/ledgerapi')
 	}
 };
 

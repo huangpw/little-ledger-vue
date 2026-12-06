@@ -29,6 +29,19 @@
 				</div>
 			</template>
 
+			<template #right-op>
+				<el-button
+					v-if="!selectable"
+					size="small"
+					text
+					bg
+					@click="sourceDialogVisible = true"
+				>
+					<el-icon class="mr-[4px]"><link-icon /></el-icon>
+					图源
+				</el-button>
+			</template>
+
 			<template #right>
 				<div class="cl-upload-space-inner__right">
 					<!-- 操作栏 -->
@@ -418,6 +431,52 @@
 				</el-button>
 			</template>
 		</el-dialog>
+
+		<!-- 图源地址弹窗 -->
+		<el-dialog
+			v-model="sourceDialogVisible"
+			title="图源地址"
+			width="760px"
+			top="8vh"
+			destroy-on-close
+		>
+			<div class="space-source-size-tip">
+				<div class="size-tip__label">壁纸常用尺寸规格：</div>
+				<div class="size-tip__items">
+					<el-tag size="small" type="info" effect="plain">宽 512px（512 × 279）</el-tag>
+					<el-tag size="small" type="info" effect="plain">宽 640px（640 × 500）</el-tag>
+				</div>
+			</div>
+			<div class="space-source-list">
+				<div
+					v-for="item in imageSources"
+					:key="item.url"
+					class="space-source-item"
+					@click="openSourceFrame(item)"
+				>
+					<div class="space-source-item__main">
+						<div class="space-source-item__title">
+							<span>{{ item.name }}</span>
+							<el-tag size="small" effect="plain">{{ item.tag }}</el-tag>
+						</div>
+						<div class="space-source-item__url">{{ item.url }}</div>
+					</div>
+					<div class="space-source-item__ops" @click.stop>
+						<el-button link type="primary" size="small" @click="copyUrl(item.url)">
+							复制
+						</el-button>
+						<el-button
+							link
+							type="primary"
+							size="small"
+							@click="openSourceFrame(item)"
+						>
+							打开
+						</el-button>
+					</div>
+				</div>
+			</div>
+		</el-dialog>
 	</div>
 </template>
 
@@ -436,7 +495,8 @@ import {
 	FolderOpened,
 	Plus,
 	EditPen,
-	Delete
+	Delete,
+	Link as LinkIcon
 } from '@element-plus/icons-vue';
 import { useClipboard } from '@vueuse/core';
 import { useHpwtop } from '/@/hpwtop';
@@ -463,7 +523,7 @@ const props = defineProps({
 
 const emit = defineEmits(['selection-change', 'confirm']);
 
-const { service, browser, refs, setRefs } = useHpwtop();
+const { service, browser, refs, setRefs, router } = useHpwtop();
 const { t } = useI18n();
 const { copy } = useClipboard();
 
@@ -817,6 +877,78 @@ async function submitMove() {
 	}
 }
 
+// 图源地址弹窗
+interface ImageSourceItem {
+	name: string;
+	url: string;
+	tag: string;
+}
+
+const sourceDialogVisible = ref(false);
+const imageSources: ImageSourceItem[] = [
+	{
+		name: 'Google Stitch / AIDA 图床',
+		url: 'https://lh3.googleusercontent.com',
+		tag: '项目已用 18 张'
+	},
+	{
+		name: 'Unsplash 图库主站',
+		url: 'https://unsplash.com',
+		tag: '项目已用 6 张'
+	},
+	{
+		name: 'Unsplash 图片 CDN',
+		url: 'https://images.unsplash.com',
+		tag: '图片直链域名'
+	},
+	{
+		name: 'Pexels 免费摄影图库',
+		url: 'https://www.pexels.com',
+		tag: '免费可商用'
+	},
+	{
+		name: 'Pixabay 免版权素材库',
+		url: 'https://pixabay.com',
+		tag: '免费可商用'
+	},
+	{
+		name: 'Wikimedia Commons 维基共享',
+		url: 'https://commons.wikimedia.org',
+		tag: '开源 CC / 公有领域'
+	},
+	{
+		name: 'Openverse 开源媒体检索',
+		url: 'https://openverse.org',
+		tag: '开源 CC 协议'
+	},
+	{
+		name: 'StockSnap CC0 图库',
+		url: 'https://stocksnap.io',
+		tag: 'CC0 开源免署名'
+	},
+	{
+		name: 'Burst by Shopify',
+		url: 'https://www.shopify.com/stock-photos',
+		tag: '电商 / 实物摄影'
+	},
+	{
+		name: 'Kaboompics 生活美学图库',
+		url: 'https://kaboompics.com',
+		tag: '家居 / 品质风格'
+	}
+];
+
+function openSourceFrame(item: ImageSourceItem) {
+	sourceDialogVisible.value = false;
+	router.push({
+		path: '/space/source-frame',
+		query: {
+			url: item.url,
+			title: item.name
+		}
+	});
+}
+
 function copyUrl(url?: string) {
 	if (!url) return;
 	copy(url);
@@ -1153,6 +1285,88 @@ defineExpose({
 		height: 105px;
 		border-radius: 6px;
 		border: 1px solid var(--el-border-color-lighter);
+	}
+
+	.space-source-size-tip {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 8px;
+		padding: 10px 12px;
+		margin-bottom: 12px;
+		border-radius: 8px;
+		background-color: var(--el-fill-color-lighter);
+		border: 1px solid var(--el-border-color-lighter);
+
+		.size-tip__label {
+			font-size: 13px;
+			font-weight: 500;
+			color: var(--el-text-color-regular);
+		}
+
+		.size-tip__items {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+	}
+
+	.space-source-list {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		max-height: 68vh;
+		overflow-y: auto;
+		padding-right: 4px;
+	}
+
+	.space-source-item {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 12px 14px;
+		border-radius: 8px;
+		border: 1px solid var(--el-border-color-lighter);
+		cursor: pointer;
+		transition: border-color 0.2s, background-color 0.2s;
+
+		&:hover {
+			border-color: var(--el-color-primary-light-5);
+			background-color: var(--el-fill-color-lighter);
+		}
+
+		&__main {
+			flex: 1;
+			min-width: 0;
+		}
+
+		&__title {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			font-size: 14px;
+			font-weight: 500;
+			color: var(--el-text-color-primary);
+		}
+
+		&__url {
+			margin-top: 4px;
+			font-size: 12px;
+			color: var(--el-text-color-secondary);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		&__ops {
+			display: flex;
+			align-items: center;
+			gap: 4px;
+			flex-shrink: 0;
+		}
 	}
 }
 </style>

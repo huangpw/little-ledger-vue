@@ -110,6 +110,14 @@
 
 		<cl-row>
 			<cl-table ref="Table">
+				<!-- 账本简称 -->
+				<template #column-ledgerShortName="{ scope }">
+					<el-tag v-if="scope.row.ledgerShortName" size="small" type="success" effect="plain">
+						{{ scope.row.ledgerShortName }}
+					</el-tag>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
 				<!-- 上传图片 -->
 				<template #column-imageUrls="{ scope }">
 					<div v-if="scope.row.imageUrls?.length" class="ai-images">
@@ -238,16 +246,29 @@
 
 		<!-- 新增、编辑弹窗 -->
 		<cl-upsert ref="Upsert">
-			<!-- 底部按钮：AI识物解析（位于取消和保存并采纳之间） -->
+			<!-- 底部按钮：AI识物解析（位于取消和保存并同步心愿之间） -->
 			<template #slot-aiParse>
 				<el-button
+					v-if="!isInfoMode"
 					type="primary"
 					plain
 					:loading="recognizing"
+					:disabled="savingMode !== null"
 					@click="handleAiRecognize"
 				>
 					<cl-svg v-if="!recognizing" name="icon-light" class="mr-[5px]" />
 					{{ $t('AI识物解析') }}
+				</el-button>
+			</template>
+			<template #slot-saveAndSync>
+				<el-button
+					v-if="!isInfoMode && wishAiRecordService._permission.adopt"
+					type="success"
+					:loading="savingMode === 'sync'"
+					:disabled="recognizing || savingMode !== null"
+					@click="saveAndSync"
+				>
+					{{ $t('保存并同步心愿') }}
 				</el-button>
 			</template>
 
@@ -262,8 +283,38 @@
 						:show-file-list="false"
 						:data="{ spaceType: 'AI' }"
 						:text="$t('上传图片')"
+						:disabled="isInfoMode"
 						@update:model-value="val => onImageUrlsChange(val, scope)"
 					/>
+					<div
+						v-if="!normalizeImageUrls(scope.imageUrls).length || !isInfoMode || recognizing"
+						class="ai-upload-actions"
+						style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; min-width: 0"
+					>
+						<div
+							v-if="!normalizeImageUrls(scope.imageUrls).length"
+							class="ai-upload-empty"
+							style="width: 100%; text-align: left; line-height: 1.5"
+						>
+							{{ $t('支持上传多张物品图片（最多 9 张），上传后点击底部「AI识物解析」综合识别') }}
+						</div>
+						<el-button
+							v-if="!isInfoMode"
+							type="primary"
+							plain
+							:loading="recognizing"
+							:disabled="savingMode !== null"
+							@click="handleAiRecognize"
+						>
+							<cl-svg v-if="!recognizing" name="icon-light" class="mr-[5px]" />
+							{{ $t('AI识物解析') }}
+						</el-button>
+						<div v-if="recognizing" class="ai-recognizing-tip">
+							<el-tag type="primary" effect="light">{{
+								$t('AI 正在识别物品内容...')
+							}}</el-tag>
+						</div>
+					</div>
 					<div
 						v-if="normalizeImageUrls(scope.imageUrls).length"
 						class="ai-upload-list"
@@ -279,10 +330,11 @@
 								:initial-index="idx"
 								fit="cover"
 								preview-teleported
-							hide-on-click-modal
+								hide-on-click-modal
 								class="ai-upload-item__img"
 							/>
 							<button
+								v-if="!isInfoMode"
 								type="button"
 								class="ai-upload-item__remove"
 								:title="$t('删除图片')"
@@ -291,9 +343,6 @@
 								×
 							</button>
 						</div>
-					</div>
-					<div v-else class="ai-upload-empty">
-						{{ $t('支持上传多张物品图片（最多 9 张），上传后点击底部「AI识物解析」综合识别') }}
 					</div>
 				</div>
 			</template>
@@ -328,6 +377,9 @@ import {
 
 const { t } = useI18n();
 const recognizing = ref(false);
+const autoSavedRecordId = ref<number | null>(null);
+const savingMode = ref<'draft' | 'sync' | null>(null);
+const isInfoMode = computed(() => Upsert.value?.mode === 'info');
 
 const activeStatusTab = ref<string>('all');
 const summary = ref<LedgerWishAiRecordSummary>({
@@ -455,17 +507,18 @@ async function handleAiRecognize() {
 	recognizing.value = true;
 	try {
 		const res = await wishAiRecordService.recognize({
-			id: form.id || undefined,
+			id: form.id || autoSavedRecordId.value || undefined,
 			imageUrls: urls,
 			ledgerId: form.ledgerId ?? 0,
 			modelName: form.modelName?.trim() || undefined
 		});
 		if (res.id) {
+			autoSavedRecordId.value = res.id;
 			form.id = res.id;
 		}
 		form.imageUrls = normalizeImageUrls(res.imageUrls?.length ? res.imageUrls : urls);
 		form.imageCount = form.imageUrls.length;
-		form.recognizedName = res.recognizedName ?? form.recognizedName ?? '';
+		form.recognizedName = res.recognizedName || form.recognizedName || '';
 		form.recognizedAmount = res.recognizedAmount ?? form.recognizedAmount ?? null;
 		form.currencyCode = res.currencyCode || form.currencyCode || 'CNY';
 		form.recognizedCategory = res.recognizedCategory ?? form.recognizedCategory ?? '';
@@ -502,7 +555,8 @@ const Crud = useCrud(
 		dict: {
 			label: {
 				add: t('新增AI识物'),
-				update: t('编辑AI识物')
+				update: t('编辑AI识物'),
+				info: t('查看AI识物详情')
 			}
 		},
 		onRefresh(params, { next }) {
@@ -549,6 +603,12 @@ const Table = useTable({
 			minWidth: 230
 		},
 		{
+			prop: 'ledgerShortName',
+			label: t('账本简称'),
+			minWidth: 100,
+			showOverflowTooltip: true
+		},
+		{
 			prop: 'recognizedAmount',
 			label: t('参考金额'),
 			align: 'right',
@@ -591,7 +651,13 @@ const Table = useTable({
 		},
 		{
 			type: 'op',
-			width: 160
+			width: 170,
+			buttons({ scope }) {
+				return [
+					scope.row.isAdopted || scope.row.wishId ? 'info' : 'edit',
+					'delete'
+				];
+			}
 		}
 	]
 });
@@ -606,8 +672,7 @@ const Upsert = useUpsert({
 		labelWidth: '110px'
 	},
 	op: {
-		saveButtonText: t('保存并采纳'),
-		buttons: ['close', 'slot-aiParse', 'save']
+		buttons: ['close', 'slot-aiParse', 'slot-saveAndSync']
 	},
 	items: [
 		{
@@ -860,6 +925,7 @@ const Upsert = useUpsert({
 	],
 
 	async onOpen() {
+		autoSavedRecordId.value = null;
 		await Promise.all([loadDictOptions(), loadWishes()]);
 		const form = Upsert.value?.form;
 		if (Upsert.value?.mode === 'add' && form && !form.rawResponseText) {
@@ -880,30 +946,61 @@ const Upsert = useUpsert({
 				: '{}';
 	},
 
-	async onSubmit(data, { next, close, done }) {
+	onClose(action, done) {
+		if (savingMode.value !== null && action !== 'save') return;
+		done();
+	},
+
+	onSubmit(data, { close, done }) {
+		return persistDraft(data, { close, done });
+	},
+
+	plugins: [Plugins.Form.setFocus('recognizedName')]
+});
+
+async function saveAndSync() {
+	if (recognizing.value || savingMode.value !== null) return;
+	const form = Upsert.value?.form;
+	if (!form) return;
+	await persistDraft(
+		form,
+		{
+			close: () => Upsert.value?.close('save'),
+			done: () => Upsert.value?.done()
+		},
+		true
+	);
+}
+
+async function persistDraft(
+	data: any,
+	{ close, done }: { close: () => void; done: () => void },
+	sync = false
+) {
+	if (savingMode.value !== null) return;
+	if (recognizing.value) {
+		done();
+		return;
+	}
+	savingMode.value = sync ? 'sync' : 'draft';
+	let draftSaved = false;
+	try {
 		let rawResponse: Record<string, any> = {};
 		if (data.rawResponseText && data.rawResponseText.trim()) {
 			try {
 				const parsed = JSON.parse(data.rawResponseText.trim());
 				if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
 					ElMessage.error(t('AI 原始 JSON 必须为合法的对象'));
-					done();
 					return;
 				}
 				rawResponse = parsed;
 			} catch {
 				ElMessage.error(t('AI 原始 JSON 格式不正确'));
-				done();
 				return;
 			}
 		}
 
-		const imageUrls = Array.isArray(data.imageUrls)
-			? data.imageUrls
-			: typeof data.imageUrls === 'string' && data.imageUrls
-				? data.imageUrls.split(',').filter(Boolean)
-				: [];
-
+		const imageUrls = normalizeImageUrls(data.imageUrls);
 		const payload: LedgerWishAiRecordItem = {
 			ledgerId: data.ledgerId ?? 0,
 			imageUrls,
@@ -922,36 +1019,60 @@ const Upsert = useUpsert({
 			rawResponse,
 			errorMsg: data.recognizeStatus === 2 ? (data.errorMsg?.trim() ?? '') : '',
 			costMs: data.costMs ?? null,
-			totalTokens: data.totalTokens ?? null,
-			isAdopted: Boolean(data.isAdopted),
-			wishId: data.wishId || null
+			totalTokens: data.totalTokens ?? null
 		};
 
-		if (Upsert.value?.mode === 'update') {
-			payload.id = data.id;
-			next(payload);
-			return;
-		}
-
-		if (data.id) {
-			payload.id = data.id;
-			try {
-				await wishAiRecordService.update(payload);
-				ElMessage.success(t('保存成功'));
-				close();
-				Crud.value?.refresh();
-			} catch (error) {
-				ElMessage.error((error as Error).message || t('保存失败'));
-				done();
+		if (sync) {
+			if (!wishAiRecordService._permission.adopt) {
+				ElMessage.warning(t('无同步心愿权限'));
+				return;
 			}
-			return;
+			if (payload.recognizeStatus !== 1) {
+				ElMessage.warning(t('请先完成识别并核对商品信息'));
+				return;
+			}
+			if (
+				!payload.recognizedName ||
+				!payload.recognizedAmount ||
+				payload.recognizedAmount <= 0
+			) {
+				ElMessage.warning(t('请填写商品名称和大于 0 的参考金额'));
+				return;
+			}
 		}
 
-		next(payload);
-	},
+		let id = Upsert.value?.mode === 'update' ? data.id : (autoSavedRecordId.value || data.id);
+		if (id) {
+			payload.id = id;
+			await wishAiRecordService.update(payload);
+		} else {
+			const result = await wishAiRecordService.add(payload);
+			id = result.id;
+			if (!id) throw new Error(t('保存草稿未返回记录ID，请刷新列表后重试'));
+			autoSavedRecordId.value = id;
+			Upsert.value?.setForm('id', id);
+		}
+		draftSaved = true;
 
-	plugins: [Plugins.Form.setFocus('recognizedName')]
-});
+		if (sync) {
+			await wishAiRecordService.adopt(id);
+			ElMessage.success(t('已保存并同步心愿'));
+		} else {
+			ElMessage.success(t('草稿已保存'));
+		}
+		close();
+		Crud.value?.refresh();
+	} catch (error) {
+		const message = (error as Error).message || t('请重试');
+		ElMessage.error(
+			draftSaved && sync ? `${t('草稿已保存，同步心愿失败')}：${message}` : message
+		);
+		if (draftSaved) Crud.value?.refresh();
+	} finally {
+		savingMode.value = null;
+		done();
+	}
+}
 
 onMounted(() => {
 	loadDictOptions();
@@ -1076,6 +1197,13 @@ onMounted(() => {
 	width: 100%;
 }
 
+.ai-upload-actions {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+}
+
 .ai-upload-list {
 	display: flex;
 	align-items: center;
@@ -1124,11 +1252,9 @@ onMounted(() => {
 }
 
 .ai-upload-empty {
-	flex: 1;
-	min-height: 72px;
-	display: flex;
-	align-items: center;
 	font-size: 12px;
+	line-height: 1.5;
 	color: var(--el-text-color-secondary);
+	text-align: left;
 }
 </style>

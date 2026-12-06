@@ -15,6 +15,8 @@ export default (): ModuleConfig => {
 				globalInjection: true,
 				locale: config.i18n.locale,
 				fallbackLocale: 'zh-cn',
+				missingWarn: false,
+				fallbackWarn: false,
 				messages
 			});
 

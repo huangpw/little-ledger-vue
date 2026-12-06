@@ -5,6 +5,8 @@ export interface LedgerAccountTypeItem {
 	id?: number;
 	userId?: number;
 	userName?: string;
+	ledgerId?: number;
+	ledgerShortName?: string;
 	parentId?: number;
 	ancestors?: string;
 	level?: number;
@@ -36,6 +38,7 @@ export interface LedgerAccountItem {
 	userId?: number;
 	userName?: string;
 	ledgerId?: number;
+	ledgerShortName?: string;
 	accountTypeId?: number;
 	parentTypeId?: number;
 	accountName?: string;
@@ -71,6 +74,7 @@ export interface LedgerCategoryItem {
 	userId?: number;
 	userName?: string;
 	ledgerId?: number;
+	ledgerShortName?: string;
 	parentId?: number;
 	ancestors?: string;
 	level?: number;
@@ -238,6 +242,7 @@ export interface LedgerRecordItem {
 	id?: number;
 	userId?: number;
 	ledgerId?: number;
+	ledgerShortName?: string;
 	direction?: 1 | 2;
 	amount?: number;
 	currencyCode?: string;
@@ -301,6 +306,7 @@ export interface LedgerTransferItem {
 	id?: number;
 	userId?: number;
 	ledgerId?: number;
+	ledgerShortName?: string;
 	transferType?:
 		| 'self_transfer'
 		| 'credit_repay'
@@ -363,7 +369,9 @@ class LedgerTransferService extends BaseService {
 export interface LedgerReminderItem {
 	id?: number;
 	userId?: number;
+	userName?: string;
 	ledgerId?: number;
+	ledgerShortName?: string;
 	isEnabled?: boolean;
 	remindTime?: string;
 	timezone?: string;
@@ -483,6 +491,7 @@ export interface LedgerWishItem {
 	id?: number;
 	userId?: number;
 	ledgerId?: number;
+	ledgerShortName?: string;
 	wishName?: string;
 	productUrl?: string;
 	coverUrl?: string;
@@ -627,6 +636,34 @@ class LedgerWishService extends BaseService {
 			data
 		});
 	}
+
+	async wallpapers(): Promise<{
+		categories: LedgerWallpaperCategory[];
+		items: LedgerWallpaperItem[];
+	}> {
+		return this.request({
+			url: '/wallpapers',
+			method: 'GET'
+		});
+	}
+}
+
+export interface LedgerWallpaperCategory {
+	id: number;
+	parentId?: number;
+	name: string;
+	code?: string;
+	count: number;
+}
+
+export interface LedgerWallpaperItem {
+	id: number;
+	classifyId: number;
+	classifyName?: string;
+	title?: string;
+	name?: string;
+	url: string;
+	type?: string;
 }
 
 class LedgerWishLinkService extends BaseService {
@@ -650,6 +687,7 @@ export interface LedgerWishVaultItem {
 	id?: number;
 	userId?: number;
 	ledgerId?: number;
+	ledgerShortName?: string;
 	wishId?: number;
 	direction?: 1 | 2;
 	amount?: number;
@@ -717,6 +755,7 @@ export interface LedgerWishAiRecordItem {
 	id?: number;
 	userId?: number;
 	ledgerId?: number;
+	ledgerShortName?: string;
 	imageUrls?: string[];
 	imageCount?: number;
 	recognizedName?: string;
@@ -765,6 +804,7 @@ class LedgerWishAiRecordService extends BaseService {
 		list: 'ledger:wish-ai-record:list',
 		page: 'ledger:wish-ai-record:page',
 		summary: 'ledger:wish-ai-record:summary',
+		adopt: 'ledger:wish-ai-record:add',
 		recognize: 'ledger:wish-ai-record:add'
 	};
 
@@ -795,12 +835,17 @@ class LedgerWishAiRecordService extends BaseService {
 			data
 		});
 	}
+
+	async adopt(id: number): Promise<{ wishId: number }> {
+		return this.request({ url: '/adopt', method: 'POST', data: { id } });
+	}
 }
 
 export interface LedgerRecordAiLogItem {
 	id?: number;
 	userId?: number;
 	ledgerId?: number;
+	ledgerShortName?: string;
 	imageUrl?: string;
 	direction?: 1 | 2;
 	recognizedAmount?: number | null;
@@ -1229,7 +1274,73 @@ export const wishVaultService = new LedgerWishVaultService();
 export const wishAiRecordService = new LedgerWishAiRecordService();
 export const recordAiLogService = new LedgerRecordAiLogService();
 export const aiPromptService = new LedgerAiPromptService();
+export interface LedgerAppReleaseItem {
+	id?: number;
+	appName?: string;
+	version?: string;
+	versionCode?: number;
+	platform?: string;
+	platformName?: string;
+	platformDesc?: string;
+	packageFormat?: string;
+	fileName?: string;
+	fileSize?: number;
+	fileSizeText?: string;
+	downloadUrl?: string;
+	sha256?: string;
+	releaseNotes?: string;
+	releaseDate?: string;
+	isForce?: boolean;
+	isLatest?: boolean;
+	status?: number;
+	downloadCount?: number;
+	remark?: string;
+	createdAt?: string;
+	updatedAt?: string;
+}
+
+class LedgerAppReleaseService extends BaseService {
+	constructor() {
+		super('ledger/app-release');
+	}
+
+	setLatest(id: number) {
+		return this.request({
+			url: '/set-latest',
+			method: 'POST',
+			data: { id }
+		});
+	}
+
+	upload(file: File, onProgress?: (percent: number) => void) {
+		const formData = new FormData();
+		formData.append('file', file);
+		return this.request<{
+			url: string;
+			fileName: string;
+			fileSize: number;
+			fileSizeText: string;
+			packageFormat: string;
+			sha256: string;
+		}>({
+			url: '/upload',
+			method: 'POST',
+			data: formData,
+			headers: {
+				'Content-Type': 'multipart/form-data'
+			},
+			timeout: 300000,
+			onUploadProgress(event: any) {
+				if (onProgress && event?.total) {
+					onProgress(Math.min(99, Math.round((event.loaded * 100) / event.total)));
+				}
+			}
+		});
+	}
+}
+
 export const dashboardService = new LedgerDashboardService();
+export const appReleaseService = new LedgerAppReleaseService();
 
 export default class LedgerService extends BaseService {
 	constructor() {

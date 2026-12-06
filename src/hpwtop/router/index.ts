@@ -11,6 +11,7 @@ import { isArray } from 'lodash-es';
 import { useBase } from '/$/base';
 import { Loading } from '../utils';
 import { config, isDev } from '/@/config';
+import { t } from '/@/plugins/i18n';
 
 // 基本路径
 const baseUrl = import.meta.env.BASE_URL;
@@ -254,10 +255,11 @@ router.afterEach((to, _from, failure) => {
 	if (failure) return;
 
 	const label = to.meta.label;
+	const appTitle = t(config.app.title);
 	document.title =
 		typeof label === 'string' && label.trim()
-			? `${label} - ${config.app.title}`
-			: config.app.title;
+			? `${t(label)} - ${appTitle}`
+			: appTitle;
 });
 
 export { router };

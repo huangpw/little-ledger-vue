@@ -99,6 +99,14 @@
 					<span>{{ scope.row.userName || scope.row.userId || '-' }}</span>
 				</template>
 
+				<!-- 账本简称 -->
+				<template #column-ledgerShortName="{ scope }">
+					<el-tag v-if="scope.row.ledgerShortName" size="small" type="success" effect="plain">
+						{{ scope.row.ledgerShortName }}
+					</el-tag>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
 				<!-- 账户类型 -->
 				<template #column-accountTypeName="{ scope }">
 					<div class="account-type-col">
@@ -425,6 +433,9 @@ function onAccountTypeChange(typeId: number, scope: LedgerAccountItem) {
 	const type = getTypeInfo(typeId);
 	if (!type) return;
 
+	if (type.typeName) {
+		scope.accountName = type.typeName;
+	}
 	scope.subtitle = type.subtitle ?? '';
 
 	if (Upsert.value?.mode === 'add') {
@@ -484,6 +495,12 @@ const Table = useTable({
 			prop: 'userName',
 			label: t('用户姓名'),
 			minWidth: 110,
+			showOverflowTooltip: true
+		},
+		{
+			prop: 'ledgerShortName',
+			label: t('账本简称'),
+			minWidth: 100,
 			showOverflowTooltip: true
 		},
 		{

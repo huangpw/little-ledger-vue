@@ -57,7 +57,7 @@
 							<div class="book-cell__title">
 								<el-link
 									type="primary"
-									:underline="false"
+									underline="never"
 									class="book-name-btn"
 									:disabled="busy"
 									@click="openDetail(scope.row)"
@@ -84,7 +84,7 @@
 								</el-tag>
 							</div>
 							<div class="book-cell__sub">
-								创建者：{{ scope.row.owner_name }} · {{ scope.row.currency_code }}
+								{{ $t('创建者') }}：{{ scope.row.owner_name }} · {{ scope.row.currency_code }}
 							</div>
 						</div>
 					</div>
@@ -99,14 +99,14 @@
 
 				<!-- 成员数：点击直接查看该账本所有成员列表 -->
 				<template #column-member_count="{ scope }">
-					<el-tooltip content="点击查看所有成员列表" placement="top">
+					<el-tooltip :content="$t('点击查看所有成员列表')" placement="top">
 						<el-button
 							link
 							type="primary"
 							:disabled="busy"
 							@click="openDetail(scope.row)"
 						>
-							{{ scope.row.member_count ?? 0 }} 人
+							{{ scope.row.member_count ?? 0 }} {{ $t('人') }}
 						</el-button>
 					</el-tooltip>
 				</template>
@@ -135,7 +135,7 @@
 						:disabled="busy"
 						@click="openDetail(scope.row)"
 					>
-						详情
+						{{ $t('详情') }}
 					</el-button>
 					<el-button
 						v-if="canManageBookStatus(scope.row)"
@@ -145,7 +145,7 @@
 						:disabled="busy"
 						@click="openEdit(scope.row)"
 					>
-						编辑
+						{{ $t('编辑') }}
 					</el-button>
 					<el-button
 						v-if="canManageBookStatus(scope.row) && scope.row.status !== 'deleted'"
@@ -155,7 +155,7 @@
 						:disabled="busy"
 						@click="deleteBook(scope.row)"
 					>
-						删除
+						{{ $t('删除') }}
 					</el-button>
 					<el-button
 						v-if="canManageBookStatus(scope.row) && scope.row.status !== 'active'"
@@ -165,7 +165,7 @@
 						:disabled="busy"
 						@click="restoreBook(scope.row)"
 					>
-						恢复
+						{{ $t('恢复') }}
 					</el-button>
 				</template>
 			</cl-table>
@@ -445,6 +445,7 @@ defineOptions({
 
 import { computed, ref } from 'vue';
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import { useCrud, useTable } from '@cool-vue/crud';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { Notebook, Link, View, Edit, Delete, RefreshLeft } from '@element-plus/icons-vue';
@@ -468,26 +469,27 @@ dayjs.extend(timezone);
 
 const store = useFamilyStore();
 const router = useRouter();
+const { t } = useI18n();
 
-const roles: Record<string, string> = {
-	owner: '创建者',
-	admin: '管理员',
-	editor: '记账成员',
-	viewer: '只读成员'
-};
+const roles = computed<Record<string, string>>(() => ({
+	owner: t('创建者'),
+	admin: t('管理员'),
+	editor: t('记账成员'),
+	viewer: t('只读成员')
+}));
 
-const statusOptions = [
-	{ label: '使用中', value: 'active', type: 'success' },
-	{ label: '已归档', value: 'archived', type: 'info' },
-	{ label: '已删除', value: 'deleted', type: 'danger' }
-];
+const statusOptions = computed(() => [
+	{ label: t('使用中'), value: 'active', type: 'success' },
+	{ label: t('已归档'), value: 'archived', type: 'info' },
+	{ label: t('已删除'), value: 'deleted', type: 'danger' }
+]);
 
-const roleOptions = [
-	{ label: '创建者', value: 'owner' },
-	{ label: '管理员', value: 'admin' },
-	{ label: '记账成员', value: 'editor' },
-	{ label: '只读成员', value: 'viewer' }
-];
+const roleOptions = computed(() => [
+	{ label: t('创建者'), value: 'owner' },
+	{ label: t('管理员'), value: 'admin' },
+	{ label: t('记账成员'), value: 'editor' },
+	{ label: t('只读成员'), value: 'viewer' }
+]);
 
 const busy = ref(false);
 const totalBooks = ref(0);
@@ -615,21 +617,21 @@ const Table = useTable({
 	columns: [
 		{
 			type: 'index',
-			label: '序号',
+			label: t('序号'),
 			width: 60,
 			align: 'center',
 			fixed: 'left'
 		},
 		{
 			prop: 'name',
-			label: '账本名称',
+			label: t('账本名称'),
 			align: 'left',
 			minWidth: 240,
 			fixed: 'left'
 		},
 		{
 			prop: 'short_name',
-			label: '中文简称',
+			label: t('中文简称'),
 			width: 120,
 			showOverflowTooltip: true,
 			formatter(row) {
@@ -638,38 +640,38 @@ const Table = useTable({
 		},
 		{
 			prop: 'status',
-			label: '状态',
+			label: t('状态'),
 			width: 95
 		},
 		{
 			prop: 'member_count',
-			label: '成员',
+			label: t('成员'),
 			width: 90
 		},
 		{
 			prop: 'account_count',
-			label: '可用账户',
+			label: t('可用账户'),
 			width: 95
 		},
 		{
 			prop: 'record_count',
-			label: '账单',
+			label: t('账单'),
 			width: 85
 		},
 		{
 			prop: 'net_assets',
-			label: '家庭净资产',
+			label: t('家庭净资产'),
 			minWidth: 155,
 			align: 'right'
 		},
 		{
 			prop: 'created_at',
-			label: '创建时间',
+			label: t('创建时间'),
 			minWidth: 130
 		},
 		{
 			prop: 'op',
-			label: '操作',
+			label: t('操作'),
 			width: 210,
 			fixed: 'right'
 		}
@@ -718,9 +720,9 @@ async function openPersonal() {
 }
 
 function bookStatusLabel(status?: string) {
-	if (status === 'active') return '使用中';
-	if (status === 'deleted') return '已删除';
-	return '已归档';
+	if (status === 'active') return t('使用中');
+	if (status === 'deleted') return t('已删除');
+	return t('已归档');
 }
 
 function bookStatusTagType(status?: string) {

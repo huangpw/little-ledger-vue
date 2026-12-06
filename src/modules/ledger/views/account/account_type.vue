@@ -94,6 +94,19 @@
 					<span>{{ scope.row.userName || (scope.row.userId === 0 ? $t('系统预设') : scope.row.userId || '-') }}</span>
 				</template>
 
+				<!-- 账本简称 -->
+				<template #column-ledgerShortName="{ scope }">
+					<el-tag
+						v-if="scope.row.ledgerShortName"
+						size="small"
+						:type="scope.row.ledgerId === 0 ? 'info' : 'success'"
+						effect="plain"
+					>
+						{{ scope.row.ledgerId === 0 ? $t('系统预设') : scope.row.ledgerShortName }}
+					</el-tag>
+					<span v-else class="text-[var(--el-text-color-secondary)]">-</span>
+				</template>
+
 				<!-- 账户属性标签 -->
 				<template #column-features="{ scope }">
 					<div class="account-type-tags">
@@ -240,19 +253,19 @@ const defaultPresetBookId = ref<number>(1);
 async function loadPresetBooks() {
 	try {
 		const rows = await familyService.presets();
-		const list = (rows || []).map(row => ({
-			label: row.name,
-			value: Number(row.id),
-			bookType: row.book_type
-		}));
+		const list = [
+			{ label: t('系统预设（全局）'), value: 0, bookType: 'system' },
+			...(rows || []).map(row => ({
+				label: row.name,
+				value: Number(row.id),
+				bookType: row.book_type
+			}))
+		];
 		presetBookOptions.value = list;
-		const personal =
-			list.find(item => item.bookType === 'personal' || item.label === '个人账本') || list[0];
-		if (personal) {
-			defaultPresetBookId.value = personal.value;
-		}
+		defaultPresetBookId.value = 0;
 	} catch {
-		// 保持现有选项
+		presetBookOptions.value = [{ label: t('系统预设（全局）'), value: 0, bookType: 'system' }];
+		defaultPresetBookId.value = 0;
 	}
 }
 
@@ -465,6 +478,12 @@ const Table = useTable({
 			prop: 'userName',
 			label: t('所属用户'),
 			minWidth: 110,
+			showOverflowTooltip: true
+		},
+		{
+			prop: 'ledgerShortName',
+			label: t('账本简称'),
+			minWidth: 100,
 			showOverflowTooltip: true
 		},
 		{
@@ -785,15 +804,18 @@ const Upsert = useUpsert({
 	},
 
 	async onOpened(data) {
-		if (!data?.ledgerId || Number(data.ledgerId) <= 0) {
+		if (data?.isSystem || Number(data?.userId ?? 0) === 0) {
+			Upsert.value?.setForm('ledgerId', 0);
+		} else if (data?.ledgerId == null) {
 			Upsert.value?.setForm('ledgerId', defaultPresetBookId.value);
 		}
 		await loadParentTree(Upsert.value?.mode === 'update' ? data?.id : undefined);
 	},
 
 	onSubmit(data, { next }) {
+		const isSystemRow = Boolean(data.isSystem) || Number(data.userId ?? 0) === 0;
 		const payload: AccountTypeItem & { ledgerId?: number } = {
-			ledgerId: data.ledgerId ?? defaultPresetBookId.value,
+			ledgerId: isSystemRow ? 0 : (data.ledgerId ?? defaultPresetBookId.value),
 			parentId: data.parentId ?? 0,
 			typeCode: data.typeCode?.trim(),
 			typeName: data.typeName?.trim(),
