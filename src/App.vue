@@ -10,24 +10,35 @@
 			<router-view />
 			<hpwtop />
 			<update-dialog />
+			<web-update-notice />
 		</div>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onBeforeUnmount, onMounted } from 'vue';
 import Hpwtop from '/@/hpwtop/index.vue';
 import UpdateDialog from '/$/base/components/update-dialog.vue';
+import WebUpdateNotice from '/$/base/components/web-update-notice.vue';
 import { checkAppUpdate, isTauriEnv } from '/$/base/hooks/updater';
+import { startWebUpdateWatcher, stopWebUpdateWatcher } from '/$/base/hooks/web-updater';
 
 const isTauri = computed(() => isTauriEnv());
 
 onMounted(() => {
 	if (isTauri.value) {
+		// Tauri 桌面端：基于版本号调用 /download/latest 提示下载最新安装包
 		setTimeout(() => {
 			checkAppUpdate({ silent: true });
 		}, 2000);
+	} else {
+		// Web 端：基于静态 JS/CSS 文件指纹检测更新，右上角 5 秒倒计时自动刷新
+		startWebUpdateWatcher();
 	}
+});
+
+onBeforeUnmount(() => {
+	stopWebUpdateWatcher();
 });
 </script>
 

@@ -7,6 +7,8 @@
 		:close-on-press-escape="!isForce"
 		:show-close="!isForce"
 		align-center
+		append-to-body
+		modal-class="app-update-dialog-overlay"
 		class="app-update-dialog"
 	>
 		<div v-if="info" class="update-body">
@@ -139,6 +141,20 @@ function handleDownload() {
 	.size {
 		font-weight: 600;
 		color: var(--el-text-color-primary);
+	}
+}
+</style>
+
+<style lang="scss">
+.app-update-dialog-overlay {
+	.el-overlay-dialog {
+		display: flex !important;
+		align-items: center !important;
+		justify-content: center !important;
+	}
+
+	.el-dialog.app-update-dialog {
+		margin: 0 !important;
 	}
 }
 </style>

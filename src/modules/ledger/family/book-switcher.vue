@@ -57,14 +57,23 @@ watch(() => user.token, load);
 </script>
 <style scoped>
 .family-switcher {
-	width: 160px;
+	width: 120px;
 	margin-left: 12px;
 	margin-right: 4px;
 	flex-shrink: 0;
 }
+.family-switcher :deep(.el-select__wrapper) {
+	height: 26px;
+	min-height: 26px;
+	padding: 0 8px;
+	border-radius: 6px;
+	font-size: 12px;
+	line-height: 24px;
+	box-sizing: border-box;
+}
 @media (max-width: 768px) {
 	.family-switcher {
-		width: 150px;
+		width: 120px;
 		margin-left: 4px;
 		margin-right: 0;
 	}

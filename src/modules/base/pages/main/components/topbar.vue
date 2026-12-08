@@ -67,7 +67,7 @@
 							<span>{{ t('检查更新') }}</span>
 						</el-dropdown-item>
 						<el-dropdown-item command="downloadCenter">
-							<cl-svg name="link" />
+							<el-icon class="menu-el-icon"><Download /></el-icon>
 							<span>{{ t('客户端下载') }}</span>
 						</el-dropdown-item>
 						<el-dropdown-item command="exit">
@@ -104,6 +104,7 @@ import {
 	openExternalUrl,
 	restoreDesktopBanner
 } from '/$/base/hooks/updater';
+import { checkWebUpdate } from '/$/base/hooks/web-updater';
 import { config } from '/@/config';
 
 const { router, service, browser } = useHpwtop();
@@ -125,7 +126,11 @@ async function onCommand(name: string) {
 			router.push('/my/info');
 			break;
 		case 'checkUpdate':
-			await checkAppUpdate({ silent: false });
+			if (isTauriEnv()) {
+				await checkAppUpdate({ silent: false });
+			} else {
+				await checkWebUpdate({ manual: true });
+			}
 			break;
 		case 'downloadCenter': {
 			const base = (config.baseUrl || '/dev').replace(/\/+$/, '');
@@ -262,7 +267,8 @@ onMounted(() => {
 		}
 	}
 
-	.cl-svg {
+	.cl-svg,
+	.menu-el-icon {
 		margin-right: 8px;
 		font-size: 16px;
 	}

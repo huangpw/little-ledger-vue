@@ -1339,8 +1339,138 @@ class LedgerAppReleaseService extends BaseService {
 	}
 }
 
+export interface LedgerBadgeItem {
+	id?: number;
+	badgeCode?: string;
+	badgeName?: string;
+	category?: 'record' | 'streak' | 'budget' | 'asset' | 'wish' | 'family' | 'ai';
+	tier?: 1 | 2 | 3 | 4;
+	description?: string;
+	ruleCode?: string;
+	targetValue?: number;
+	unit?: string;
+	platformScope?: 'all' | 'app' | 'web';
+	icon?: string;
+	iconColor?: string;
+	iconBgColor?: string;
+	rewardText?: string;
+	sortOrder?: number;
+	isSystem?: boolean;
+	status?: 0 | 1;
+	remark?: string;
+	createdAt?: string;
+	updatedAt?: string;
+}
+
+export interface LedgerBadgeSummary {
+	totalCount: number;
+	enabledCount: number;
+	disabledCount: number;
+	systemCount: number;
+	categoryCounts: Record<string, number>;
+}
+
+class LedgerBadgeService extends BaseService {
+	permission = {
+		add: 'ledger:badge:add',
+		update: 'ledger:badge:update',
+		delete: 'ledger:badge:delete',
+		info: 'ledger:badge:info',
+		list: 'ledger:badge:list',
+		page: 'ledger:badge:page',
+		summary: 'ledger:badge:summary'
+	};
+
+	_permission = createPermissionProxy(this.permission);
+
+	constructor() {
+		super('ledger/badge');
+	}
+
+	async summary(): Promise<LedgerBadgeSummary> {
+		return this.request({
+			url: '/summary',
+			method: 'GET'
+		});
+	}
+}
+
+export interface LedgerBadgeUserItem {
+	id?: number;
+	ledgerId?: number;
+	ledgerShortName?: string;
+	userId?: number;
+	userName?: string;
+	badgeId?: number;
+	currentValue?: number;
+	targetValue?: number;
+	progressPercent?: number;
+	isUnlocked?: boolean;
+	unlockedAt?: string | null;
+	isWorn?: boolean;
+	grantSource?: 'auto' | 'manual';
+	remark?: string;
+	createdAt?: string;
+	updatedAt?: string;
+	badgeCode?: string;
+	badgeName?: string;
+	badgeCategory?: string;
+	badgeTier?: number;
+	badgeUnit?: string;
+	badgeDescription?: string;
+	badgeIcon?: string;
+	badgeIconColor?: string;
+	badgeIconBgColor?: string;
+}
+
+export interface LedgerBadgeEvaluateResult {
+	userId: number;
+	ledgerId: number;
+	evaluatedCount: number;
+	unlockedCount: number;
+	newlyUnlockedCount: number;
+	newlyUnlockedNames: string[];
+}
+
+class LedgerBadgeUserService extends BaseService {
+	permission = {
+		add: 'ledger:badge-user:add',
+		update: 'ledger:badge-user:update',
+		delete: 'ledger:badge-user:delete',
+		info: 'ledger:badge-user:info',
+		list: 'ledger:badge-user:list',
+		page: 'ledger:badge-user:page',
+		evaluate: 'ledger:badge-user:evaluate',
+		wear: 'ledger:badge-user:wear'
+	};
+
+	_permission = createPermissionProxy(this.permission);
+
+	constructor() {
+		super('ledger/badge-user');
+	}
+
+	async evaluate(data?: { userId?: number; ledgerId?: number }): Promise<LedgerBadgeEvaluateResult> {
+		return this.request({
+			url: '/evaluate',
+			method: 'POST',
+			data: data || {}
+		});
+	}
+
+	async wear(id: number, isWorn = true): Promise<void> {
+		return this.request({
+			url: '/wear',
+			method: 'POST',
+			data: { id, isWorn }
+		});
+	}
+}
+
 export const dashboardService = new LedgerDashboardService();
 export const appReleaseService = new LedgerAppReleaseService();
+export const badgeService = new LedgerBadgeService();
+export const badgeUserService = new LedgerBadgeUserService();
 
 export default class LedgerService extends BaseService {
 	constructor() {
