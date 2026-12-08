@@ -1,6 +1,6 @@
 <template>
 	<div class="app-shell" :class="{ 'is-tauri': isTauri }">
-		<header v-if="isTauri" class="tauri-titlebar" data-tauri-drag-region>
+		<header v-if="isTauri" class="tauri-titlebar" data-tauri-drag-region @dblclick="handleTitlebarDblClick">
 			<div class="tauri-titlebar__brand" data-tauri-drag-region>
 				<img src="/logo.png" :alt="$t('拾账记')" class="tauri-titlebar__logo" />
 				<span class="tauri-titlebar__title">{{ $t('拾账记') }}</span>
@@ -24,6 +24,14 @@ import { checkAppUpdate, isTauriEnv } from '/$/base/hooks/updater';
 import { startWebUpdateWatcher, stopWebUpdateWatcher } from '/$/base/hooks/web-updater';
 
 const isTauri = computed(() => isTauriEnv());
+
+function handleTitlebarDblClick() {
+	const tauri = (window as any).__TAURI__;
+	const invokeFn = tauri?.core?.invoke || (window as any).__TAURI_INTERNALS__?.invoke;
+	if (typeof invokeFn === 'function') {
+		invokeFn('toggle_maximize').catch(() => {});
+	}
+}
 
 onMounted(() => {
 	if (isTauri.value) {

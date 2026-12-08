@@ -7,7 +7,7 @@
 			</cl-add-btn>
 			<el-button type="success" plain :loading="evaluating" @click="onEvaluate">
 				<el-icon class="mr-[5px]"><trophy /></el-icon>
-				立即评估成就
+				{{ $t('立即评估成就') }}
 			</el-button>
 			<cl-multi-delete-btn>
 				<cl-svg name="delete" class="mr-[5px]" />
@@ -24,21 +24,21 @@
 				:options="badgeFilterOptions"
 				prop="badgeId"
 				:width="170"
-				placeholder="全部徽章"
+				:placeholder="$t('全部徽章')"
 			/>
 			<cl-select
 				:options="unlockedOptions"
 				prop="isUnlocked"
 				:width="120"
-				placeholder="点亮状态"
+				:placeholder="$t('点亮状态')"
 			/>
 			<cl-select
 				:options="grantSourceOptions"
 				prop="grantSource"
 				:width="125"
-				placeholder="发放方式"
+				:placeholder="$t('发放方式')"
 			/>
-			<cl-search-key placeholder="搜索徽章名称、编码、用户ID" />
+			<cl-search-key :placeholder="$t('搜索徽章名称、编码、用户ID')" />
 		</cl-row>
 
 		<cl-row>
@@ -89,7 +89,7 @@
 						:type="scope.row.isUnlocked ? 'success' : 'info'"
 						effect="light"
 					>
-						{{ scope.row.isUnlocked ? '已点亮' : '探索中' }}
+						{{ scope.row.isUnlocked ? $t('已点亮') : $t('探索中') }}
 					</el-tag>
 				</template>
 
@@ -107,7 +107,7 @@
 						:type="scope.row.grantSource === 'manual' ? 'warning' : 'primary'"
 						effect="plain"
 					>
-						{{ scope.row.grantSource === 'manual' ? '人工发放' : '系统自动' }}
+						{{ scope.row.grantSource === 'manual' ? $t('人工发放') : $t('系统自动') }}
 					</el-tag>
 				</template>
 
@@ -154,23 +154,23 @@ const evaluating = ref(false);
 const badgeList = ref<LedgerBadgeItem[]>([]);
 
 const categoryLabels: Record<string, string> = {
-	record: '记账笔数',
-	streak: '连续记账',
-	budget: '预算储蓄',
-	asset: '资产账户',
-	wish: '心愿金库',
-	family: '家庭协作',
-	ai: 'AI 与全端'
+	record: t('记账笔数'),
+	streak: t('连续记账'),
+	budget: t('预算储蓄'),
+	asset: t('资产账户'),
+	wish: t('心愿金库'),
+	family: t('家庭协作'),
+	ai: t('AI 与全端')
 };
 
 const unlockedOptions = [
-	{ label: '已点亮', value: true },
-	{ label: '探索中', value: false }
+	{ label: t('已点亮'), value: true },
+	{ label: t('探索中'), value: false }
 ];
 
 const grantSourceOptions = [
-	{ label: '系统自动', value: 'auto' },
-	{ label: '人工发放', value: 'manual' }
+	{ label: t('系统自动'), value: 'auto' },
+	{ label: t('人工发放'), value: 'manual' }
 ];
 
 const badgeFilterOptions = computed(() =>
@@ -215,7 +215,7 @@ async function onEvaluate() {
 		);
 		Crud.value?.refresh({ page: 1 });
 	} catch (err: any) {
-		ElMessage.error(err?.message || '评估失败');
+		ElMessage.error(err?.message || t('评估失败'));
 	} finally {
 		evaluating.value = false;
 	}
@@ -225,10 +225,10 @@ async function onToggleWear(row: LedgerBadgeUserItem, worn: boolean) {
 	if (!row.id) return;
 	try {
 		await badgeUserService.wear(row.id, worn);
-		ElMessage.success(worn ? '已设为当前佩戴徽章' : '已取消佩戴');
+		ElMessage.success(worn ? t('已设为当前佩戴徽章') : t('已取消佩戴'));
 		Crud.value?.refresh();
 	} catch (err: any) {
-		ElMessage.error(err?.message || '切换佩戴状态失败');
+		ElMessage.error(err?.message || t('切换佩戴状态失败'));
 	}
 }
 
@@ -237,7 +237,7 @@ const Crud = useCrud(
 		service: badgeUserService,
 		dict: {
 			label: {
-				add: '发放徽章',
+				add: t('发放徽章'),
 				update: t('编辑')
 			}
 		}
@@ -251,15 +251,15 @@ const Table = useTable({
 	columns: [
 		{ type: 'selection', width: 55, fixed: 'left' },
 		{ type: 'index', label: t('序号'), width: 60, align: 'center', fixed: 'left' },
-		{ prop: 'badgeName', label: '成就徽章', align: 'left', minWidth: 250, fixed: 'left' },
-		{ prop: 'userName', label: '用户', align: 'left', minWidth: 140 },
-		{ prop: 'ledgerShortName', label: '统计范围', width: 115 },
-		{ prop: 'progressPercent', label: '达成进度', align: 'left', minWidth: 185, sortable: 'custom' },
-		{ prop: 'isUnlocked', label: '状态', width: 95, sortable: 'custom' },
-		{ prop: 'isWorn', label: '佩戴中', width: 85, sortable: 'custom' },
-		{ prop: 'grantSource', label: '发放方式', width: 100 },
-		{ prop: 'unlockedAt', label: '点亮时间', minWidth: 155, sortable: 'custom' },
-		{ prop: 'updatedAt', label: '更新时间', minWidth: 155, sortable: 'custom' },
+		{ prop: 'badgeName', label: t('成就徽章'), align: 'left', minWidth: 250, fixed: 'left' },
+		{ prop: 'userName', label: t('用户'), align: 'left', minWidth: 140 },
+		{ prop: 'ledgerShortName', label: t('统计范围'), width: 115 },
+		{ prop: 'progressPercent', label: t('达成进度'), align: 'left', minWidth: 185, sortable: 'custom' },
+		{ prop: 'isUnlocked', label: t('状态'), width: 95, sortable: 'custom' },
+		{ prop: 'isWorn', label: t('佩戴中'), width: 85, sortable: 'custom' },
+		{ prop: 'grantSource', label: t('发放方式'), width: 100 },
+		{ prop: 'unlockedAt', label: t('点亮时间'), minWidth: 155, sortable: 'custom' },
+		{ prop: 'updatedAt', label: t('更新时间'), minWidth: 155, sortable: 'custom' },
 		{ type: 'op', width: 150 }
 	]
 });
@@ -275,18 +275,18 @@ const Upsert = useUpsert({
 	items: [
 		{
 			prop: 'badgeId',
-			label: '关联徽章',
+			label: t('关联徽章'),
 			span: 24,
 			required: true,
 			component: {
 				name: 'el-select',
 				options: badgeFilterOptions,
-				props: { filterable: true, placeholder: '请选择徽章', class: 'w-full' }
+				props: { filterable: true, placeholder: t('请选择徽章'), class: 'w-full' }
 			}
 		},
 		{
 			prop: 'userId',
-			label: '用户ID',
+			label: t('用户ID'),
 			span: 12,
 			component: {
 				name: 'el-input-number',
@@ -294,14 +294,14 @@ const Upsert = useUpsert({
 					min: 1,
 					precision: 0,
 					'controls-position': 'right',
-					placeholder: '留空默认当前用户',
+					placeholder: t('留空默认当前用户'),
 					class: 'w-full'
 				}
 			}
 		},
 		{
 			prop: 'ledgerId',
-			label: '账本ID',
+			label: t('账本ID'),
 			value: 0,
 			span: 12,
 			component: {
@@ -310,14 +310,14 @@ const Upsert = useUpsert({
 					min: 0,
 					precision: 0,
 					'controls-position': 'right',
-					placeholder: '0 表示个人总成就',
+					placeholder: t('0 表示个人总成就'),
 					class: 'w-full'
 				}
 			}
 		},
 		{
 			prop: 'currentValue',
-			label: '当前进度值',
+			label: t('当前进度值'),
 			value: 0,
 			span: 12,
 			component: {
@@ -327,7 +327,7 @@ const Upsert = useUpsert({
 		},
 		{
 			prop: 'grantSource',
-			label: '发放方式',
+			label: t('发放方式'),
 			value: 'manual',
 			span: 12,
 			component: {
@@ -338,7 +338,7 @@ const Upsert = useUpsert({
 		},
 		{
 			prop: 'isUnlocked',
-			label: '直接点亮',
+			label: t('直接点亮'),
 			value: true,
 			span: 12,
 			flex: false,
@@ -346,7 +346,7 @@ const Upsert = useUpsert({
 		},
 		{
 			prop: 'isWorn',
-			label: '设为佩戴',
+			label: t('设为佩戴'),
 			value: false,
 			span: 12,
 			flex: false,
@@ -354,7 +354,7 @@ const Upsert = useUpsert({
 		},
 		{
 			prop: 'remark',
-			label: '备注说明',
+			label: t('备注说明'),
 			span: 24,
 			component: {
 				name: 'el-input',

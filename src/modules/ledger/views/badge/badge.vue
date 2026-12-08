@@ -60,7 +60,7 @@
 									effect="plain"
 									class="ml-[6px]"
 								>
-									系统预设
+									{{ $t('系统预设') }}
 								</el-tag>
 							</div>
 							<div class="badge-cell__code">{{ scope.row.badgeCode }}</div>
@@ -83,7 +83,7 @@
 				<template #column-ruleCode="{ scope }">
 					<div class="rule-cell">
 						<div class="rule-cell__target">
-							目标：{{ formatTarget(scope.row.targetValue) }} {{ scope.row.unit || '' }}
+							{{ $t('目标') }}：{{ formatTarget(scope.row.targetValue) }} {{ scope.row.unit || '' }}
 						</div>
 						<div class="rule-cell__code">{{ scope.row.ruleCode }}</div>
 					</div>
@@ -132,31 +132,31 @@ import { badgeService, type LedgerBadgeItem } from '../../service';
 const { t } = useI18n();
 
 const categoryOptions = [
-	{ label: '记账笔数', value: 'record' },
-	{ label: '连续记账', value: 'streak' },
-	{ label: '预算储蓄', value: 'budget' },
-	{ label: '资产账户', value: 'asset' },
-	{ label: '心愿金库', value: 'wish' },
-	{ label: '家庭协作', value: 'family' },
-	{ label: 'AI 与全端', value: 'ai' }
+	{ label: t('记账笔数'), value: 'record' },
+	{ label: t('连续记账'), value: 'streak' },
+	{ label: t('预算储蓄'), value: 'budget' },
+	{ label: t('资产账户'), value: 'asset' },
+	{ label: t('心愿金库'), value: 'wish' },
+	{ label: t('家庭协作'), value: 'family' },
+	{ label: t('AI 与全端'), value: 'ai' }
 ];
 
 const tierOptions = [
-	{ label: '铜牌', value: 1 },
-	{ label: '银牌', value: 2 },
-	{ label: '金牌', value: 3 },
-	{ label: '钻石', value: 4 }
+	{ label: t('铜牌'), value: 1 },
+	{ label: t('银牌'), value: 2 },
+	{ label: t('金牌'), value: 3 },
+	{ label: t('钻石'), value: 4 }
 ];
 
 const platformOptions = [
-	{ label: '全平台', value: 'all' },
-	{ label: '移动端 App', value: 'app' },
-	{ label: 'Web / 桌面端', value: 'web' }
+	{ label: t('全平台'), value: 'all' },
+	{ label: t('移动端 App'), value: 'app' },
+	{ label: t('Web / 桌面端'), value: 'web' }
 ];
 
 const statusOptions = [
-	{ label: '启用', value: 1 },
-	{ label: '禁用', value: 0 }
+	{ label: t('启用'), value: 1 },
+	{ label: t('禁用'), value: 0 }
 ];
 
 const ruleCodeOptions = [
@@ -211,7 +211,7 @@ function getTierTag(val?: number): any {
 }
 
 function getPlatformLabel(val?: string) {
-	return platformOptions.find(item => item.value === val)?.label || val || '全平台';
+	return platformOptions.find(item => item.value === val)?.label || val || t('全平台');
 }
 
 function formatTarget(val?: number) {
@@ -231,9 +231,9 @@ async function onToggleStatus(row: LedgerBadgeItem, enabled: boolean) {
 	try {
 		await badgeService.update({ id: row.id, status: nextStatus });
 		row.status = nextStatus;
-		ElMessage.success(enabled ? '已启用该徽章' : '已禁用该徽章');
+		ElMessage.success(enabled ? t('已启用该徽章') : t('已禁用该徽章'));
 	} catch (err: any) {
-		ElMessage.error(err?.message || '更新状态失败');
+		ElMessage.error(err?.message || t('更新状态失败'));
 	}
 }
 
@@ -256,16 +256,16 @@ const Table = useTable({
 	columns: [
 		{ type: 'selection', width: 55, fixed: 'left' },
 		{ type: 'index', label: t('序号'), width: 60, align: 'center', fixed: 'left' },
-		{ prop: 'badgeName', label: '徽章名称 / 编码', align: 'left', minWidth: 230, fixed: 'left' },
-		{ prop: 'category', label: '分类', width: 110, sortable: 'custom' },
-		{ prop: 'tier', label: '等级', width: 90, sortable: 'custom' },
-		{ prop: 'description', label: '获取规则说明', align: 'left', minWidth: 230, showOverflowTooltip: true },
-		{ prop: 'ruleCode', label: '判定指标与目标', align: 'left', minWidth: 200 },
-		{ prop: 'platformScope', label: '适用端', width: 115 },
-		{ prop: 'rewardText', label: '解锁权益', align: 'left', minWidth: 180, showOverflowTooltip: true },
-		{ prop: 'sortOrder', label: '排序', width: 80, sortable: 'custom' },
-		{ prop: 'status', label: '启用', width: 85, sortable: 'custom' },
-		{ prop: 'updatedAt', label: '更新时间', minWidth: 155, sortable: 'custom' },
+		{ prop: 'badgeName', label: t('徽章名称 / 编码'), align: 'left', minWidth: 230, fixed: 'left' },
+		{ prop: 'category', label: t('分类'), width: 110, sortable: 'custom' },
+		{ prop: 'tier', label: t('等级'), width: 90, sortable: 'custom' },
+		{ prop: 'description', label: t('获取规则说明'), align: 'left', minWidth: 230, showOverflowTooltip: true },
+		{ prop: 'ruleCode', label: t('判定指标与目标'), align: 'left', minWidth: 200 },
+		{ prop: 'platformScope', label: t('适用端'), width: 115 },
+		{ prop: 'rewardText', label: t('解锁权益'), align: 'left', minWidth: 180, showOverflowTooltip: true },
+		{ prop: 'sortOrder', label: t('排序'), width: 80, sortable: 'custom' },
+		{ prop: 'status', label: t('启用'), width: 85, sortable: 'custom' },
+		{ prop: 'updatedAt', label: t('更新时间'), minWidth: 155, sortable: 'custom' },
 		{ type: 'op', width: 150 }
 	]
 });
@@ -281,7 +281,7 @@ const Upsert = useUpsert({
 	items: [
 		{
 			prop: 'badgeName',
-			label: '徽章名称',
+			label: t('徽章名称'),
 			span: 12,
 			required: true,
 			component: {
@@ -291,17 +291,17 @@ const Upsert = useUpsert({
 		},
 		{
 			prop: 'badgeCode',
-			label: '徽章编码',
+			label: t('徽章编码'),
 			span: 12,
 			required: true,
 			component: {
 				name: 'el-input',
-				props: { maxlength: 64, placeholder: '唯一编码，如：streak_100' }
+				props: { maxlength: 64, placeholder: 'streak_100' }
 			}
 		},
 		{
 			prop: 'category',
-			label: '徽章分类',
+			label: t('徽章分类'),
 			value: 'record',
 			span: 12,
 			required: true,
@@ -313,7 +313,7 @@ const Upsert = useUpsert({
 		},
 		{
 			prop: 'tier',
-			label: '徽章等级',
+			label: t('徽章等级'),
 			value: 1,
 			span: 12,
 			required: true,
@@ -325,7 +325,7 @@ const Upsert = useUpsert({
 		},
 		{
 			prop: 'ruleCode',
-			label: '规则指标',
+			label: t('规则指标'),
 			span: 24,
 			required: true,
 			component: {
@@ -335,14 +335,14 @@ const Upsert = useUpsert({
 					filterable: true,
 					allowCreate: true,
 					defaultFirstOption: true,
-					placeholder: '选择或输入后端规则指标编码',
+					placeholder: t('规则指标'),
 					class: 'w-full'
 				}
 			}
 		},
 		{
 			prop: 'targetValue',
-			label: '目标阈值',
+			label: t('目标阈值'),
 			value: 1,
 			span: 12,
 			required: true,
@@ -358,35 +358,35 @@ const Upsert = useUpsert({
 		},
 		{
 			prop: 'unit',
-			label: '阈值单位',
+			label: t('阈值单位'),
 			value: '次',
 			span: 12,
 			component: {
 				name: 'el-input',
-				props: { maxlength: 16, placeholder: '笔 / 天 / 个月 / 个 / 元 / 次' }
+				props: { maxlength: 16 }
 			}
 		},
 		{
 			prop: 'description',
-			label: '获取规则说明',
+			label: t('获取规则说明'),
 			span: 24,
 			component: {
 				name: 'el-input',
-				props: { maxlength: 255, placeholder: '面向用户展示的获取条件说明' }
+				props: { maxlength: 255 }
 			}
 		},
 		{
 			prop: 'rewardText',
-			label: '解锁权益',
+			label: t('解锁权益'),
 			span: 24,
 			component: {
 				name: 'el-input',
-				props: { maxlength: 128, placeholder: '解锁后附带的荣誉文案或权益说明' }
+				props: { maxlength: 128 }
 			}
 		},
 		{
 			prop: 'platformScope',
-			label: '适用端',
+			label: t('适用端'),
 			value: 'all',
 			span: 12,
 			component: {
@@ -397,7 +397,7 @@ const Upsert = useUpsert({
 		},
 		{
 			prop: 'sortOrder',
-			label: '排序序号',
+			label: t('排序序号'),
 			value: 100,
 			span: 12,
 			component: {
@@ -407,16 +407,16 @@ const Upsert = useUpsert({
 		},
 		{
 			prop: 'icon',
-			label: '图标标识',
+			label: t('图标标识'),
 			span: 12,
 			component: {
 				name: 'el-input',
-				props: { maxlength: 128, placeholder: '图标代码或 URL' }
+				props: { maxlength: 128 }
 			}
 		},
 		{
 			prop: 'status',
-			label: '是否启用',
+			label: t('是否启用'),
 			value: 1,
 			span: 12,
 			component: {
@@ -426,21 +426,21 @@ const Upsert = useUpsert({
 		},
 		{
 			prop: 'iconColor',
-			label: '图标主色',
+			label: t('图标主色'),
 			value: '#006A42',
 			span: 12,
 			component: { name: 'el-color-picker' }
 		},
 		{
 			prop: 'iconBgColor',
-			label: '图标背景色',
+			label: t('图标背景色'),
 			value: '#E6F5EE',
 			span: 12,
 			component: { name: 'el-color-picker' }
 		},
 		{
 			prop: 'remark',
-			label: '备注',
+			label: t('备注'),
 			span: 24,
 			component: {
 				name: 'el-input',

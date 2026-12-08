@@ -7,10 +7,10 @@
 					<h2 class="dash-hero__title">{{ $t('拾账记') }} · {{ $t('全平台管理驾驶舱') }}</h2>
 				</div>
 				<div class="dash-hero__sub">
-					欢迎回来，{{ data.currentUserName }} · 当前统计周期 {{ data.statMonth }} · 今日新增记账
-					<b>{{ data.kpi.todayRecordCount }}</b> 笔，活跃提醒
-					<b>{{ data.kpi.activeReminderCount }}</b> 条，未读消息
-					<b>{{ data.kpi.unreadMessageCount }}</b> 条
+					{{ $t('欢迎回来') }}，{{ data.currentUserName }} · {{ $t('当前统计周期') }} {{ data.statMonth }} · {{ $t('今日新增记账') }}
+					<b>{{ data.kpi.todayRecordCount }}</b> {{ $t('笔') }}，{{ $t('活跃提醒') }}
+					<b>{{ data.kpi.activeReminderCount }}</b> {{ $t('条') }}，{{ $t('未读消息') }}
+					<b>{{ data.kpi.unreadMessageCount }}</b> {{ $t('条') }}
 				</div>
 			</div>
 			<div class="dash-hero__right">
@@ -41,12 +41,12 @@
 				<div class="kpi-card">
 					<div class="kpi-card__top">
 						<span class="kpi-card__label">{{ $t('全平台用户') }}</span>
-						<span class="kpi-card__badge is-primary">月活 {{ data.kpi.activeUserCount }}</span>
+						<span class="kpi-card__badge is-primary">{{ $t('月活') }} {{ data.kpi.activeUserCount }}</span>
 					</div>
 					<div class="kpi-card__val">{{ data.kpi.totalUserCount }}</div>
 					<div class="kpi-card__foot">
-						<span>资金账户总数</span>
-						<b>{{ data.kpi.accountCount }} 个</b>
+						<span>{{ $t('资金账户总数') }}</span>
+						<b>{{ data.kpi.accountCount }} {{ $t('个') }}</b>
 					</div>
 				</div>
 			</el-col>
@@ -60,7 +60,7 @@
 					</div>
 					<div class="kpi-card__val is-expense">¥{{ fmtMoney(data.kpi.monthExpense) }}</div>
 					<div class="kpi-card__foot">
-						<span>本月记账 / 总笔数</span>
+						<span>{{ $t('本月记账 / 总笔数') }}</span>
 						<b>{{ data.kpi.monthRecordCount }} / {{ data.kpi.totalRecordCount }}</b>
 					</div>
 				</div>
@@ -75,7 +75,7 @@
 					</div>
 					<div class="kpi-card__val is-income">¥{{ fmtMoney(data.kpi.monthIncome) }}</div>
 					<div class="kpi-card__foot">
-						<span>本月净结余</span>
+						<span>{{ $t('本月净结余') }}</span>
 						<b :class="Number(data.kpi.monthNet) >= 0 ? 'text-up' : 'text-down'">
 							{{ Number(data.kpi.monthNet) >= 0 ? '+' : '' }}¥{{ fmtMoney(data.kpi.monthNet) }}
 						</b>
@@ -86,12 +86,12 @@
 				<div class="kpi-card">
 					<div class="kpi-card__top">
 						<span class="kpi-card__label">{{ $t('全平台净资产') }}</span>
-						<span class="kpi-card__badge is-info">实时汇总</span>
+						<span class="kpi-card__badge is-info">{{ $t('实时汇总') }}</span>
 					</div>
 					<div class="kpi-card__val">¥{{ fmtMoney(data.kpi.totalNetWorth) }}</div>
 					<div class="kpi-card__foot">
-						<span>资产 ¥{{ fmtCompact(data.kpi.totalAssets) }}</span>
-						<span>负债 ¥{{ fmtCompact(data.kpi.totalLiabilities) }}</span>
+						<span>{{ $t('资产') }} ¥{{ fmtCompact(data.kpi.totalAssets) }}</span>
+						<span>{{ $t('负债') }} ¥{{ fmtCompact(data.kpi.totalLiabilities) }}</span>
 					</div>
 				</div>
 			</el-col>
@@ -99,11 +99,11 @@
 				<div class="kpi-card">
 					<div class="kpi-card__top">
 						<span class="kpi-card__label">{{ $t('全平台心愿') }}</span>
-						<span class="kpi-card__badge is-warning">已圆梦 {{ data.kpi.wishAchievedCount }}</span>
+						<span class="kpi-card__badge is-warning">{{ $t('已圆梦') }} {{ data.kpi.wishAchievedCount }}</span>
 					</div>
 					<div class="kpi-card__val">{{ data.kpi.wishTotalCount }}</div>
 					<div class="kpi-card__foot">
-						<span>金库已存 / 目标</span>
+						<span>{{ $t('金库已存 / 目标') }}</span>
 						<b>{{ wishSavedRatio }}%</b>
 					</div>
 				</div>
@@ -112,12 +112,12 @@
 				<div class="kpi-card">
 					<div class="kpi-card__top">
 						<span class="kpi-card__label">{{ $t('AI 智能识别') }}</span>
-						<span class="kpi-card__badge is-purple">采纳 {{ aiAdoptRate }}%</span>
+						<span class="kpi-card__badge is-purple">{{ $t('采纳') }} {{ aiAdoptRate }}%</span>
 					</div>
 					<div class="kpi-card__val">{{ data.kpi.aiTotalCalls }}</div>
 					<div class="kpi-card__foot">
-						<span>已采纳 {{ data.kpi.aiAdoptedCount }} 次</span>
-						<span>均耗 {{ data.aiSummary.avgCostMs }}ms</span>
+						<span>{{ $t('已采纳') }} {{ data.kpi.aiAdoptedCount }} {{ $t('次') }}</span>
+						<span>{{ $t('均耗') }} {{ data.aiSummary.avgCostMs }}ms</span>
 					</div>
 				</div>
 			</el-col>
@@ -132,7 +132,7 @@
 							<span class="panel-card__title">
 								{{ trendTab === 'month' ? $t('近 6 个月全平台收支与结余趋势') : `${data.statMonth} ${$t('全平台每日收支波动')}` }}
 							</span>
-							<span class="panel-card__meta">单位：元</span>
+							<span class="panel-card__meta">{{ $t('单位：元') }}</span>
 						</div>
 						<el-radio-group v-model="trendTab" size="small">
 							<el-radio-button value="month">{{ $t('近 6 月') }}</el-radio-button>
@@ -153,7 +153,7 @@
 					<div v-if="data.expenseCategories.length" class="panel-card__chart">
 						<v-chart :option="categoryPieOption" autoresize />
 					</div>
-					<el-empty v-else description="暂无支出分类数据" :image-size="72" />
+					<el-empty v-else :description="$t('暂无支出分类数据')" :image-size="72" />
 				</div>
 			</el-col>
 		</el-row>
@@ -164,7 +164,7 @@
 				<div class="panel-card">
 					<div class="panel-card__header">
 						<span class="panel-card__title">{{ $t('心愿清单状态分布') }}</span>
-						<span class="panel-card__meta">已存 {{ wishSavedRatio }}%</span>
+						<span class="panel-card__meta">{{ $t('已存') }} {{ wishSavedRatio }}%</span>
 					</div>
 					<div class="panel-card__chart is-sm">
 						<v-chart :option="wishBarOption" autoresize />
@@ -175,12 +175,12 @@
 				<div class="panel-card">
 					<div class="panel-card__header">
 						<span class="panel-card__title">{{ $t('记账录入方式分布') }}</span>
-						<span class="panel-card__meta">共 {{ data.kpi.totalRecordCount }} 笔</span>
+						<span class="panel-card__meta">{{ $t('共') }} {{ data.kpi.totalRecordCount }} {{ $t('笔') }}</span>
 					</div>
 					<div v-if="sourceStats.length" class="panel-card__chart is-sm">
 						<v-chart :option="sourcePieOption" autoresize />
 					</div>
-					<el-empty v-else description="暂无记账来源数据" :image-size="68" />
+					<el-empty v-else :description="$t('暂无记账来源数据')" :image-size="68" />
 				</div>
 			</el-col>
 			<el-col :lg="8" :xs="24">
@@ -188,20 +188,20 @@
 					<div class="panel-card__header">
 						<span class="panel-card__title">{{ $t('AI 识图 & 识物运营指标') }}</span>
 						<el-button link type="primary" size="small" @click="go('/ledger/ai-prompt')">
-							提示词配置
+							{{ $t('提示词配置') }}
 						</el-button>
 					</div>
 					<div class="ai-ops-stack">
 						<div class="ai-ops-box">
 							<div class="ai-ops-box__head">
-								<span>AI 识图记账</span>
+								<span>{{ $t('AI 识图记账') }}</span>
 								<el-tag size="small" type="primary" effect="plain">
-									{{ data.aiSummary.billOcrTotal }} 次
+									{{ data.aiSummary.billOcrTotal }} {{ $t('次') }}
 								</el-tag>
 							</div>
 							<div class="ai-ops-box__line">
-								<span>成功 {{ rate(data.aiSummary.billOcrSuccess, data.aiSummary.billOcrTotal) }}%</span>
-								<span>采纳 {{ rate(data.aiSummary.billOcrAdopted, data.aiSummary.billOcrTotal) }}%</span>
+								<span>{{ $t('成功') }} {{ rate(data.aiSummary.billOcrSuccess, data.aiSummary.billOcrTotal) }}%</span>
+								<span>{{ $t('采纳') }} {{ rate(data.aiSummary.billOcrAdopted, data.aiSummary.billOcrTotal) }}%</span>
 							</div>
 							<el-progress
 								:percentage="rate(data.aiSummary.billOcrAdopted, data.aiSummary.billOcrTotal)"
@@ -212,14 +212,14 @@
 						</div>
 						<div class="ai-ops-box">
 							<div class="ai-ops-box__head">
-								<span>AI 识物添加</span>
+								<span>{{ $t('AI 识物添加') }}</span>
 								<el-tag size="small" type="warning" effect="plain">
-									{{ data.aiSummary.wishAiTotal }} 次
+									{{ data.aiSummary.wishAiTotal }} {{ $t('次') }}
 								</el-tag>
 							</div>
 							<div class="ai-ops-box__line">
-								<span>成功 {{ rate(data.aiSummary.wishAiSuccess, data.aiSummary.wishAiTotal) }}%</span>
-								<span>采纳 {{ rate(data.aiSummary.wishAiAdopted, data.aiSummary.wishAiTotal) }}%</span>
+								<span>{{ $t('成功') }} {{ rate(data.aiSummary.wishAiSuccess, data.aiSummary.wishAiTotal) }}%</span>
+								<span>{{ $t('采纳') }} {{ rate(data.aiSummary.wishAiAdopted, data.aiSummary.wishAiTotal) }}%</span>
 							</div>
 							<el-progress
 								:percentage="rate(data.aiSummary.wishAiAdopted, data.aiSummary.wishAiTotal)"
@@ -229,9 +229,9 @@
 							/>
 						</div>
 						<div class="ai-ops-foot">
-							<span>平均响应 <b>{{ data.aiSummary.avgCostMs }}ms</b></span>
-							<span>活跃提醒 <b>{{ data.kpi.activeReminderCount }}</b></span>
-							<span>未读消息 <b>{{ data.kpi.unreadMessageCount }}</b></span>
+							<span>{{ $t('平均响应') }} <b>{{ data.aiSummary.avgCostMs }}ms</b></span>
+							<span>{{ $t('活跃提醒') }} <b>{{ data.kpi.activeReminderCount }}</b></span>
+							<span>{{ $t('未读消息') }} <b>{{ data.kpi.unreadMessageCount }}</b></span>
 						</div>
 					</div>
 				</div>
@@ -245,13 +245,13 @@
 					<div class="panel-card__header">
 						<span class="panel-card__title">{{ $t('全平台资金账户余额分布') }}</span>
 						<el-button link type="primary" size="small" @click="go('/ledger/account')">
-							账户管理
+							{{ $t('账户管理') }}
 						</el-button>
 					</div>
 					<div v-if="data.accounts.length" class="panel-card__chart is-sm">
 						<v-chart :option="accountBarOption" autoresize />
 					</div>
-					<el-empty v-else description="暂无启用账户数据" :image-size="68" />
+					<el-empty v-else :description="$t('暂无启用账户数据')" :image-size="68" />
 				</div>
 			</el-col>
 			<el-col :lg="12" :xs="24">
@@ -259,7 +259,7 @@
 					<div class="panel-card__header">
 						<span class="panel-card__title">{{ $t('全平台重点心愿进度墙') }}</span>
 						<el-button link type="primary" size="small" @click="go('/ledger/wish')">
-							全部心愿
+							{{ $t('全部心愿') }}
 						</el-button>
 					</div>
 					<div v-if="data.featuredWishes.length" class="wish-wall">
@@ -273,10 +273,10 @@
 								<div class="wish-wall-item__name">
 									<span>{{ w.wishName }}</span>
 									<el-tag v-if="w.isPriority" size="small" type="danger" effect="plain">
-										优先
+										{{ $t('优先') }}
 									</el-tag>
 									<el-tag v-if="w.isPinnedHome" size="small" type="warning" effect="plain">
-										置顶
+										{{ $t('置顶') }}
 									</el-tag>
 								</div>
 								<span class="wish-wall-item__pct">{{ Number(w.progress || 0).toFixed(0) }}%</span>
@@ -288,12 +288,12 @@
 								:status="Number(w.progress) >= 100 ? 'success' : undefined"
 							/>
 							<div class="wish-wall-item__foot">
-								<span>已存 ¥{{ fmtMoney(w.savedAmount) }}</span>
-								<span>目标 ¥{{ fmtMoney(w.targetAmount) }}</span>
+								<span>{{ $t('已存') }} ¥{{ fmtMoney(w.savedAmount) }}</span>
+								<span>{{ $t('目标') }} ¥{{ fmtMoney(w.targetAmount) }}</span>
 							</div>
 						</div>
 					</div>
-					<el-empty v-else description="暂无重点心愿数据" :image-size="68" />
+					<el-empty v-else :description="$t('暂无重点心愿数据')" :image-size="68" />
 				</div>
 			</el-col>
 		</el-row>
@@ -304,7 +304,7 @@
 				<div class="panel-card panel-card--table">
 					<div class="panel-card__header">
 						<span class="panel-card__title">{{ $t('用户记账活跃排行') }}</span>
-						<span class="panel-card__meta">按记账笔数排序</span>
+						<span class="panel-card__meta">{{ $t('按记账笔数排序') }}</span>
 					</div>
 					<el-table :data="data.userRanking" size="small" stripe max-height="300">
 						<el-table-column label="#" width="44" align="center">
@@ -312,24 +312,24 @@
 								<span class="rank-badge" :class="`is-${$index + 1}`">{{ $index + 1 }}</span>
 							</template>
 						</el-table-column>
-						<el-table-column prop="userName" label="用户" min-width="95" show-overflow-tooltip />
-						<el-table-column prop="recordCount" label="笔数" width="60" align="center" />
-						<el-table-column label="本月支出" min-width="92" align="right">
+						<el-table-column prop="userName" :label="$t('用户')" min-width="95" show-overflow-tooltip />
+						<el-table-column prop="recordCount" :label="$t('笔数')" width="60" align="center" />
+						<el-table-column :label="$t('本月支出')" min-width="92" align="right">
 							<template #default="{ row }">
 								<span class="text-down">¥{{ fmtMoney(row.monthExpense) }}</span>
 							</template>
 						</el-table-column>
-						<el-table-column label="本月收入" min-width="92" align="right">
+						<el-table-column :label="$t('本月收入')" min-width="92" align="right">
 							<template #default="{ row }">
 								<span class="text-up">¥{{ fmtMoney(row.monthIncome) }}</span>
 							</template>
 						</el-table-column>
-						<el-table-column label="净资产" min-width="96" align="right">
+						<el-table-column :label="$t('净资产')" min-width="96" align="right">
 							<template #default="{ row }">
 								<span>¥{{ fmtMoney(row.netWorth) }}</span>
 							</template>
 						</el-table-column>
-						<el-table-column prop="wishCount" label="心愿" width="54" align="center" />
+						<el-table-column prop="wishCount" :label="$t('心愿')" width="54" align="center" />
 					</el-table>
 				</div>
 			</el-col>
@@ -339,13 +339,13 @@
 					<div class="panel-card__header">
 						<span class="panel-card__title">{{ $t('全平台最新记账流水') }}</span>
 						<el-button link type="primary" size="small" @click="go('/ledger/record/expense')">
-							查看全部
+							{{ $t('查看全部') }}
 						</el-button>
 					</div>
 					<el-table :data="data.recentRecords" size="small" stripe max-height="300">
-						<el-table-column type="index" label="序号" width="52" align="center" />
-						<el-table-column prop="userName" label="用户" width="88" show-overflow-tooltip />
-						<el-table-column label="分类 / 备注" min-width="150" show-overflow-tooltip>
+						<el-table-column type="index" :label="$t('序号')" width="52" align="center" />
+						<el-table-column prop="userName" :label="$t('用户')" width="88" show-overflow-tooltip />
+						<el-table-column :label="$t('分类 / 备注')" min-width="150" show-overflow-tooltip>
 							<template #default="{ row }">
 								<span class="font-medium">{{ row.categoryName }}</span>
 								<span v-if="row.remark" class="ml-[6px] text-[12px] opacity-65">
@@ -353,15 +353,15 @@
 								</span>
 							</template>
 						</el-table-column>
-						<el-table-column prop="accountName" label="账户" width="96" show-overflow-tooltip />
-						<el-table-column label="金额" width="108" align="right">
+						<el-table-column prop="accountName" :label="$t('账户')" width="96" show-overflow-tooltip />
+						<el-table-column :label="$t('金额')" width="108" align="right">
 							<template #default="{ row }">
 								<span :class="row.direction === 2 ? 'text-up' : 'text-down'" class="font-semibold">
 									{{ row.direction === 2 ? '+' : '-' }}¥{{ fmtMoney(row.amount) }}
 								</span>
 							</template>
 						</el-table-column>
-						<el-table-column prop="recordTime" label="时间" width="128" align="center" />
+						<el-table-column prop="recordTime" :label="$t('时间')" width="128" align="center" />
 					</el-table>
 				</div>
 			</el-col>
@@ -375,6 +375,7 @@ import { computed, ref } from 'vue';
 import { useDark } from '@vueuse/core';
 import { ElMessage } from 'element-plus';
 import { useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
 import type { LedgerDashboardOverview } from '/$/ledger/service';
 
 const props = defineProps<{
@@ -389,6 +390,7 @@ const emit = defineEmits<{
 }>();
 
 const router = useRouter();
+const { t, locale } = useI18n();
 const isDark = useDark();
 const trendTab = ref<'month' | 'day'>('month');
 
@@ -403,7 +405,7 @@ function hasRoute(path: string) {
 
 function go(path: string) {
 	if (!hasRoute(path)) {
-		ElMessage.warning('当前角色暂无该页面访问权限，请联系管理员在角色管理中分配对应菜单');
+		ElMessage.warning(t('当前角色暂无该页面访问权限，请联系管理员在角色管理中分配对应菜单'));
 		return;
 	}
 	router.push(path);
@@ -417,6 +419,12 @@ function fmtMoney(v?: number | null) {
 
 function fmtCompact(v?: number | null) {
 	const num = Number(v ?? 0);
+	if (locale.value === 'en') {
+		if (Math.abs(num) >= 1000) {
+			return `${(num / 1000).toFixed(1)}k`;
+		}
+		return fmtMoney(num);
+	}
 	if (Math.abs(num) >= 10000) {
 		return `${(num / 10000).toFixed(2)}万`;
 	}
@@ -429,7 +437,7 @@ function rate(part: number, total: number) {
 }
 
 function formatDelta(curr: number, prev: number) {
-	if (!prev) return curr > 0 ? '较上月新增' : '持平';
+	if (!prev) return curr > 0 ? t('较上月新增') : t('持平');
 	const pct = ((curr - prev) / prev) * 100;
 	return `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
 }
@@ -467,21 +475,21 @@ const trendOption = computed(() => ({
 	},
 	series: [
 		{
-			name: '支出',
+			name: t('支出'),
 			type: 'bar',
 			barMaxWidth: 22,
 			itemStyle: { color: '#ef4444', borderRadius: [4, 4, 0, 0] },
 			data: props.data.monthlyTrend.map(i => Number(i.expense || 0))
 		},
 		{
-			name: '收入',
+			name: t('收入'),
 			type: 'bar',
 			barMaxWidth: 22,
 			itemStyle: { color: '#10b981', borderRadius: [4, 4, 0, 0] },
 			data: props.data.monthlyTrend.map(i => Number(i.income || 0))
 		},
 		{
-			name: '净结余',
+			name: t('净结余'),
 			type: 'line',
 			smooth: true,
 			symbolSize: 7,
@@ -509,7 +517,7 @@ const dailyTrendOption = computed(() => ({
 	},
 	series: [
 		{
-			name: '日支出',
+			name: t('日支出'),
 			type: 'line',
 			smooth: true,
 			areaStyle: { color: 'rgba(239, 68, 68, 0.14)' },
@@ -518,7 +526,7 @@ const dailyTrendOption = computed(() => ({
 			data: dailyTrend.value.map(i => Number(i.expense || 0))
 		},
 		{
-			name: '日收入',
+			name: t('日收入'),
 			type: 'line',
 			smooth: true,
 			areaStyle: { color: 'rgba(16, 185, 129, 0.14)' },
@@ -538,7 +546,7 @@ const categoryPieOption = computed(() => ({
 	},
 	series: [
 		{
-			name: '支出分类',
+			name: t('支出分类'),
 			type: 'pie',
 			radius: ['42%', '68%'],
 			center: ['50%', '44%'],
@@ -558,7 +566,7 @@ const wishBarOption = computed(() => ({
 	grid: { left: 36, right: 14, top: 14, bottom: 26 },
 	xAxis: {
 		type: 'category',
-		data: props.data.wishStatusDistribution.map(w => w.label),
+		data: props.data.wishStatusDistribution.map(w => t(w.label)),
 		axisLabel: { color: textColor.value, fontSize: 11 },
 		axisLine: { lineStyle: { color: splitLineColor.value } }
 	},
@@ -570,7 +578,7 @@ const wishBarOption = computed(() => ({
 	},
 	series: [
 		{
-			name: '心愿数量',
+			name: t('心愿数量'),
 			type: 'bar',
 			barMaxWidth: 22,
 			itemStyle: {
@@ -586,7 +594,7 @@ const wishBarOption = computed(() => ({
 }));
 
 const sourcePieOption = computed(() => ({
-	tooltip: { trigger: 'item', formatter: '{b}: {c} 笔 ({d}%)' },
+	tooltip: { trigger: 'item', formatter: `{b}: {c} ${t('笔')} ({d}%)` },
 	legend: {
 		bottom: 0,
 		type: 'scroll',
@@ -594,14 +602,14 @@ const sourcePieOption = computed(() => ({
 	},
 	series: [
 		{
-			name: '录入方式',
+			name: t('录入方式'),
 			type: 'pie',
 			radius: ['38%', '65%'],
 			center: ['50%', '43%'],
 			itemStyle: { borderRadius: 5, borderColor: isDark.value ? '#1d1e1f' : '#fff', borderWidth: 2 },
 			label: { show: false },
 			data: sourceStats.value.map((s, idx) => ({
-				name: s.label,
+				name: t(s.label),
 				value: Number(s.count || 0),
 				itemStyle: {
 					color: ['#4165d7', '#10b981', '#f59e0b', '#8b5cf6', '#06b6d4'][idx % 5]
@@ -628,7 +636,7 @@ const accountBarOption = computed(() => ({
 	},
 	series: [
 		{
-			name: '当前余额',
+			name: t('当前余额'),
 			type: 'bar',
 			barMaxWidth: 16,
 			itemStyle: {

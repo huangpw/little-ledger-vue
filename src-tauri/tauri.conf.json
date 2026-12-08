@@ -14,12 +14,12 @@
 		"windows": [
 			{
 				"title": "拾账记",
-				"width": 1280,
-				"height": 820,
-				"minWidth": 640,
-				"minHeight": 480,
+				"width": 1440,
+				"height": 960,
+				"minWidth": 1024,
+				"minHeight": 720,
 				"center": true,
-				"resizable": false,
+				"resizable": true,
 				"fullscreen": false,
 				"titleBarStyle": "Overlay",
 				"hiddenTitle": true
